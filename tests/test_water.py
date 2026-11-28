@@ -1038,3 +1038,38 @@ def _line_near(lat: float, lon: float) -> list[dict]:
     """Осевая в 60 м к северу от контура: ближе порога 300 м."""
     return [{"lon": lon - 0.002, "lat": lat + 0.00054},
             {"lon": lon + 0.002, "lat": lat + 0.00054}]
+
+
+def test_river_name_comes_from_waterway_relation():
+    """E-047: имя реки на отношении доходит до кусков, у которых своего имени нет."""
+    payload = {"elements": [
+        {"type": "relation", "id": 900, "tags": {"type": "waterway", "waterway": "river",
+                                                 "name": "鴨川", "name:en": "Kamo"},
+         "members": [{"type": "way", "ref": 1, "role": ""},
+                     {"type": "way", "ref": 2, "role": ""}]},
+        {"type": "way", "id": 1, "geometry": [{"lon": 135.77, "lat": 35.02},
+                                              {"lon": 135.771, "lat": 35.021}],
+         "tags": {"waterway": "river"}},
+        {"type": "way", "id": 2, "geometry": [{"lon": 135.772, "lat": 35.022},
+                                              {"lon": 135.773, "lat": 35.023}],
+         "tags": {"waterway": "river", "name": "Своё имя"}},
+    ]}
+    features = {f.osm_id: f for f in water.parse_features(payload)}
+    assert features[1].name == "鴨川"
+    assert features[1].source == "osm_relation_name"
+    assert "Kamo" in features[1].names
+    # своё имя важнее: отношение не переписывает то, что в тегах куска
+    assert features[2].name == "Своё имя"
+    assert features[2].source == "osm_way"
+
+
+def test_waterway_relation_without_name_changes_nothing():
+    """Безымянное отношение не выдумывает имя: пустота остаётся пустотой."""
+    payload = {"elements": [
+        {"type": "relation", "id": 901, "tags": {"type": "waterway", "waterway": "stream"},
+         "members": [{"type": "way", "ref": 3, "role": ""}]},
+        {"type": "way", "id": 3, "geometry": [{"lon": 1.0, "lat": 1.0}, {"lon": 1.001, "lat": 1.001}],
+         "tags": {"waterway": "stream"}},
+    ]}
+    features = water.parse_features(payload)
+    assert features[0].name is None and features[0].source == "osm_way"

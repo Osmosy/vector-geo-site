@@ -11,12 +11,12 @@
 | Вода, застройка (этап 3) | OpenStreetMap / Overpass | ODbL | «© OpenStreetMap contributors» |
 | Гидрография (этап 3) | HydroRIVERS (HydroSHEDS) | свободно, в том числе коммерчески | по требованию HydroSHEDS |
 | Рельеф — земля (DTM) | AHN4 (Rijkswaterstaat / PDOK), Нидерланды | CC BY 4.0 | «AHN4, Rijkswaterstaat» |
-| Рельеф — земля (DTM) | GEDTM30, OpenGeoHub (не подключён: домен недоступен с машины) | CC BY 4.0 | «GEDTM30, OpenGeoHub» |
+| Рельеф — земля (DTM) | GEDTM30, OpenGeoHub — глобальный COG `https://s3.opengeohub.org/global/dtm/v1.2/gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif` (проверено 28.11.2026; OpenTopography — запасной путь) | CC BY 4.0 | «GEDTM30, OpenGeoHub» |
 | Рельеф — земля (DTM) | Environment Agency LIDAR Composite DTM, Англия (подключён: WCS 2.0.1, доступен из Великобритании) | Open Government Licence v3 | «© Environment Agency» |
 | Вода — частота и сезонность | JRC Global Surface Water v1.4 (2021), 30 м, плитки 10° | свободно с указанием | «JRC Global Surface Water, Pekel et al. 2016» |
 | Рельеф (AHN) | AHN4 DTM 0.5 м, Нидерланды, через PDOK | CC BY 4.0 | «© AHN, in samenwerking met de partners van het AHN» |
 | Море | OpenStreetMap: `natural=coastline`, `natural=bay`, `water=bay\|harbour`, `place=sea` | ODbL 1.0 | «© OpenStreetMap contributors» |
-| Земля (DTM) | GEDTM30 v1.2.0 (OpenGeoHub), 30 м, глобально; выдача OpenTopography | CC BY 4.0 | «GEDTM30, OpenGeoHub» |
+| Земля (DTM) | GEDTM30 v1.2.0 (OpenGeoHub), 30 м, глобально; чтение окна из COG на `s3.opengeohub.org`, запасной путь — OpenTopography GlobalDEM | CC BY 4.0 | «GEDTM30, OpenGeoHub» |
 | Покров (этап 3) | ESA WorldCover 2021 v200, 10 м, тайлы 3° | CC BY 4.0 | «ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium» |
 
 Требования, которые модуль соблюдает сам:

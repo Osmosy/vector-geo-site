@@ -23,7 +23,7 @@ import numpy as np
 from . import geo, hydronym, tides, worldnames
 
 CACHE_DIR = Path(os.environ.get("GEOSITE_CACHE", Path.home() / ".cache" / "vector-geo-site")) / "osm"
-ALGO_VERSION = "8.6.0"
+ALGO_VERSION = "8.7.0"
 
 USER_AGENT = "vector-geo-site/0.1 (fengshui landform measurement; https://github.com/Osmosy/vector-geo-site)"
 
@@ -99,6 +99,9 @@ def _query(lat: float, lon: float, radius_m: int) -> str:
         # фильтр отбросил бы берега, помеченные как `type=waterway`.
         f'relation(around:{r},{lat},{lon})["natural"="water"];'
         f'relation(around:{r},{lat},{lon})["waterway"="riverbank"];'
+        # E-047: имя реки часто лежит на отношении, а не на кусках: у отрезков имени нет,
+        # и без отношения река остаётся безымянной
+        f'relation(around:{r},{lat},{lon})["waterway"~"^(river|stream|canal|drain|ditch)$"];'
         f'relation(around:{r},{lat},{lon})["landuse"~"^(reservoir|basin)$"];'
         f'way(around:{r},{lat},{lon})["waterway"="dam"];'
         # `out body geom`, а не `out geom`: у отношений `out geom` отдаёт члены без геометрии,
@@ -191,6 +194,7 @@ def _query_bbox(south: float, west: float, north: float, east: float) -> str:
         f'way["natural"="water"]({box});'
         f'relation["natural"="water"]({box});'
         f'relation["waterway"="riverbank"]({box});'
+        f'relation["waterway"~"^(river|stream|canal|drain|ditch)$"]({box});'
         f'relation["landuse"~"^(reservoir|basin)$"]({box});'
         f'way["waterway"="dam"]({box});'
         ");out body geom;"
@@ -678,9 +682,40 @@ def _assemble_relation(el: dict, *, lat: float, lon: float, radius_m: float,
     return out
 
 
+def _waterway_relation_names(payload: dict) -> dict[int, tuple[str, list[str]]]:
+    """Имена отрезков из отношения `type=waterway` (E-047).
+
+    Река в OSM часто разрезана на куски без `name`, а имя и `name:en` лежат на отношении.
+    Без этого куски остаются безымянными: у Камо (Киото) имени хватило на самих линиях, но
+    в других городах река теряла имя целиком.
+    """
+    inherited: dict[int, tuple[str, list[str]]] = {}
+    for el in payload.get("elements", []):
+        if el.get("type") != "relation" or not el.get("members"):
+            continue
+        tags = el.get("tags") or {}
+        waterway = str(tags.get("waterway") or "")
+        if tags.get("type") != "waterway" and not waterway:
+            continue
+        if waterway == "riverbank":            # площадь берега — не линия русла
+            continue
+        name = _name_of(tags)
+        if not name:
+            continue
+        names = _names_of(tags) or [name]
+        for member in el["members"]:
+            if member.get("type") != "way" or member.get("role") == "subarea":
+                continue
+            ref = int(member.get("ref") or 0)
+            if ref:
+                inherited.setdefault(ref, (name, names))
+    return inherited
+
+
 def parse_features(payload: dict, *, lat: float | None = None, lon: float | None = None,
                    radius_m: float = 8000.0) -> list[Feature]:
     out: list[Feature] = []
+    inherited = _waterway_relation_names(payload)
     for el in payload.get("elements", []):
         tags = el.get("tags", {}) or {}
         if el.get("type") == "way" and el.get("geometry"):
@@ -689,8 +724,15 @@ def parse_features(payload: dict, *, lat: float | None = None, lon: float | None
             if not coords or kind == "other":
                 continue
             closed = len(coords) > 3 and abs(coords[0][0] - coords[-1][0]) < 1e-9 and abs(coords[0][1] - coords[-1][1]) < 1e-9
-            out.append(Feature(el.get("id", 0), "way", _name_of(tags), kind, tags, coords, closed,
-                               _geom_of(tags, closed), names=_names_of(tags),
+            name = _name_of(tags)
+            names = _names_of(tags)
+            source = "osm_way"
+            if not name and (el.get("id") or 0) in inherited:
+                # E-047: имя с отношения-линии, если у куска своего нет
+                name, names = inherited[int(el.get("id") or 0)]
+                source = "osm_relation_name"
+            out.append(Feature(el.get("id", 0), "way", name, kind, tags, coords, closed,
+                               _geom_of(tags, closed), names=names, source=source,
                                seasonal=worldnames.is_seasonal(tags)))
         elif el.get("type") == "relation" and el.get("members"):
             # E-022: площадь отношения собирается целиком (outer + inner), а не по членам:

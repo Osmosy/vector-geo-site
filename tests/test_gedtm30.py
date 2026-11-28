@@ -36,6 +36,9 @@ def _no_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(dtm, "KEY_FILE", tmp_path / "нет-ключа.key")   # ключ из ~/.config не подтекает
     monkeypatch.delenv("GEOSITE_OFFLINE", raising=False)
     monkeypatch.delenv("GEOSITE_GEDTM30_URL", raising=False)
+    # Путь по глобальному COG выключен: старые тесты стерегут API, а он в сети
+    monkeypatch.setenv("GEOSITE_GEDTM30_COG", "0")
+    monkeypatch.delenv("GEOSITE_GEDTM30_COG_URL", raising=False)
     monkeypatch.setenv("OPENTOPOGRAPHY_API_KEY", "test-key")
 
 
@@ -127,9 +130,117 @@ def test_window_survives_error_page(monkeypatch):
 
 
 def test_registry_gedtm30_is_active_and_asks_for_key():
+    """Реестр: источник активен, ключ нужен только запасному API, адрес COG записан."""
     source = next(s for s in dtm.registry() if s["id"] == "gedtm30")
     assert source["active"] is True
-    assert source["kind"] == "opentopography"
+    assert source["kind"] == "opengeohub-cog"
+    assert source["cog_url"] == dtm.GEDTM30_COG
     assert source["key_env"] == "OPENTOPOGRAPHY_API_KEY"
     assert source["license_class"] == "open"
     assert source["resolution_m"] == 30.0
+    assert source["verified"] == "2026-11-28"
+    assert source["fallback"] is True
+
+
+def test_global_cog_address_is_opengeohub(monkeypatch):
+    """Первый путь — один GeoTIFF на весь мир, а не тайлы 1° и не API."""
+    monkeypatch.delenv("GEOSITE_GEDTM30_COG_URL", raising=False)
+    url = dtm.cog_url()
+    assert url.startswith("https://s3.opengeohub.org/global/dtm/")
+    assert url.endswith(".tif") and "gedtm_rf_m_30m" in url
+
+
+def test_cog_window_refuses_offline(monkeypatch):
+    """Офлайн — отказ до сети, а не молчаливая попытка чтения."""
+    import rasterio
+
+    monkeypatch.setenv("GEOSITE_OFFLINE", "1")
+    monkeypatch.setattr(rasterio, "open", lambda *a, **k: pytest.fail("сеть в офлайне"))
+    with pytest.raises(RuntimeError, match="offline"):
+        dtm._cog_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+
+
+def test_cog_window_reads_only_the_needed_window_and_caches(monkeypatch, tmp_path):
+    """Из глобального файла читается окно вокруг участка, а не файл: второй вызов — из кеша."""
+    import rasterio
+    from affine import Affine
+    from rasterio.windows import transform as window_transform
+
+    opened, reads = [], []
+
+    class FakeDS:
+        transform = Affine(1 / 3600, 0, -0.4, 0, -1 / 3600, 51.8)
+        crs = "EPSG:4326"
+
+        def read(self, index, window=None, boundless=False):
+            reads.append(window)
+            return np.full((int(window.height), int(window.width)), 12.5, dtype="float32")
+
+        def window_transform(self, window):
+            return window_transform(window, self.transform)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+    def fake_open(path, *a, **k):
+        opened.append(path)
+        return FakeDS()
+
+    monkeypatch.setattr(rasterio, "open", fake_open)
+    got = dtm._cog_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+    assert opened and opened[0].startswith("/vsicurl/https://")
+    assert len(reads) == 1 and 0 < reads[0].height < 100_000
+    assert got["array"].shape == (int(reads[0].height), int(reads[0].width))
+    assert float(np.nanmedian(got["array"])) == pytest.approx(12.5, abs=1e-6)
+    # 16×16 км по диагонали: окно обязано быть шире квадрата, иначе углы пустые (24.5 % у Лондона)
+    assert reads[0].height * (1 / 3600) * 111.32 > 8 * 2 ** 0.5
+    dtm._cog_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+    assert len(opened) == 1, "второй вызов должен читать кеш, а не сеть"
+
+
+def test_cog_goes_first_and_api_is_the_fallback(monkeypatch):
+    """COG первым; если он упал — OpenTopography, и результат помечается как API."""
+    calls = []
+
+    def cog(*a, **k):
+        calls.append("cog")
+        raise RuntimeError("S3 не ответил")
+
+    sentinel = {"array": np.ones((2, 2), dtype="float32"), "transform": (1, 0, 0, 0, -1, 0),
+                "crs": "EPSG:4326"}
+
+    def ot(*a, **k):
+        calls.append("ot")
+        return sentinel
+
+    monkeypatch.setenv("GEOSITE_GEDTM30_COG", "1")
+    monkeypatch.setattr(dtm, "_cog_window", cog)
+    monkeypatch.setattr(dtm, "_ot_window", ot)
+    assert dtm._gedtm30_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0) is sentinel
+    assert calls == ["cog", "ot"]
+
+
+def test_both_paths_failing_names_both(monkeypatch):
+    """Отказ обязан назвать оба пути: иначе непонятно, что именно не ответило."""
+    def boom(*a, **k):
+        raise RuntimeError("нет ответа")
+
+    monkeypatch.setenv("GEOSITE_GEDTM30_COG", "1")
+    monkeypatch.setattr(dtm, "_cog_window", boom)
+    monkeypatch.setattr(dtm, "_ot_window", boom)
+    with pytest.raises(RuntimeError) as err:
+        dtm._gedtm30_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+    assert "COG" in str(err.value) and "OpenTopography" in str(err.value)
+
+
+def test_cog_can_be_switched_off(monkeypatch):
+    """`GEOSITE_GEDTM30_COG=0` оставляет ровно API — для сверки источников между собой."""
+    sentinel = {"array": np.ones((2, 2), dtype="float32"), "transform": (1, 0, 0, 0, -1, 0),
+                "crs": "EPSG:4326"}
+    monkeypatch.setenv("GEOSITE_GEDTM30_COG", "0")
+    monkeypatch.setattr(dtm, "_cog_window", lambda *a, **k: pytest.fail("COG выключен"))
+    monkeypatch.setattr(dtm, "_ot_window", lambda *a, **k: sentinel)
+    assert dtm._gedtm30_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0) is sentinel
