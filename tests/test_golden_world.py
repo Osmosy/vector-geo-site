@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import functools
 import math
 from pathlib import Path
 
@@ -42,7 +43,17 @@ def _load_osm(fixtures: Path) -> dict | None:
     return None
 
 
+@functools.lru_cache(maxsize=None)
 def facts(name: str) -> dict:
+    """Факты эталона, посчитанные один раз на прогон.
+
+    `facts` зовут два теста на каждый из 17 эталонов, и пересчёт воды с рельефом дважды съедал
+    половину времени набора. Результат только читают; если нужно менять — копируйте.
+    """
+    return _facts_uncached(name)
+
+
+def _facts_uncached(name: str) -> dict:
     """Посчитать факты эталона на фикстурах. Сеть не трогается вообще."""
     site = yaml.safe_load((GOLDEN / name / "site.yaml").read_text(encoding="utf-8"))
     fixtures = GOLDEN / name / "fixtures"
