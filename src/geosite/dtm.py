@@ -24,7 +24,7 @@ import numpy as np
 
 from . import dem, geo
 
-ALGO_VERSION = "1.2.1"
+ALGO_VERSION = "1.3.0"
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "data" / "dtm_sources.json"
 CACHE_DIR = dem.CACHE_DIR / "dtm"
@@ -365,12 +365,94 @@ def _gedtm30_cog(source: dict, lat: float, lon: float, radius_km: float,
     return {"array": _mask_heights(band), "transform": transform, "crs": crs}
 
 
+GEDTM30_COG = ("https://s3.opengeohub.org/global/dtm/v1.2/"
+               "gedtm_rf_m_30m_s_20060101_20151231_go_epsg.4326.3855_v1.2.tif")
+
+
+def cog_url() -> str:
+    """Адрес глобального COG GEDTM30; `GEOSITE_GEDTM30_COG_URL` подменяет его (зеркало, тест)."""
+    return os.environ.get("GEOSITE_GEDTM30_COG_URL") or GEDTM30_COG
+
+
+def cog_enabled() -> bool:
+    """Путь COG включён по умолчанию; `GEOSITE_GEDTM30_COG=0` оставляет только OpenTopography."""
+    return (os.environ.get("GEOSITE_GEDTM30_COG") or "1").strip().lower() not in ("0", "off", "no")
+
+
+def _cog_bbox(lat: float, lon: float, radius_km: float,
+              factor: float) -> tuple[float, float, float, float]:
+    """Окно в градусах по диагонали квадрата пакета (тот же `window_factor`, что у API).
+
+    Сетка пакета — UTM, окно запроса — 4326: без запаса по диагонали углы 16×16 км остаются
+    пустыми (у Лондона так терялось 24.5 % площади). Пустота обязана значить «не измерено».
+    """
+    half = radius_km * factor
+    dlat = half / 111.32
+    dlon = half / (111.32 * max(math.cos(math.radians(lat)), 1e-6))
+    return (round(lat - dlat, 4), round(lat + dlat, 4), round(lon - dlon, 4), round(lon + dlon, 4))
+
+
+def _cog_window(source: dict, lat: float, lon: float, radius_km: float,
+                resolution_m: float, *, timeout: int = 180) -> dict | None:
+    """GEDTM30 из глобального COG OpenGeoHub: читается только нужное окно, без ключа и квоты.
+
+    Один GeoTIFF на весь мир (1 296 009 × 540 009, 1″, float32, nodata 3.4e38) лежит на
+    `s3.opengeohub.org`; GDAL тянет через `/vsicurl/` только те внутренние тайлы, что попали
+    в окно. Проверено 28.11.2026: окно Лондона 11×11 км читается за 3 с, Амстердама — 2 с,
+    Эвереста — 4 с; значения сходятся с GEDTM30 у OpenTopography.
+
+    Это первый путь: у OpenTopography бесплатный ключ ограничен 50 запросами в сутки, а здесь
+    ни ключа, ни квоты. API остаётся запасным — если S3 не отвечает или окно вне покрытия
+    (у файла широта только до 85° N и от 65° S).
+    """
+    import rasterio
+    from rasterio.windows import from_bounds
+
+    if offline():
+        raise RuntimeError("offline: сеть запрещена")
+    if radius_km > 32.0:
+        raise RuntimeError(f"gedtm30: радиус {radius_km:.0f} км больше предела 32 км — "
+                           "рельеф ближнего кольца, не региональный")
+    south, north, west, east = _cog_bbox(lat, lon, radius_km,
+                                        float(source.get("window_factor") or 1.45))
+    cache = CACHE_DIR / f"gedtm30cog_{south}_{north}_{west}_{east}.npz"
+    if cache.exists():
+        with np.load(cache, allow_pickle=False) as data:
+            band = data["array"]
+            transform = tuple(float(v) for v in data["transform"])
+            crs = str(data["crs"])
+    else:
+        with rasterio.Env(GDAL_HTTP_TIMEOUT=timeout, GDAL_HTTP_MAX_RETRY=2,
+                          GDAL_VSIL_CURL_USE_HEAD="NO"):
+            with rasterio.open(f"/vsicurl/{cog_url()}") as ds:
+                window = from_bounds(west, south, east, north, ds.transform)
+                band = ds.read(1, window=window, boundless=True)
+                transform = tuple(ds.window_transform(window))[:6]
+                crs = str(ds.crs)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(cache, array=band, transform=np.array(transform), crs=crs)
+    band = _mask_heights(band)
+    if not np.isfinite(band).any():
+        return None
+    return {"array": band, "transform": transform, "crs": crs}
+
+
 def _gedtm30_window(source: dict, lat: float, lon: float, radius_km: float,
                     resolution_m: float, *, timeout: int = 300) -> dict | None:
-    """GEDTM30: API OpenTopography по умолчанию, COG-тайлы — только по явному адресу."""
+    """GEDTM30: глобальный COG первым, OpenTopography — запасным, тайлы — по явному адресу."""
     if os.environ.get("GEOSITE_GEDTM30_URL"):
         return _gedtm30_cog(source, lat, lon, radius_km, resolution_m, timeout=timeout)
-    return _ot_window(source, lat, lon, radius_km, resolution_m, timeout=timeout)
+    reasons: list[str] = []
+    if cog_enabled():
+        try:
+            return _cog_window(source, lat, lon, radius_km, resolution_m, timeout=timeout)
+        except Exception as exc:                  # S3, сеть, окно вне покрытия — идём дальше
+            reasons.append(f"COG: {type(exc).__name__}: {exc}")
+    try:
+        return _ot_window(source, lat, lon, radius_km, resolution_m, timeout=timeout)
+    except Exception as exc:
+        reasons.append(f"OpenTopography: {type(exc).__name__}: {exc}")
+        raise RuntimeError("gedtm30: " + "; ".join(reasons)) from exc
 
 
 def grid(lat: float, lon: float, *, crs: int | str, radius_km: float, resolution_m: float = 30.0
