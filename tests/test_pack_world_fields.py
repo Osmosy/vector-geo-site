@@ -123,13 +123,14 @@ def test_area_keeps_tidal_in_pack(packs: dict) -> None:
     assert plata.get("geom") == "area" and plata.get("tidal") is True, plata
     assert plata.get("tidal_source"), plata
 
-    # полный набор — в water.geojson: 48 контуров и 5 линий с приливом = 53 слоя метрик
+    # полный набор — в water.geojson: 49 контуров и 5 линий с приливом = 54 слоя метрик
+    # (49-й контур — Riachuelo: его поверхность наследует приливность своего русла, E-048)
     geojson = json.loads((packs["buenos-aires"]["dir"] / "water.geojson").read_text())
     tidal = [f["properties"] for f in geojson["features"] if f["properties"].get("tidal") is True]
     areas = [p for p in tidal if p.get("geom") == "area"]
     lines = [p for p in tidal if p.get("geom") == "line"]
     assert len(areas) >= 40 and len(lines) >= 3, (len(areas), len(lines))
-    assert len(tidal) == len(areas) + len(lines) == 53, (len(tidal), len(areas), len(lines))
+    assert len(tidal) == len(areas) + len(lines) == 54, (len(tidal), len(areas), len(lines))
     # речные поля у контура по-прежнему отсутствуют, а не лежат нулями
     for item in areas:
         assert item.get("tidal_source"), item
