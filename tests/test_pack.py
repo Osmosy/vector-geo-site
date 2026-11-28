@@ -165,12 +165,14 @@ def test_i13_confluence_participants_are_lines():
 def test_algo_is_built_from_module_versions():
     """P0: в ALGO нет ручных строк — все версии берутся из констант модулей."""
     from geosite import calibrate, climate, dtm, geo as geo_mod, geocode, gsw, hydro
+    from geosite import islands as islands_mod
     from geosite import landcover, pack as pack_mod, sea
     from geosite import worldnames
     from geosite import sun, terrain, water
 
     assert pack_mod.ALGO == {
         "water": water.ALGO_VERSION,
+        "islands": islands_mod.ALGO_VERSION,
         "terrain": terrain.ALGO_VERSION,
         "geocode": geocode.ALGO_VERSION,
         "geo": geo_mod.ALGO_VERSION,

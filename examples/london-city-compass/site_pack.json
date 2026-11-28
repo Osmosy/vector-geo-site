@@ -1527,6 +1527,49 @@
    {"dem_layer":"dsm_smoothed","id":"osm-#5926768-canal","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乙","out_mountain":"乙","nearest_m":2965.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#5724255-canal","dist_m":2965.9,"mountain":"乙"}],"geom":"line","nearest_azimuth_deg":103.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":49.8,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.2,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
    {"dem_layer":"dsm_smoothed","id":"osm-tyburn-stream","name":"Tyburn","names":["Tyburn"],"pieces":4,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乾","out_mountain":"未","nearest_m":3172.1,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1059661300-stream","dist_m":2186.5,"mountain":"申"}],"waterbody_links":[{"water":"The Boating Lake","dist_m":4684.0,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":265.1,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":96.3,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":92.1,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"}
   ],
+ "islands": [
+  {
+   "id": "island-5",
+   "area_km2": 0.0027,
+   "length_km": 0.17,
+   "width_km": 0.0,
+   "axis_azimuth_deg": 135.0,
+   "centroid_lat": 51.575133,
+   "centroid_lon": -0.047986,
+   "nearest_m": 7654.9,
+   "site_inside": false,
+   "ring_of": [
+    {
+     "kind": "lake",
+     "share": 1.0
+    }
+   ],
+   "sea_share": 0.0,
+   "artificial_cut": false,
+   "channel_width_m": 30.0
+  },
+  {
+   "id": "island-14",
+   "area_km2": 0.0027,
+   "length_km": 0.12,
+   "width_km": 0.0,
+   "axis_azimuth_deg": 90.0,
+   "centroid_lat": 51.505557,
+   "centroid_lon": -0.165156,
+   "nearest_m": 4695.0,
+   "site_inside": false,
+   "ring_of": [
+    {
+     "name": "The Serpentine",
+     "kind": "lake",
+     "share": 1.0
+    }
+   ],
+   "sea_share": 0.0,
+   "artificial_cut": false,
+   "channel_width_m": 30.0
+  }
+ ],
  "sun": {
   "source": "NOAA Solar Calculator (формула, без сети)",
   "latitude_abs": 51.514,
@@ -1684,6 +1727,7 @@
    "I-07b: osm-central basin-canal — вход и выход в одной горе (короткий кусок)"
   ],
   "notes": [
+   "острова: 2 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия",
    "приливность не определена у 11 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)"
   ],
   "partial": false,
@@ -1692,6 +1736,7 @@
  },
  "algo": {
   "water": "8.8.0",
+  "islands": "1.0.0",
   "terrain": "3.3.0",
   "geocode": "1.0.0",
   "geo": "1.1.0",
@@ -1704,7 +1749,7 @@
   "sea": "1.1.0",
   "gsw": "1.0.0",
   "hydro": "1.0.0",
-  "pack": "2.18.0"
+  "pack": "2.19.0"
  },
  "files": {
   "water_geojson": "water.geojson",

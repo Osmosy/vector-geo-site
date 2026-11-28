@@ -367,6 +367,27 @@ class Files(BaseModel):
     dtm: DemFile | None = None
 
 
+class IslandModel(BaseModel):
+    """Остров: геометрия без толкования (V5). Смысл добавляет навык."""
+
+    id: str
+    name: str | None = None
+    area_km2: float
+    length_km: float | None = None
+    width_km: float | None = None
+    elongation: float | None = None
+    axis_azimuth_deg: float | None = None
+    centroid_lat: float | None = None
+    centroid_lon: float | None = None
+    nearest_m: float | None = None
+    site_inside: bool | None = None
+    ring_of: list[dict] = Field(default_factory=list)
+    sea_share: float | None = None
+    role_hint: Literal["in_channel", "at_mouth", "offshore"] | None = None
+    artificial_cut: bool | None = None
+    channel_width_m: float | None = None
+
+
 class SitePack(BaseModel):
     schema_id: str = Field(default=SCHEMA_ID, alias="schema")
     query: Query
@@ -378,6 +399,7 @@ class SitePack(BaseModel):
     four_spirits: FourSpirits | None = None
     dragon_vein: DragonVein | None = None
     water: list[WaterObject] = Field(default_factory=list)
+    islands: list[IslandModel] = Field(default_factory=list)   # V5, I-16
     roads: list[WaterObject] = Field(default_factory=list)
     sun: SunBlock | None = None
     exposure: Exposure | None = None

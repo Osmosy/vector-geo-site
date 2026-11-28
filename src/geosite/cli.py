@@ -328,6 +328,28 @@ def _measure_water(r, measured: dict, crs: int | str, payload: dict | None = Non
                                                lat=r.lat, lon=r.lon,
                                                ring_m=(2000.0, 8000.0))
         result["water_share"] = {"inner": inner, "middle": middle}
+        # V5/I-16: острова — по той же маске воды, что и доля; окно — круг выборки
+        try:
+            from . import islands as islands_mod
+
+            place_names: dict[str, str] = {}
+            for el in (payload or {}).get("elements") or []:
+                tags = el.get("tags") or {}
+                if el.get("type") != "node" or tags.get("place") not in {"island", "islet"}:
+                    continue
+                label = tags.get("name") or tags.get("name:en")
+                if label and el.get("lon") is not None:
+                    place_names[f"{el['lon']},{el['lat']}"] = label
+            found = islands_mod.islands(features, lat=r.lat, lon=r.lon, crs=crs,
+                                        radius_m=8000.0, sea_polygons=sea_polygons,
+                                        names=place_names)
+            result["islands"] = [island.__dict__ for island in found]
+            if found:
+                result.setdefault("water_notes", []).append(
+                    "острова: %d в круге 8 км (V5, I-16); толкование — навык, в пакете только "
+                    "геометрия" % len(found))
+        except Exception as exc:      # noqa: BLE001 - острова не должны ронять пакет
+            result.setdefault("water_warnings", []).append(f"острова: {exc}")
         # вода по секторам: у какой горы ближайшая точка воды — имя туда. Только именованная
         # вода и только четыре ближайшие в секторе: иначе в сектор доков попадают 32 фонтана.
         pick: dict[str, list[tuple[float, str]]] = {}

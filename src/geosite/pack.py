@@ -7,17 +7,18 @@ from pathlib import Path
 
 import hashlib
 
-from . import calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, landcover, sea, sun
+from . import calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands, landcover, sea, sun
 from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
 
-ALGO_VERSION = "2.18.0"      # версия сборки пакета
+ALGO_VERSION = "2.19.0"      # версия сборки пакета
 
 # P0: единственный источник версий — константы модулей. Ручные строки здесь разъезжались с
 # кодом: ALGO_VERSION стоял 1.6.0, а в ALGO было "pack": "1.9.0".
 ALGO = {
     "water": water.ALGO_VERSION,
+    "islands": islands.ALGO_VERSION,
     "terrain": terrain.ALGO_VERSION,
     "geocode": geocode.ALGO_VERSION,
     "geo": geo.ALGO_VERSION,
@@ -300,6 +301,7 @@ def build_pack(*, query: dict, site: dict, orientation: dict, chart_year: dict,
         sun=measured.get("sun"),
         dragon_vein=_with_layer(measured.get("dragon_vein")),
         water=kept,
+        islands=measured.get("islands") or [],
         roads=measured.get("roads", []),
         exposure=exposure or None,
         land_cover=measured.get("land_cover"),
