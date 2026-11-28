@@ -212,6 +212,9 @@ Fleet — 404.2 м, `hidden_share 0.93`, `visible: false` (暗水), 7 куско
 - Версии алгоритмов в каждом пакете (`algo`), журнал изменений расчёта — [CHANGELOG-CALC.md](CHANGELOG-CALC.md),
   найденные ошибки — [docs/calc/errata.md](docs/calc/errata.md).
 - `scripts/diff_packs.py old.json new.json` — что изменилось между двумя пакетами.
+- `scripts/contour_overlay.py <эталон> --out card.png` — горизонтали по GEDTM30 с водой из
+  фикстуры, вершинами из `expect.yaml` (высота, км, азимут), участком и кольцами 0.5/2 км;
+  картинка для глаз, ничего не утверждает. Нужен `matplotlib` (в проектный venv не входит).
 - CI: pytest без сети, `validate` на примерах, требование журнала при правке расчёта.
 
 ## Тесты
