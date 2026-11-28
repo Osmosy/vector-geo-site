@@ -31,6 +31,10 @@ CELL_M = 30.0
 MIN_AREA_KM2 = 0.002          # 2 000 м²: мельче — это камень у берега, а не остров
 BOUNDARY_WATER_SHARE = 0.90   # доля периметра, которая обязана граничить с водой (I-16)
 ARTIFICIAL_CUT_MAX_M = 15.0   # канал уже этого — искусственный разрез
+# Эрозия перед разметкой: мост шириной 20–30 м иначе склеивает остров с материком.
+# Глубина ровно одна ячейка: на двух пропадает Эллис-Айленд (11 ячеек), а на Манхэттене
+# и дамбах Нью-Йорка хватает одной.
+BRIDGE_CELLS = 1
 NAMES_KINDS = ("sea", "river", "stream", "canal", "lake", "dock")
 
 
@@ -283,12 +287,14 @@ def islands_from_mask(water: np.ndarray, *, n: int, cell_m: float, x0: float, y0
     # Мост — это суша шириной 20–30 м. Без снятия таких перемычек Манхэттен склеивается с
     # Бронксом и Нью-Джерси, и острова не находится вовсе. Эрозия на ячейку режет мосты,
     # затем каждая компонента расширяется обратно по суше — площадь остаётся настоящей.
-    core = _erode4(land)
+    core = land
+    for _ in range(BRIDGE_CELLS):
+        core = _erode4(core)
     labels, count = _components(core)
     if count:
         grown = np.zeros_like(labels)
         for label in range(1, count + 1):
-            grown[_grow_within(labels == label, land)] = label
+            grown[_grow_within(labels == label, land, steps=BRIDGE_CELLS + 1)] = label
         labels = grown
     if not count:
         return []
