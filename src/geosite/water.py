@@ -328,8 +328,9 @@ def clip_coast(payload: dict | None, lat: float, lon: float,
             # геометрию не отдали (`out body` без geom) — обрезать нечем, оставляем как есть
             kept.append(el)
             continue
-        step = max(1, len(geom) // 40)
-        dist = min(geo.haversine_m(lat, lon, clat, clon) for clon, clat in geom[::step])
+        # Все вершины, без прореживания: у длинной линии ближайший к участку кусок мог
+        # попасть между пробами, и линия выпадала из круга, хотя берег рядом
+        dist = min(geo.haversine_m(lat, lon, clat, clon) for clon, clat in geom)
         if dist <= max_m:
             kept.append(el)
     return {"elements": kept}
