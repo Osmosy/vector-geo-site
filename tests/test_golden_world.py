@@ -248,8 +248,6 @@ def test_world_golden(name: str, monkeypatch):
     assert not fails, f"{name}: " + "; ".join(fails)
 
 
-@pytest.mark.skipif(not WORLD, reason="нет мировых эталонов")
-@pytest.mark.parametrize("name", WORLD)
 def _gzip_json(path: Path) -> dict | None:
     import gzip
     import json
@@ -259,6 +257,7 @@ def _gzip_json(path: Path) -> dict | None:
     return json.loads(gzip.open(path, "rt", encoding="utf-8").read())
 
 
+@pytest.mark.skipif(not WORLD, reason="нет мировых эталонов")
 @pytest.mark.parametrize("name", WORLD)
 def test_world_sea_by_evidence(name: str):
     """Море (S2/E-038): ОСМ-признаки и снимок сверяются, а не берётся одна береговая линия.
