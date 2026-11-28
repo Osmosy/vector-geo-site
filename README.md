@@ -150,6 +150,7 @@ geosite pack  "51.5138, -0.0984" --facing 180 --year 2018
 | Мир, эталоны | 13 мест вне Европы с фикстурами: сетка, полушарие, море, письменность — [docs/calc/world_coverage.md](docs/calc/world_coverage.md) |
 | Мир, живые прогоны | что ломается вне Европы: отношения OSM, море в кольце, пустые кольца, дно океана — [docs/calc/world_smoke.md](docs/calc/world_smoke.md) |
 | Мир | имена любой письменности, сезонная вода, приливы по берегу, разреженный OSM и HydroRIVERS — [docs/calc/world_water.md](docs/calc/world_water.md) |
+| Силуэт воды | `geosite silhouette "<место>" --radius 10|25|50` — маска воды 0/1 30 м, SVG (вода тёмным, суша светлым, линейка и север), острова, сводка; источники WorldCover 10 м и полигоны OSM, правило согласия как у моря — [docs/calc/silhouette.md](docs/calc/silhouette.md) |
 | Острова | суша, окружённая водой в круге 8 км: площадь, длина, вытянутость, азимут оси, `ring_of` (какие воды вокруг), роль по геометрии (`in_channel`, `at_mouth`, `offshore`) и флаг искусственного разреза 15 м; инвариант I-16 — `tests/test_islands.py` |
 | Геометрия | сетка (UTM или азимутальная), поправка на сходимость меридианов, линия перемены дат, полюса — [docs/calc/geometry.md](docs/calc/geometry.md) |
 | Рельеф — земля | DTM из лидара или GEDTM30, цепочка и реестр — [docs/calc/dtm.md](docs/calc/dtm.md); без DTM — DSM с `no_dtm` и понижением уверенности |
