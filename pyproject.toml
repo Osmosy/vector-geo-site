@@ -20,6 +20,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 vector = ["shapely>=2.0", "geopandas>=1.0", "osmnx>=2.0"]
+# Формы рельефа (C3): WhiteboxTools, MIT. В основной набор не входит — без него пакет работает,
+# просто не считает `landforms`; сверка с GRASS идёт в задаче `qgis` через образ Docker.
+landforms = ["whitebox>=2.3"]
 
 [project.scripts]
 geosite = "geosite.cli:main"
