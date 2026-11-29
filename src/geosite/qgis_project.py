@@ -376,6 +376,28 @@ def _write_features(pack: dict, layers_dir: Path, crs: CRS, cx: float, cy: float
                      "Ближайшая вода по видам", "Особые точки", "point", "features.qml")
 
 
+def _reproject_window(elev, transform, src_crs, dst_crs):
+    """Перевести окно рельефа в СК пакета.
+
+    `calculate_default_transform` принимает границы **в исходной** СК (`left, bottom, right,
+    top`), а не пересчитанные углы: с пересчитанными охват уезжал на тысячи километров
+    (X 215 429…566 572 при участке 225 208), и снимок проекта получался пустым.
+    """
+    from rasterio.transform import array_bounds
+    from rasterio.warp import Resampling, calculate_default_transform, reproject
+
+    height, width = elev.shape
+    left, bottom, right, top = array_bounds(height, width, transform)
+    dst_transform, dst_width, dst_height = calculate_default_transform(
+        src_crs, dst_crs, width, height, left, bottom, right, top,
+        resolution=float(abs(transform.a)))
+    out = np.full((dst_height, dst_width), np.nan, dtype="float32")
+    reproject(source=elev, destination=out, src_transform=transform, src_crs=src_crs,
+              dst_transform=dst_transform, dst_crs=dst_crs,
+              resampling=Resampling.bilinear, dst_nodata=np.nan)
+    return out, dst_transform
+
+
 def _write_rasters(dem_window: dict | None, layers_dir: Path, out_dir: Path, crs=None):
     """Растры рельефа — только если передано окно DEM; иначе честный пропуск с причиной."""
     specs: list[dict] = []
@@ -392,14 +414,10 @@ def _write_rasters(dem_window: dict | None, layers_dir: Path, out_dir: Path, crs
     elev = np.asarray(dem_window["elev"], dtype="float32")
     transform = Affine(*dem_window["transform"][:6])
     src_crs = dem_window["crs"]
-    # Растр кладём только когда его СК совпадает с СК пакета. Пересчёт aeqd → UTM пробовал:
-    # охват уезжал на тысячи километров (215429…566572 по X при участке 225 208), и снимок
-    # без экрана выходил пустым. Непроверенный растр в проекте хуже его отсутствия.
     if crs is not None and str(src_crs) != str(crs):
-        skipped.append({"layer": "dsm.tif / hillshade.tif",
-                        "reason": f"DEM в другой СК ({_crs_label(src_crs)} ≠ {_crs_label(crs)}): "
-                                  f"пересчёт не выполняется, растр не кладётся"})
-        return specs, skipped
+        # DEM часто в aeqd вокруг точки, а слои — в UTM зоны. Без пересчёта растр и векторы
+        # не совмещаются: QGIS строит охват по всем слоям, и снимок без экрана выходит пустым.
+        elev, transform = _reproject_window(elev, transform, src_crs, crs)
     cell_m = float(abs(transform.a)) or float(dem_window.get("cell_m", 30.0))
     rasters = [("dsm.tif", elev)]
     if dem_window.get("dtm") is not None:
