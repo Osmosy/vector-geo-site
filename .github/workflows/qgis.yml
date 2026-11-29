@@ -1,0 +1,90 @@
+name: qgis
+
+# Независимая сверка средствами QGIS (V2). Образ и PyQGIS — GPL, поэтому они живут только
+# здесь и в scripts/qgis_*.py; в пакет geosite ничего не импортируется (проверяется шагом
+# «нет PyQGIS в src»).
+
+on:
+  pull_request:
+    paths:
+      - "src/geosite/terrain.py"
+      - "src/geosite/water.py"
+      - "src/geosite/dem.py"
+      - "src/geosite/dtm.py"
+      - "src/geosite/figures.py"
+      - "src/geosite/qgis_project.py"
+      - "src/geosite/gpkg.py"
+      - "scripts/qgis_*.py"
+      - "tests/golden/**"
+      - ".github/workflows/qgis.yml"
+  schedule:
+    - cron: "0 3 * * 1"          # раз в неделю, понедельник
+  workflow_dispatch:
+
+concurrency:
+  group: qgis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qgis-crosscheck:
+    name: qgis (3.34, offscreen)
+    runs-on: ubuntu-latest
+    # Версия образа в одном месте: отсюда же она попадает в отчёт
+    container:
+      image: qgis/qgis:3.34
+    env:
+      QT_QPA_PLATFORM: offscreen
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Нет PyQGIS в пакете
+        run: |
+          # `import qgis_project` — наш модуль, запрещён именно PyQGIS: совпадение по слову
+          if grep -rEn "(^|[[:space:]])(import[[:space:]]+qgis|from[[:space:]]+qgis)(\.|[[:space:]]|$)" src/; then
+            echo "в src/ найден импорт PyQGIS — это нарушение правила GPL/clean room"
+            exit 1
+          fi
+          echo "импорта PyQGIS в src/ нет"
+
+      - name: Установка пакета
+        run: |
+          python3 -m pip install --break-system-packages -q -e . pytest
+
+      - name: Пакет и проект QGIS (офлайн-фикстуры)
+        run: |
+          set -euo pipefail
+          python3 -m geosite.cli pack "30.2594, 120.1440" --out out/hangzhou \
+            --osm-file tests/golden/hangzhou-west-lake/fixtures/osm-water.json.gz \
+            --osm-file-wide tests/golden/hangzhou-west-lake/fixtures/coast-wide.json.gz \
+            --sea-file tests/golden/hangzhou-west-lake/fixtures/sea.json.gz \
+            --dem-file tests/golden/hangzhou-west-lake/fixtures/dem.tif \
+            --qgis
+
+      - name: Проект открывается, слои на месте
+        run: python3 scripts/qgis_validate_project.py out/hangzhou/site.qgz
+
+      - name: Снимок проекта
+        run: python3 scripts/qgis_render.py out/hangzhou/site.qgz out/hangzhou/qgis.png 1100
+
+      - name: Сверка уклона и экспозиции
+        run: |
+          python3 scripts/qgis_crosscheck.py out/hangzhou/site_pack.json \
+            out/hangzhou/layers/dsm.tif out/hangzhou/qgis_crosscheck.md
+
+      - name: Версия QGIS в отчёт
+        run: |
+          qgis_process --version | head -1 > out/hangzhou/qgis-version.txt || true
+          cat out/hangzhou/qgis-version.txt
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qgis-crosscheck
+          path: |
+            out/hangzhou/site.qgz
+            out/hangzhou/qgis.png
+            out/hangzhou/qgis_crosscheck.md
+            out/hangzhou/qgis.json
+            out/hangzhou/qgis-version.txt
+          if-no-files-found: warn
