@@ -18,6 +18,7 @@
 | Море | OpenStreetMap: `natural=coastline`, `natural=bay`, `water=bay\|harbour`, `place=sea` | ODbL 1.0 | «© OpenStreetMap contributors» |
 | Земля (DTM) | GEDTM30 v1.2.0 (OpenGeoHub), 30 м, глобально; чтение окна из COG на `s3.opengeohub.org`, запасной путь — OpenTopography GlobalDEM | CC BY 4.0 | «GEDTM30, OpenGeoHub» |
 | Параметры поверхности (LSP) | GEDTM30 land surface parameters v1.2 (`dtm/v1.2.0/`): уклон, отмывка, кривизны, DME, SSDN, LS, SCA, TWI, D8, 30…960 м, проверено 29.11.2026; формы рельефа и открытость — только в EDTM v3 (`dtm/v3/`, 30.12.2024), пока не используются | CC BY 4.0 | «GEDTM30 land surface parameters, OpenGeoHub» |
+| Формы рельефа (геоморфоны) | WhiteboxTools 2.4.0 + Python-пакет `whitebox` 2.3.6 — инструмент `Geomorphons`, открытая сборка (не платная Whitebox Workflows Professional), проверено 29.11.2026; MIT разрешает встраивание | MIT | «WhiteboxTools, Copyright (c) 2017-2021 John Lindsay» |
 | Покров (этап 3) | ESA WorldCover 2021 v200, 10 м, тайлы 3° | CC BY 4.0 | «ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium» |
 
 Требования, которые модуль соблюдает сам:

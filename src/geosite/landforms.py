@@ -1,47 +1,34 @@
-"""Формы рельефа по геоморфонам — свой расчёт по статье Jasiewicz & Stepinski (2013).
+"""Формы рельефа: тонкая обёртка над WhiteboxTools `Geomorphons` плюс наши сводки.
 
-Clean room: чужой код (`r.geomorphon` GRASS, WhiteboxTools, слой EDTM v3) не копировался и в
-расчёт не входит. Реализация написана по описанию метода в статье:
+Почему Whitebox, а не своя реализация и не GRASS:
 
-  Jasiewicz J., Stepinski T.F. (2013). Geomorphons — a pattern recognition approach to
-  classification and mapping of landforms. Geomorphology 182, 147–156.
+- WhiteboxTools — MIT (Copyright (c) 2017-2021 John Lindsay), Python-пакет `whitebox` — тоже MIT
+  (`License: MIT license`, classifier OSI MIT). Лицензия разрешительная, поэтому исходники читать
+  можно и правило clean room здесь не нужно; GRASS (GPL) в пакет не попадает и остаётся
+  проверочным инструментом в `scripts/qgis_geomorphon_crosscheck.py`.
+- `Geomorphons` есть в **открытой** сборке: WhiteboxTools v2.4.0, `--toolhelp=Geomorphons` отдаёт
+  `search`, `threshold`, `fdist`, `skip`, `forms`. Платная ветка не нужна.
+- Сверка Whitebox против GRASS `r.geomorphon` на одном DEM и с одинаковыми параметрами
+  (`search=6`, плоскость 1°, `fdist=0`, `skip=0`): **94.4 %** совпадения на 30 976 ячейках —
+  `docs/calc/landforms.md`.
 
-Суть метода: в каждой ячейке смотрят в восемь направлений и сравнивают высоту на расстоянии
-`radius_cells` с высотой самой ячейки. Сравнение трёхзначное: выше / в пределах порога плоскости /
-ниже. Восемь знаков образуют шаблон, по шаблону определяется класс формы.
+Своя реализация (прототипы и расстояние Хэмминга) удалена: она давала 12.5 % совпадения с GRASS и
+была неверной.
 
-Порог плоскости — угловой: `|Δz| < tan(flat_deg) · расстояние`. Это важно: на дальнем радиусе
-тот же перепад высот уже не считается «плоско», иначе склон 8 км выглядел бы плоскостью.
-
-Классификация — по ближайшему прототипу из таблицы I статьи (см. `docs/calc/landforms.md`).
-
-**Состояние: не принято.** Сверка с GRASS `r.geomorphon` на том же рельефе и с теми же
-параметрами (search=6, flat=1) дала совпадение 12.5 % — наша реконструкция таблицы не совпадает с
-тем, что реализует GRASS. В сборку пакета модуль не вызывается; поле `landforms` не пишется.
-Эталон считает `scripts/qgis_geomorphon_crosscheck.py` (GRASS внешним инструментом).
-
-Классы пишутся нейтрально: толкование (龍, 砂, 明堂) делает навык, не пакет.
+Классы пишутся нейтрально (1…10, как в Whitebox и GRASS): толкование (龍, 砂, 明堂) делает навык, а
+не пакет.
 """
 
 from __future__ import annotations
 
-import math
+import os
+import shutil
+import subprocess
+from pathlib import Path
 
 import numpy as np
 
-ALGO_VERSION = "1.0.0"
-
-# Порядок по часовой стрелке от севера: по нему считается непрерывность куска
-DIRECTIONS: tuple[tuple[int, int], ...] = (
-    (-1, 0),    # 0 север
-    (-1, 1),    # 1 северо-восток
-    (0, 1),     # 2 восток
-    (1, 1),     # 3 юго-восток
-    (1, 0),     # 4 юг
-    (1, -1),    # 5 юго-запад
-    (0, -1),    # 6 запад
-    (-1, -1),   # 7 северо-запад
-)
+ALGO_VERSION = "2.0.0"
 
 CLASS_NAMES: dict[int, str] = {
     1: "плоскость",
@@ -56,141 +43,132 @@ CLASS_NAMES: dict[int, str] = {
     10: "впадина",
 }
 
-# Классы, которые нужны для 龍 и 砂; остальные остаются в пакете как есть
-RIDGE_CLASSES = (2, 3, 4, 5)     # выше окружающего: вершина, хребет, плечо, отрог
-VALLEY_CLASSES = (7, 8, 9, 10)   # ниже окружающего: лощина, подошва, долина, впадина
+# Классы для 龍 и 砂: выше окружающего и ниже окружающего
+RIDGE_CLASSES = (2, 3, 4, 5)
+VALLEY_CLASSES = (7, 8, 9, 10)
 
+NODATA = -32768
 FLAT_DEG = 1.0
 
 
-def _shift(a: np.ndarray, dr: int, dc: int, steps: int) -> np.ndarray:
-    """Сдвиг с заполнением края ближайшим значением (край окна — не обрыв)."""
-    rows = np.arange(a.shape[0])[:, None] + dr * steps
-    cols = np.arange(a.shape[1])[None, :] + dc * steps
-    rows = np.clip(rows, 0, a.shape[0] - 1)
-    cols = np.clip(cols, 0, a.shape[1] - 1)
-    return a[rows, cols]
+def binary() -> Path | None:
+    """Путь к `whitebox_tools`: сначала WBT_PATH, потом пакет `whitebox`."""
+    env = os.environ.get("WBT_PATH")
+    if env:
+        candidate = Path(env) / "whitebox_tools"
+        if candidate.exists():
+            return candidate
+    try:
+        import whitebox
+    except ImportError:
+        found = shutil.which("whitebox_tools")
+        return Path(found) if found else None
+    candidate = Path(whitebox.__file__).parent / "WBT" / "whitebox_tools"
+    return candidate if candidate.exists() else None
 
 
-def _contiguous(flags: np.ndarray) -> np.ndarray:
-    """Идут ли отмеченные направления одним куском по кругу.
+def available() -> bool:
+    return binary() is not None
 
-    `flags` — массив формы (8, H, W): для каждого направления признак «этот знак».
+
+def version() -> str | None:
+    exe = binary()
+    if exe is None:
+        return None
+    proc = subprocess.run([str(exe), "--version"], capture_output=True, text=True, timeout=180)
+    lines = (proc.stdout or "").strip().splitlines()
+    return lines[0] if lines else None
+
+
+def search_cells(radius_m: float, cell_m: float) -> int:
+    """Радиус поиска в ячейках: 0.5 км → 17, 2 км → 67, 8 км → 267 при 30 м."""
+    return max(1, int(round(radius_m / cell_m)))
+
+
+def geomorphons(dem_path: str, out_path: str, *, search: int, flat_deg: float = FLAT_DEG,
+                fdist: int = 0, skip: int = 0, timeout: int = 3600) -> np.ndarray:
+    """Посчитать формы рельефа Whitebox `Geomorphons` и вернуть массив классов 1…10.
+
+    `search` — радиус поиска в ячейках, `flat_deg` — порог плоскости в градусах, `fdist` —
+    дистанция, с которой порог понижается, `skip` — с какой ячейки считать лучи.
     """
-    doubled = np.concatenate([flags, flags], axis=0)
-    # длина самой длинной серии единиц подряд по кругу; счётчик обязан быть целым:
-    # в bool-массиве «run + 1» теряется и непрерывность никогда не находится
-    run = np.zeros(doubled.shape, dtype="int16")
-    run[0] = doubled[0]
-    for i in range(1, 16):
-        run[i] = (run[i - 1] + 1) * doubled[i]
-    longest = run[:8].copy()
-    for i in range(8, 16):
-        longest[i - 8] = np.maximum(longest[i - 8], np.minimum(run[i], 8))
-    best = longest.max(axis=0)
-    total = flags.sum(axis=0)
-    return (total > 0) & (best >= total)
+    exe = binary()
+    if exe is None:
+        raise RuntimeError("whitebox_tools не найден: поставьте пакет `whitebox` (MIT) "
+                           "или задайте WBT_PATH")
+    out = Path(out_path)
+    cmd = [str(exe), "-r=Geomorphons", f"--wd={out.parent}", f"--dem={Path(dem_path).resolve()}",
+           f"-o={out.resolve()}", f"--search={int(search)}", f"--threshold={float(flat_deg)}",
+           f"--fdist={int(fdist)}", f"--skip={int(skip)}", "--forms"]
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    if proc.returncode != 0 or not out.exists():
+        tail = (proc.stderr or proc.stdout or "").strip().splitlines()[-4:]
+        raise RuntimeError("Whitebox Geomorphons не отдал растр: " + " | ".join(tail))
 
+    import rasterio
 
-def _masks(z: np.ndarray, cell_m: float, radius_cells: int,
-           flat_deg: float) -> tuple[np.ndarray, np.ndarray]:
-    """Две маски формы (8, H, W): сосед выше центра и сосед ниже центра."""
-    tan_flat = math.tan(math.radians(flat_deg))
-    higher = np.zeros((8,) + z.shape, dtype=bool)
-    lower = np.zeros((8,) + z.shape, dtype=bool)
-    for i, (dr, dc) in enumerate(DIRECTIONS):
-        dist = cell_m * radius_cells * (math.sqrt(2.0) if dr and dc else 1.0)
-        dz = _shift(z, dr, dc, radius_cells) - z
-        threshold = tan_flat * dist
-        higher[i] = dz > threshold
-        lower[i] = dz < -threshold
-    return higher, lower
-
-
-# Таблица I статьи (Stepinski & Jasiewicz, 2011; те же авторы и та же таблица, что в Jasiewicz &
-# Stepinski, 2013): прототипы десяти форм по восьми направлениям. Порядок символов — как в таблице,
-# порядок направлений у нас свой (N, NE, E, SE, S, SW, W, NW), и это не важно: классификация идёт
-# по ближайшему прототипу (Хэмминг), а набор прототипов замкнут относительно поворота.
-#
-# '+' — сосед НИЖЕ центра (мы выше), '-' — сосед выше, 'o' — в пределах порога плоскости.
-PROTOTYPES: dict[str, tuple[str, int]] = {
-    "SL": ("+++oo---", 6),   # slope: выше с одной стороны, ниже с другой
-    "SH": ("---ooooo", 4),   # shoulder: вокруг выше или вровень
-    "VL": ("+++oo+++", 9),   # valley: вокруг ниже, две стороны вровень
-    "CN": ("+++++---", 7),   # concave slope → лощина (hollow)
-    "FL": ("oooooooo", 1),   # flat
-    "RI": ("---oo---", 3),   # ridge: вокруг выше, две противоположные стороны вровень
-    "FS": ("+++ooooo", 8),   # footslope: вокруг ниже или вровень
-    "CV": ("-----+++", 5),   # convex slope → отрог (spur)
-    "PK": ("++++++++", 2),   # peak: все соседи ниже
-    "PT": ("--------", 10),  # pit: все соседи выше
-}
-
-_CLASS_NAMES_BY_CODE = {code: name for name, (_, code) in PROTOTYPES.items()}
-
-
-def _classify(higher: np.ndarray, lower: np.ndarray) -> np.ndarray:
-    """Класс = ближайший прототип по числу несовпавших направлений (Хэмминг)."""
-    best = np.full(higher.shape[1:], 0, dtype="uint8")
-    best_d = np.full(higher.shape[1:], 9, dtype="uint8")
-    for pattern, code in PROTOTYPES.values():
-        distance = np.zeros(higher.shape[1:], dtype="uint8")
-        for i, symbol in enumerate(pattern):
-            if symbol == "+":
-                ok = lower[i]
-            elif symbol == "-":
-                ok = higher[i]
-            else:
-                ok = ~(higher[i] | lower[i])
-            distance += (~ok).astype("uint8")
-        better = distance < best_d
-        best_d[better] = distance[better]
-        best[better] = code
-    return best
-
-
-def geomorphons(elev: np.ndarray, cell_m: float, radius_cells: int,
-                flat_deg: float = FLAT_DEG) -> np.ndarray:
-    """Классы форм рельефа 1…10 для окна высот.
-
-    `elev` — высоты в метрах (NaN допустим: такие ячейки получают 0),
-    `radius_cells` — расстояние поиска в ячейках, `flat_deg` — порог плоскости в градусах.
-    """
-    z = np.asarray(elev, dtype="float64")
-    if radius_cells < 1:
-        raise ValueError("radius_cells должен быть не меньше 1")
-    tan_flat = math.tan(math.radians(flat_deg))
-
-    higher, lower = _masks(z, cell_m, radius_cells, flat_deg)
-    n_higher = higher.sum(axis=0)
-    n_lower = lower.sum(axis=0)
-    out = np.zeros(z.shape, dtype="uint8")
-
-    out[:] = _classify(higher, lower)
-    out[~np.isfinite(z)] = 0
-    return out
+    with rasterio.open(out) as ds:
+        return ds.read(1)
 
 
 def class_shares(classes: np.ndarray, mask: np.ndarray | None = None) -> dict[str, float]:
-    """Доли классов (0…1) внутри маски; нули (нет данных) не считаются."""
-    valid = classes > 0
+    """Доли классов (0…1) внутри маски; nodata и нули не считаются."""
+    valid = (classes > 0) & (classes != NODATA)
     if mask is not None:
         valid &= mask.astype(bool)
     total = int(valid.sum())
     if total == 0:
         return {name: 0.0 for name in CLASS_NAMES.values()}
-    out: dict[str, float] = {}
-    for code, name in CLASS_NAMES.items():
-        out[name] = float(((classes == code) & valid).sum()) / total
-    return out
+    return {name: float(((classes == code) & valid).sum()) / total
+            for code, name in CLASS_NAMES.items()}
 
 
 def ridge_valley_balance(classes: np.ndarray,
                          mask: np.ndarray | None = None) -> dict[str, object]:
-    """Сводка для 龍 и 砂: доля «выше окружающего» и «ниже», плюс преобладающий класс."""
+    """Сводка для 龍 и 砂: доля «выше окружающего», «ниже» и преобладающий класс."""
     shares = class_shares(classes, mask)
     above = sum(shares[CLASS_NAMES[c]] for c in RIDGE_CLASSES)
     below = sum(shares[CLASS_NAMES[c]] for c in VALLEY_CLASSES)
     dominant = max(shares.items(), key=lambda kv: kv[1])[0] if shares else None
     return {"above_share": round(above, 4), "below_share": round(below, 4),
             "dominant": dominant}
+
+
+def ring_sector_shares(classes: np.ndarray, *, cell_m: float, radius_m: float,
+                       min_ring_m: float = 0.0, sectors: int = 24) -> dict[str, object]:
+    """Доли классов по 24 секторам кольца между `min_ring_m` и `radius_m`.
+
+    Пакет отдаёт только геометрию классов; 龍 и 砂 по этим долям считает навык.
+    """
+    n = classes.shape[0]
+    centre = (n - 1) / 2.0
+    yy, xx = np.mgrid[0:n, 0:n]
+    dx = (xx - centre) * cell_m
+    dy = (centre - yy) * cell_m                      # север — вверх
+    distance = np.hypot(dx, dy)
+    band = (distance >= min_ring_m) & (distance <= radius_m)
+    angle = (np.degrees(np.arctan2(dx, dy)) + 360.0) % 360.0
+    step = 360.0 / sectors
+    out: dict[str, object] = {"radius_m": radius_m, "min_ring_m": min_ring_m,
+                              "ring": class_shares(classes, band), "sectors": {}}
+    for i in range(sectors):
+        sector = band & (angle >= i * step) & (angle < (i + 1) * step)
+        if sector.sum() == 0:
+            continue
+        out["sectors"][f"{i * step:.0f}-{(i + 1) * step:.0f}"] = class_shares(classes, sector)
+    return out
+
+
+def agreement(classes_a: np.ndarray, classes_b: np.ndarray) -> float:
+    """Доля совпавших классов двух растров — для сверки реализаций."""
+    ok = (classes_a > 0) & (classes_b > 0) & (classes_a != NODATA) & (classes_b != NODATA)
+    if not ok.any():
+        return float("nan")
+    return float((classes_a[ok] == classes_b[ok]).mean())
+
+
+def describe() -> dict[str, object]:
+    """Короткая сводка для пакета и отчётов."""
+    return {"tool": "whitebox.Geomorphons", "version": version(), "license": "MIT",
+            "algo_version": ALGO_VERSION, "class_names": CLASS_NAMES,
+            "flat_deg": FLAT_DEG, "rings_km": [0.5, 2.0, 8.0]}
