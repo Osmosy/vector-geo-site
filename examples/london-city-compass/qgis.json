@@ -78,6 +78,24 @@
    "geometry": "point",
    "style": "features.qml",
    "note": ""
+  },
+  {
+   "key": "dsm",
+   "file": "layers/dsm.tif",
+   "name": "DSM",
+   "group": "Рельеф",
+   "geometry": "raster",
+   "style": null,
+   "note": "окно рельефа"
+  },
+  {
+   "key": "hillshade",
+   "file": "layers/hillshade.tif",
+   "name": "Отмывка",
+   "group": "Рельеф",
+   "geometry": "raster",
+   "style": null,
+   "note": "своя отмывка, северо-запад 45°"
   }
  ],
  "files": [
@@ -86,6 +104,8 @@
   "axis.gpkg",
   "sun.gpkg",
   "features.gpkg",
+  "layers/dsm.tif",
+  "layers/hillshade.tif",
   "site.qgz",
   "styles/features.qml",
   "styles/labels.qml",
@@ -97,12 +117,7 @@
   "styles/water_area.qml",
   "styles/water_line.qml"
  ],
- "skipped": [
-  {
-   "layer": "dsm.tif / dtm.tif / hillshade.tif",
-   "reason": "окно DEM не передано (--dem-window): в пакете растр не хранится, а сеть в CI запрещена"
-  }
- ],
+ "skipped": [],
  "date": "2026-11-29",
  "note": "слои без данных не создаются: в skipped причина, а не пустой слой"
 }
