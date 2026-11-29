@@ -757,6 +757,23 @@ def cmd_pack(args) -> int:
                       dem_resolution_m=30.0, dem_source=dem_source, dem_label=dem_label,
                       out_dir=out_dir, site_label=r.display_name[:60])
     print(f"пакет: {out_dir / 'site_pack.json'} ({len(pack.sectors)} секторов, схемы в figures/)")
+    if getattr(args, "qgis", False):
+        from . import qgis_project
+
+        window = None
+        grid = m.get("grid_macro")
+        if grid is not None:
+            # растр берём из того же замера, что лёг в пакет: отдельного чтения DEM нет
+            window = {"elev": grid.data, "transform": tuple(grid.transform)[:6],
+                      "crs": grid.crs, "cell_m": grid.resolution_m}
+            dtm_grid = m.get("grid_dtm")
+            if dtm_grid is not None:
+                window["dtm"] = dtm_grid.data
+        summary = qgis_project.build(out_dir / "site_pack.json", out_dir, dem_window=window)
+        print(f"QGIS: {out_dir / summary['project']}  слоёв {len(summary['layers'])}, "
+              f"пропусков {len(summary['skipped'])}")
+        for item in summary["skipped"]:
+            print(f"  пропуск {item['layer']}: {item['reason']}")
     return 0
 
 
@@ -861,6 +878,27 @@ def cmd_silhouette(args) -> int:
     return 0
 
 
+def cmd_qgis(args) -> int:
+    """V1: проект QGIS рядом с пакетом — слои в GeoPackage, стили, site.qgz."""
+    from . import qgis_project
+
+    pack_path = Path(args.site_pack).expanduser()
+    if not pack_path.exists():
+        print(f"нет файла пакета: {pack_path}", file=sys.stderr)
+        return 2
+    out = Path(args.out).expanduser() if getattr(args, "out", None) else pack_path.parent
+    summary = qgis_project.build(pack_path, out)
+    print(f"QGIS: {out}/{summary['project']}  слоёв {len(summary['layers'])}, "
+          f"файлов {len(summary['files'])}, пропусков {len(summary['skipped'])}",
+          file=sys.stderr)
+    for item in summary["skipped"]:
+        print(f"  пропуск {item['layer']}: {item['reason']}", file=sys.stderr)
+    if getattr(args, "json", False):
+        print(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    return 0
+
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="geosite", description="Геоданные местности для фэншуй-интерпретации")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -913,6 +951,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p_pack = sub.add_parser("pack", help="собрать site_pack.json и схемы")
     common(p_pack)
+    p_pack.add_argument("--qgis", action="store_true",
+                        help="сразу собрать проект QGIS рядом с пакетом (V1)")
     p_pack.set_defaults(func=cmd_pack)
 
     p_run = sub.add_parser("run", help="весь путь: место → пакет")
@@ -927,6 +967,12 @@ def main(argv: list[str] | None = None) -> int:
     p_val.add_argument("pack", help="путь к site_pack.json")
     p_val.add_argument("--baseline", default=None, help="файл с известными нарушениями")
     p_val.set_defaults(func=cmd_validate)
+
+    p_qgis = sub.add_parser("qgis", help="проект QGIS рядом с пакетом (V1)")
+    p_qgis.add_argument("site_pack", help="путь к site_pack.json")
+    p_qgis.add_argument("--out", default=None, help="каталог для проекта (по умолчанию рядом с пакетом)")
+    p_qgis.add_argument("--json", action="store_true", help="напечатать сводку в stdout")
+    p_qgis.set_defaults(func=cmd_qgis)
 
     p_sil = sub.add_parser("silhouette", help="силуэт воды 10–50 км (V6)")
     p_sil.add_argument("place", help="место или координаты")
