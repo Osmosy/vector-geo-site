@@ -4,7 +4,7 @@ QGIS_IMAGE ?= qgis/qgis:3.34
 HANGZHOU_OUT ?= out/hangzhou
 PY ?= .venv/bin/python
 
-.PHONY: test qgis-crosscheck qgis-project clean
+.PHONY: test qgis-crosscheck qgis-project lsp-crosscheck clean
 
 test:
 	$(PY) -m pytest -q -m "not network"
@@ -26,6 +26,10 @@ qgis-crosscheck:
 	    python3 scripts/qgis_render.py $(HANGZHOU_OUT)/site.qgz $(HANGZHOU_OUT)/qgis.png 1100 && \
 	    python3 scripts/qgis_crosscheck.py $(HANGZHOU_OUT)/site_pack.json \
 	      $(HANGZHOU_OUT)/layers/dsm.tif $(HANGZHOU_OUT)/qgis_crosscheck.md"
+
+# Сверка наших слоёв рельефа со слоями GEDTM30 (C3, шаг 2). Нужна сеть: читаются COG OpenGeoHub.
+lsp-crosscheck:
+	$(PY) scripts/compare_lsp.py --radius-km 3 --out docs/calc/lsp_crosscheck.md
 
 # Только проект QGIS, без сверки: локальный venv, без Docker.
 qgis-project:

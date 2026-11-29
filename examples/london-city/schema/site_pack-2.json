@@ -1,7 +1,8 @@
 {
   "$defs": {
     "Algo": {
-      "description": "Версии алгоритмов, которые писали в пакет (П5).",
+      "additionalProperties": true,
+      "description": "Версии алгоритмов, которые писали в пакет (П5).\n\n`extra=\"allow\"`: список модулей растёт (islands, sea, gsw, hydro, landforms), и молча терять\nключ, которого нет в перечислении, значит врать о том, чем посчитан пакет.",
       "properties": {
         "water": {
           "anyOf": [
@@ -964,6 +965,108 @@
         }
       },
       "title": "LandCover",
+      "type": "object"
+    },
+    "LandformsBlock": {
+      "description": "Формы рельефа по кольцам и 24 секторам (C3). Классы нейтральные: 1…10.\n\nПоле пишется, только если инструмент доступен; иначе в пакете `landforms: null` с причиной\nв `notes`, а не нули, похожие на измерение.",
+      "properties": {
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "tool_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Version"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "License"
+        },
+        "algo_version": {
+          "title": "Algo Version",
+          "type": "string"
+        },
+        "flat_deg": {
+          "title": "Flat Deg",
+          "type": "number"
+        },
+        "classes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Classes",
+          "type": "object"
+        },
+        "ridge_classes": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Ridge Classes",
+          "type": "array"
+        },
+        "valley_classes": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Valley Classes",
+          "type": "array"
+        },
+        "bands": {
+          "default": [],
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Bands",
+          "type": "array"
+        },
+        "skipped": {
+          "default": [],
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Skipped",
+          "type": "array"
+        },
+        "dem_layer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dem Layer"
+        }
+      },
+      "required": [
+        "tool",
+        "algo_version",
+        "flat_deg"
+      ],
+      "title": "LandformsBlock",
       "type": "object"
     },
     "Orientation": {
@@ -3033,6 +3136,17 @@
       "anyOf": [
         {
           "$ref": "#/$defs/SeaBlock"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "landforms": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LandformsBlock"
         },
         {
           "type": "null"

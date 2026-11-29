@@ -13,7 +13,7 @@ import numpy as np
 from . import geo
 from .dem import DemGrid, gradient, smooth
 
-ALGO_VERSION = "3.3.0"
+ALGO_VERSION = "3.4.0"
 
 EYE_M = 2.0          # высота глаз для угла горизонта
 RINGS_KM = [(0.0, 0.5), (0.5, 2.0), (2.0, 8.0), (8.0, 50.0)]
@@ -236,6 +236,32 @@ def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
                       round(float(peak_z), 1) if not math.isnan(peak_z) else 0.0, path)
 
 
+
+def _landforms_block(meso, macro, *, x0: float, y0: float, enabled: bool) -> dict:
+    """C3: формы рельефа по кольцам и 24 секторам — или причина, почему их нет.
+
+    Молча не пропускаем: если инструмент не установлен или расчёт упал, в пакете `landforms: null`
+    и строка в `terrain_notes`. Пустые доли выглядели бы как измерение «ровно».
+    """
+    import os
+
+    from . import landforms as lf
+
+    if not enabled or os.environ.get("GEOSITE_LANDFORMS", "1") in ("0", "false", "False"):
+        return {"landforms": None, "terrain_notes": ["формы рельефа: выключены настройкой"]}
+    if not lf.available():
+        return {"landforms": None, "terrain_notes": [
+            "формы рельефа: WhiteboxTools не установлен (extra [landforms]) — поле не пишется"]}
+    try:
+        report = lf.rings_report(meso, macro, x0=x0, y0=y0)
+    except Exception as exc:                              # внешняя программа может упасть
+        return {"landforms": None, "terrain_notes": [f"формы рельефа: расчёт не выполнен ({exc})"]}
+    if report is None:
+        return {"landforms": None, "terrain_notes": ["формы рельефа: пустой ответ инструмента"]}
+    notes = [f"формы рельефа: {item['reason']}" for item in report.get("skipped") or []]
+    return {"landforms": report, "terrain_notes": notes} if notes else {"landforms": report}
+
+
 def point_description(grid: DemGrid, x0: float, y0: float) -> dict:
     """Уклон, экспозиция, форма места (чаша / уступ / гребень / низина)."""
     slope, aspect = gradient(grid)
@@ -272,7 +298,7 @@ def measure_site(lat: float, lon: float, *, crs: int | str, resolution_m: float,
                  macro_km: float = 20.0, meso_km: float = 8.0,
                  facing_deg: float | None = None, smooth_m: float = 300.0,
                  point_smooth_m: float = 90.0, dem_path=None,
-                 macro_grid=None, meso_grid=None):
+                 macro_grid=None, meso_grid=None, with_landforms: bool = True):
     """Полный замер рельефа: макро- и мезо-охваты в UTM.
 
     `macro_grid` / `meso_grid` — готовые сетки (DTM из `dtm.grid`): тогда сеть не нужна и
@@ -292,6 +318,11 @@ def measure_site(lat: float, lon: float, *, crs: int | str, resolution_m: float,
         macro = macro_grid
     else:
         macro = load_dem(lat, lon, macro_km, crs=crs, resolution_m=max(resolution_m, 90.0))
+    # Готовая сетка или файл могут быть в другой СК, чем запрошенная: тогда координаты участка
+    # надо пересчитать в СК сетки. Иначе точка уезжает за край (высота null, кольца пустые)
+    grid_crs = getattr(macro, "crs", None)
+    if grid_crs and str(grid_crs) != geo.crs_str(crs):
+        x0, y0 = Transformer.from_crs("EPSG:4326", grid_crs, always_xy=True).transform(lon, lat)
     macro_s = smooth(macro, smooth_m)
     z0 = macro_s.point_value(x0, y0)
     if dem_path is None:
@@ -343,4 +374,5 @@ def measure_site(lat: float, lon: float, *, crs: int | str, resolution_m: float,
         "alive": vein.bends >= max(3, int(vein.length_km / 10)),
         "peak_elev_m": vein.peak_elev,
     }
+    result.update(_landforms_block(meso_s, macro_s, x0=x0, y0=y0, enabled=with_landforms))
     return result

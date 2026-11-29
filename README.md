@@ -6,7 +6,7 @@
 
 [![Ecosystem: Vector](https://img.shields.io/badge/Ecosystem-Vector-blue.svg)](https://osmosy.github.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 432/432](https://img.shields.io/badge/Tests-432%2F432-green.svg)](#тесты)
+[![Tests: 460/460](https://img.shields.io/badge/Tests-460%2F460-green.svg)](#тесты)
 [![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-4f8ff7.svg)](#установка)
 [![Schema: site_pack/2](https://img.shields.io/badge/Schema-site__pack%2F2-blueviolet.svg)](schema/site_pack-2.json)
 [![Data: DEM + OSM](https://img.shields.io/badge/Data-Copernicus%20DEM%20%2B%20OSM-orange.svg)](#атрибуция)
@@ -59,7 +59,7 @@ geosite run "51.5138, -0.0984" --facing 180 --year 2018 --out examples/london-ci
 | 5 | Сборка и схемы | работает частично (роза, горизонт, отмывка; схемы по воде — нет) |
 | 6 | Команда `landform` в навыке | сделана в `vector-fengshui-bazi` |
 | 7 | `geosite run` одной командой | работает |
-| — | Тесты | 432 проходят офлайн: шесть европейских эталонов и семнадцать мировых |
+| — | Тесты | 460 проходят офлайн: шесть европейских эталонов и семнадцать мировых |
 
 Незакрытые этапы перечислены в `quality.warnings` каждого пакета — пакет не притворяется
 полным.

@@ -320,13 +320,39 @@ class Quality(BaseModel):
 
 
 class Algo(BaseModel):
-    """Версии алгоритмов, которые писали в пакет (П5)."""
+    """Версии алгоритмов, которые писали в пакет (П5).
+
+    `extra="allow"`: список модулей растёт (islands, sea, gsw, hydro, landforms), и молча терять
+    ключ, которого нет в перечислении, значит врать о том, чем посчитан пакет.
+    """
+    model_config = {"extra": "allow"}
+
     water: str | None = None
     terrain: str | None = None
     geocode: str | None = None
     climate: str | None = None
     sun: str | None = None
     pack: str | None = None
+
+
+class LandformsBlock(BaseModel):
+    """Формы рельефа по кольцам и 24 секторам (C3). Классы нейтральные: 1…10.
+
+    Поле пишется, только если инструмент доступен; иначе в пакете `landforms: null` с причиной
+    в `notes`, а не нули, похожие на измерение.
+    """
+
+    tool: str
+    tool_version: str | None = None
+    license: str | None = None
+    algo_version: str
+    flat_deg: float
+    classes: dict[str, str] = {}
+    ridge_classes: list[int] = []
+    valley_classes: list[int] = []
+    bands: list[dict] = []
+    skipped: list[dict] = []          # кольца, которые не измерены, с причиной
+    dem_layer: str | None = None
 
 
 class SeaBlock(BaseModel):
@@ -407,6 +433,7 @@ class SitePack(BaseModel):
     water_share_rule: str | None = None
     water_gsw: GswBlock | None = None
     sea: SeaBlock | None = None
+    landforms: LandformsBlock | None = None            # C3: формы рельефа по кольцам и секторам
     quality: Quality
     algo: Algo = Field(default_factory=Algo)
     files: Files = Field(default_factory=Files)
