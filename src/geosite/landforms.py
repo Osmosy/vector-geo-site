@@ -28,7 +28,10 @@ from pathlib import Path
 
 import numpy as np
 
-ALGO_VERSION = "2.0.0"
+# Не `ALGO_VERSION`: пакет пока не пишет поле `landforms`, а версия модуля в `pack.ALGO`
+# означала бы, что данные модуля в пакете есть и проверяемы (I-11 сверяет записанное). Как только
+# поле появится в `site_pack`, константу переименовать в `ALGO_VERSION` и добавить ключ в `pack.ALGO`.
+WRAPPER_VERSION = "2.0.0"
 
 CLASS_NAMES: dict[int, str] = {
     1: "плоскость",
@@ -188,5 +191,5 @@ def agreement(classes_a: np.ndarray, classes_b: np.ndarray) -> float:
 def describe() -> dict[str, object]:
     """Короткая сводка для пакета и отчётов."""
     return {"tool": "whitebox.Geomorphons", "version": version(), "license": "MIT",
-            "algo_version": ALGO_VERSION, "class_names": CLASS_NAMES,
+            "wrapper_version": WRAPPER_VERSION, "class_names": CLASS_NAMES,
             "flat_deg": FLAT_DEG, "rings_km": [0.5, 2.0, 8.0]}
