@@ -72,8 +72,8 @@ https://s3.opengeohub.org/global/dtm/v1.2.0/d8_gedtm_m_30m_s_20060101_20151231_g
 | Слой | Ключ в файле | Тип | nodata | Делим на | Единицы | Метод (статья) | Окно |
 |---|---|---|---|---|---|---|---|
 | Slope in Degree | `slope.in.degree` | UInt16 | 65 535 | **100** | градусы | полином Флоринского (2016), Whitebox `slope` | 5×5 |
-| Hillshade | `hillshade` | UInt16 | 65 535 | 1 | безразмерный | `MultidirectionalHillshade` | солнце 30°, Z = 1 |
-| Specific Catchment Area | `spec.catch` | UInt16 | 65 535 | **1000** | м²/м | Qin et al. (2007), `QinFlowAccumulation`, предел 10, уклон 45 | по потоку |
+| Hillshade | `hillshade` | UInt16 | 65 535 | **100** (E-049) | 0…255 | в описании `MultidirectionalHillshade`, по данным — одно направление, солнце **240°**, Z = 1 (E-049) |
+| Specific Catchment Area | `spec.catch` | UInt16 | 65 535 | **100** (E-049) | м²/м | Qin et al. (2007), `QinFlowAccumulation`, предел 10, уклон 45 | по потоку |
 | Topographic Wetness Index | `twi` | Int16 | 32 767 | **100** | безразмерный | `WetnessIndex` по SCA и уклону в градусах, лог | входы — SCA и уклон |
 | D8 flow direction | `d8` | Byte | 255 | 1 | код направления | **в статье не описан** | не описано |
 | Difference from Mean Elevation | `dfme` | Int16 | 32 767 | **100** | м | `difference_from_mean_elevation` | 3×3 |
@@ -105,7 +105,9 @@ https://s3.opengeohub.org/global/dtm/v1.2.0/d8_gedtm_m_30m_s_20060101_20151231_g
 
 1. **Множитель 100 у уклона подтверждён**: сырое 5461 — это 54.6°, правдоподобный уклон для
    склонов вокруг Чунцина. Без деления на 100 вышло бы 5461°, то есть абсурд.
-2. **`final_max` в `scaling.csv` (1529 для уклона) — не глобальный потолок**, а граница какого-то
+2. **Множители hillshade и spec.catch из `scaling.csv` не совпали с данными** (E-049): проверять
+   множитель по диапазону значений, а не брать из файла на веру.
+3. **`final_max` в `scaling.csv` (1529 для уклона) — не глобальный потолок**, а граница какого-то
    образца: в окне Чунцина встречается 5461. Значит по `final_max` нельзя ни проверять данные,
    ни строить шкалу — только множитель.
 

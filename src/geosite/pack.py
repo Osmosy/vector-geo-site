@@ -7,12 +7,13 @@ from pathlib import Path
 
 import hashlib
 
-from . import calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands, landcover, sea, sun
+from . import (calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands, landcover,
+               landforms, sea, sun)
 from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
 
-ALGO_VERSION = "2.19.0"      # версия сборки пакета
+ALGO_VERSION = "2.20.0"      # версия сборки пакета
 
 # P0: единственный источник версий — константы модулей. Ручные строки здесь разъезжались с
 # кодом: ALGO_VERSION стоял 1.6.0, а в ALGO было "pack": "1.9.0".
@@ -33,6 +34,7 @@ ALGO = {
     "sea": sea.ALGO_VERSION,
     "gsw": gsw.ALGO_VERSION,
     "hydro": hydro.ALGO_VERSION,
+    "landforms": landforms.ALGO_VERSION,
     "pack": ALGO_VERSION,
 }
 
@@ -227,6 +229,8 @@ def build_pack(*, query: dict, site: dict, orientation: dict, chart_year: dict,
         hydro_site = {k: v for k, v in measured["hydro"].items() if not k.startswith("_")}
         site = {**site, "hydro": hydro_site}
     warnings = list(warnings) + list(measured.get("hydro_warnings") or [])
+    # причины, по которым поля не посчитаны (C3: формы рельефа), не теряются в модуле
+    notes = list(notes) + list(measured.get("terrain_notes") or [])
 
     # D2/П7: слой рельефа подписывается у каждого поля, которое от него зависит
     dtm_info = measured.get("dtm_info") or {}
@@ -290,6 +294,10 @@ def build_pack(*, query: dict, site: dict, orientation: dict, chart_year: dict,
     if exposure:
         exposure.setdefault("dem_layer", layer)
 
+    landforms_block = measured.get("landforms")
+    if landforms_block is not None:
+        landforms_block = {**landforms_block, "dem_layer": layer}
+
     pack = SitePack(
         query=query,
         site=site,
@@ -307,6 +315,8 @@ def build_pack(*, query: dict, site: dict, orientation: dict, chart_year: dict,
         land_cover=measured.get("land_cover"),
         water_gsw=measured.get("water_gsw"),
         sea=measured.get("sea"),
+        landforms=landforms_block,
+        algo=dict(ALGO),
         water_share_rule=calibrate.RULE if measured.get("water_calibration") else None,
         quality={"dem": dem_label, "dem_source": dem_source, "dem_kind": layer,
                  "dem_resolution_m": dem_resolution_m, "dem_confidence": dem_confidence,

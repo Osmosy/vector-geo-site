@@ -117,7 +117,8 @@ def _measure(args, r, *, with_water: bool = True, osm_payload: dict | None = Non
         return terrain.measure_site(r.lat, r.lon, crs=crs, resolution_m=30.0,
                                     macro_km=macro_km, meso_km=8.0, facing_deg=facing,
                                     point_smooth_m=point_smooth, dem_path=dem_path,
-                                    macro_grid=macro_grid, meso_grid=meso_grid)
+                                    macro_grid=macro_grid, meso_grid=meso_grid,
+                                    with_landforms=not getattr(args, "no_landforms", False))
 
     # D3: сначала поверхность (DSM) — она нужна всегда, в том числе для кольца 0–0.5 км,
     # где здания и есть городские 砂. Затем земля (DTM): по ней считаются все поля рельефа.
@@ -913,6 +914,8 @@ def main(argv: list[str] | None = None) -> int:
                        help="готовый ответ Overpass (JSON) вместо загрузки: офлайн-пересборка")
         p.add_argument("--no-dtm", action="store_true",
                        help="не подключать DTM: считать всё по поверхности (DSM)")
+        p.add_argument("--no-landforms", action="store_true",
+                       help="не считать формы рельефа (C3): без WhiteboxTools поля нет по умолчанию")
         p.add_argument("--dem-file", default=None,
                        help="готовый вырез DEM (GeoTIFF) вместо загрузки тайлов: офлайн-сборка "
                             "пакета из фикстуры эталона")
