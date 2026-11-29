@@ -162,9 +162,37 @@ def main() -> int:
         else:
             ax.plot(fx, fy, color="#2a6fd6", linewidth=1.0, alpha=0.8)
 
+    # Подписи всех объектов — в одном расчёте: участок, кольца и вершины. Подпись участка
+    # ставится первой, ей уступают остальные; кольца — вторыми, вершины — третьими.
     placed: list[tuple[float, float]] = []
     label_dx = radius_m * 0.06
     label_dy = radius_m * 0.05
+    label_step = radius_m * 0.12
+
+    def place(px: float, py: float, text: str, *, color: str = "#111", size: int = 7) -> None:
+        lx, ly = px + label_dx, py
+        for step_i in range(8):
+            ang = math.radians(45.0 * step_i)
+            cand = (px + label_dx * math.cos(ang), py + label_dy * math.sin(ang))
+            if all(math.hypot(cand[0] - ax_, cand[1] - ay_) > label_step
+                   for ax_, ay_ in placed):
+                lx, ly = cand
+                break
+        placed.append((lx, ly))
+        ax.annotate(text, (lx, ly), fontsize=size, va="center", color=color, zorder=8,
+                    arrowprops=dict(arrowstyle="-", color=color, lw=0.6, shrinkA=0, shrinkB=5),
+                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
+
+    ax.plot([x0], [y0], marker="+", color="#c0392b", markersize=16, mew=2.2, zorder=7)
+    place(x0, y0, "участок", color="#c0392b", size=8)
+
+    for ring in (0.5, 2.0):
+        if ring > radius_km:
+            continue
+        ax.add_patch(Circle((x0, y0), ring * 1000.0, fill=False, lw=1.5,
+                            ls=(0, (5, 3)), color="#8e44ad", alpha=0.9, zorder=5))
+        place(x0, y0 + ring * 1000.0, f"кольцо {ring:g} км", color="#5b2c6f")
+
     for peak in sorted(_peaks(expect), key=lambda p: p["dist_km"]):
         az = math.radians(peak["azimuth"])
         px = x0 + peak["dist_km"] * 1000.0 * math.sin(az)
@@ -173,35 +201,10 @@ def main() -> int:
         ax.plot([px], [py], marker="^", markersize=7,
                 markerfacecolor=("none" if hollow else "#111"), markeredgecolor="#111")
         if hollow:
-            text = f"{peak['name']}\n{peak['dist_km']:.2f} км, {peak['azimuth']:.0f}°"
+            place(px, py, f"{peak['name']}\n{peak['dist_km']:.2f} км, {peak['azimuth']:.0f}°")
         else:
-            text = (f"{peak['name']} {peak['height']:.0f} м\n"
-                    f"{peak['dist_km']:.2f} км, {peak['azimuth']:.0f}°")
-        # восемь кандидатов вокруг точки: берём первый, что не ложится на уже поставленные
-        lx, ly = px + label_dx, py
-        for step_i in range(8):
-            ang = math.radians(45.0 * step_i)
-            cand = (px + label_dx * math.cos(ang), py + label_dy * math.sin(ang))
-            if all(math.hypot(cand[0] - ax_, cand[1] - ay_) > radius_m * 0.12
-                   for ax_, ay_ in placed):
-                lx, ly = cand
-                break
-        placed.append((lx, ly))
-        ax.annotate(text, (lx, ly), fontsize=7, va="center",
-                    bbox=dict(boxstyle="round,pad=0.2", fc="white", ec="none", alpha=0.8))
-
-    ax.plot([x0], [y0], marker="+", color="#c0392b", markersize=16, mew=2.2, zorder=7)
-    ax.annotate("участок", (x0, y0), xytext=(8, -13), textcoords="offset points",
-                fontsize=8, color="#c0392b", zorder=8)
-    for ring in (0.5, 2.0):
-        if ring > radius_km:
-            continue
-        ax.add_patch(Circle((x0, y0), ring * 1000.0, fill=False, lw=1.5,
-                                ls=(0, (5, 3)), color="#8e44ad", alpha=0.9, zorder=5))
-        ax.annotate(f"кольцо {ring:g} км",
-                    (x0 + ring * 1000.0 * 0.71, y0 - ring * 1000.0 * 0.71),
-                    fontsize=7, color="#5b2c6f", zorder=6,
-                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.8))
+            place(px, py, f"{peak['name']} {peak['height']:.0f} м\n"
+                          f"{peak['dist_km']:.2f} км, {peak['azimuth']:.0f}°")
 
     # север и масштаб: сетка север-верх, но сказать это надо явно
     ax.annotate("", xy=(x0 - radius_m * 0.9, y0 + radius_m * 0.95),

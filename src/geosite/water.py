@@ -23,7 +23,7 @@ import numpy as np
 from . import geo, hydronym, tides, worldnames
 
 CACHE_DIR = Path(os.environ.get("GEOSITE_CACHE", Path.home() / ".cache" / "vector-geo-site")) / "osm"
-ALGO_VERSION = "8.7.0"
+ALGO_VERSION = "8.8.0"
 
 USER_AGENT = "vector-geo-site/0.1 (fengshui landform measurement; https://github.com/Osmosy/vector-geo-site)"
 
@@ -181,6 +181,7 @@ def fetch_raw(lat: float, lon: float, radius_m: int = 8000, *, allow_network: bo
             "osm3s": base.get("osm3s", {}), "elements": elements}
 
 
+MOUTH_NEAR_COAST_M = 1500.0  # устье ближе этого к берегу — «граница прилива неизвестна»
 COAST_MAX_M = 1000.0        # ближе километра к берегу вода приливная, дальше — не решаем
 TILE_SIDE = 2               # плотный город: запрос плитками 2×2
 
@@ -300,6 +301,18 @@ def fetch_coast(lat: float, lon: float, radius_m: int = 8000, *, allow_network: 
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload))
     return payload
+
+
+def tidal_reason_by_coast(dist_m: float | None) -> str | None:
+    """Причина, по которой приливность по берегу не поставлена (П1).
+
+    `None` — ставить нечего: либо прилив уже поставлен, либо берега в выборке нет.
+    """
+    if dist_m is None or dist_m <= COAST_MAX_M:
+        return None
+    if dist_m <= MOUTH_NEAR_COAST_M:
+        return "mouth_in_extract_limit_unknown"
+    return f"до берега {dist_m / 1000:.1f} км — прилив по берегу не подтверждён"
 
 
 def coast_lines(payload: dict | None) -> list[list[tuple[float, float]]]:
@@ -2050,6 +2063,51 @@ def hydrorivers_metrics(reaches: list[dict] | None, *, site_xy: np.ndarray, lat:
     return out
 
 
+def _inherit_tidal_from_line(metrics: list[WaterMetrics]) -> None:
+    """Поверхность реки наследует приливность своего русла (E-048).
+
+    Темза в Лондоне нарисована полигоном: у поверхности `riverbank_of` указывает на линию,
+    и если линия решена тегом или таблицей, поверхность обязана говорить то же самое, а не
+    «null». Иначе у одной реки два разных ответа в одном пакете.
+    """
+    by_id = {m.id: m for m in metrics}
+    for metric in metrics:
+        parent = by_id.get(getattr(metric, "riverbank_of", None) or "")
+        if parent is None or metric.tidal is not None:
+            continue
+        if parent.tidal is None and not parent.tidal_reason:
+            continue
+        metric.tidal = parent.tidal
+        metric.tidal_source = parent.tidal_source
+        metric.tidal_reason = parent.tidal_reason
+
+
+def _mark_tidal_unknown(metrics: list[WaterMetrics],
+                        coast: list[list[tuple[float, float]]] | None) -> None:
+    """П1: `tidal: null` обязан нести причину, иначе река молча выпадает из очереди.
+
+    Сюда попадают только те, кого не решили ни тег OSM, ни таблица границ. Если русло
+    подходит к берегу ближе 1.5 км, его устье лежит внутри выгрузки — там ответ «граница
+    прилива неизвестна», а не пустое место: для реки, впадающей в море рядом с участком,
+    молчание читается как «не прилив».
+    """
+    for metric in metrics:
+        # каналы, коллекторы и трубы в расчёт не берём: прилив в них не приходит из моря
+        # напрямую, и «неизвестно» у них было бы шумом, а не оговоркой
+        if metric.kind not in {"river", "stream"}:
+            continue
+        surface_river = metric.geom == "area" and metric.kind in {"river", "sea"}
+        if not (is_watercourse(metric) or surface_river):
+            continue
+        if metric.tidal is not None or metric.tidal_reason:
+            continue
+        if not metric.name:
+            continue
+        points = list(getattr(metric, "coords", []) or [])
+        to_sea = _coast_distance_m(coast, points) if (coast and points) else None
+        metric.tidal_reason = tidal_reason_by_coast(to_sea) or "no_tag_no_limit_record"
+
+
 def measure_water(lat: float, lon: float, *, crs: int | str, grid=None, site_xy: np.ndarray,
                   radius_m: int = 8000, allow_network: bool = True,
                   max_features: int = 2000, payload: dict | None = None,
@@ -2146,9 +2204,8 @@ def measure_water(lat: float, lon: float, *, crs: int | str, grid=None, site_xy:
                 metric.tidal = True
                 metric.tidal_source = "coastline"
                 metric.tidal_reason = (f"берег в {dist:.0f} м: море рядом, вода следует приливу")
-            elif dist is not None:
-                metric.tidal_reason = (f"до берега {dist / 1000:.1f} км — прилив по берегу "
-                                       "не подтверждён")
+            else:
+                metric.tidal_reason = tidal_reason_by_coast(dist)
     # Берег реки (`natural=water, water=river` или `waterway=riverbank`) привязывается к линии
     # русла с тем же именем: отдельной «рекой» он не выводится, у него только поля водоёма (E-018).
     area_tags = {line.key: dict(getattr(line, "tags", {}) or {}) for line in merged
@@ -2210,6 +2267,8 @@ def measure_water(lat: float, lon: float, *, crs: int | str, grid=None, site_xy:
     _resolve_tidal_by_tags(out, features, crs=crs, site_xy=site_xy)
     _resolve_tidal_by_reach(out, lat, lon, crs=crs, site_xy=site_xy, radius_m=radius_m,
                             wide_payload=wide_payload, allow_network=allow_network)
+    _inherit_tidal_from_line(out)
+    _mark_tidal_unknown(out, coast)
     return out
 
 

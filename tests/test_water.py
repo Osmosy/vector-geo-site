@@ -1073,3 +1073,33 @@ def test_waterway_relation_without_name_changes_nothing():
     ]}
     features = water.parse_features(payload)
     assert features[0].name is None and features[0].source == "osm_way"
+
+def test_tidal_null_always_carries_a_reason():
+    """П1/E-048: `tidal: null` без причины — молчание, а не «прилива нет».
+
+    Три случая: река, впадающая в море внутри выгрузки (граница прилива неизвестна),
+    река вдали от берега (прилив по берегу не подтверждён) и река без берега в выборке
+    (ни тега, ни записи в таблице границ).
+    """
+    assert water.tidal_reason_by_coast(1200.0) == "mouth_in_extract_limit_unknown"
+    assert water.tidal_reason_by_coast(4300.0).startswith("до берега 4.3 км")
+    assert water.tidal_reason_by_coast(900.0) is None          # прилив уже поставлен
+    assert water.tidal_reason_by_coast(None) is None           # берега нет — решает маркер
+
+    metric = water.WaterMetrics(
+        id="osm-qiantang-river", name="钱塘江", kind="river", order=None, nearest_m=4511.0,
+        in_mountain=None, out_mountain=None, bend=None, bend_kind=None, curvature_radius_m=None,
+        straight_at_site=True, confluences=[], water_mouth=None, outflow_visible=None,
+        flow_dem_dir=None, flow_osm_dir=None, flow_agree=None, flow_chosen="downstream_toward_end",
+        flow_rule=5, flow_confidence="medium", dem_slope_m_per_km=None, dem_slope_snr=None,
+        dem_reason=None, tidal=None, tidal_source=None, source="openstreetmap",
+        coords=[(120.1854, 30.2146), (120.19, 30.216)],
+    )
+    water._mark_tidal_unknown([metric], None)
+    assert metric.tidal is None
+    assert metric.tidal_reason == "no_tag_no_limit_record"
+
+    # причина уже стоит (например, no_wide_payload) — маркер её не переписывает
+    metric.tidal_reason = "no_wide_payload"
+    water._mark_tidal_unknown([metric], None)
+    assert metric.tidal_reason == "no_wide_payload"

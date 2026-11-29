@@ -16,6 +16,9 @@ from . import (calibrate, climate, dem, dtm, geo, gsw, hydro, landcover, sea, su
 from . import water_pack
 from .models import SitePack, json_schema
 
+# Причины «приливность неизвестна»: П1 требует, чтобы `tidal: null` их называл (E-048)
+TIDAL_UNKNOWN_REASONS = frozenset({"no_tag_no_limit_record", "mouth_in_extract_limit_unknown"})
+
 STAGES_DONE = {"resolve", "frame", "fetch", "terrain", "pack"}
 STAGES_TODO = {"water": "этап 3: реки, изгибы, слияния, водные врата",
                "exposure": "этап 4: ветер, свет, склонение"}
@@ -417,6 +420,23 @@ def _measure_water(r, measured: dict, crs: int | str, payload: dict | None = Non
                         if getattr(w, "tidal", None) is True}
         tidal_in_ring = bool(tidal_rivers) or any(
             getattr(w, "riverbank_of", None) in tidal_rivers for w in water_objs)
+        # П1: молчащего «tidal: null» не бывает — причина пишется в оговорки
+        unknown_tidal = [w for w in water_objs
+                         if getattr(w, "tidal", None) is None
+                         and getattr(w, "tidal_reason", None) in TIDAL_UNKNOWN_REASONS]
+        if unknown_tidal:
+            mouths = [w for w in unknown_tidal
+                      if getattr(w, "tidal_reason", None) == "mouth_in_extract_limit_unknown"]
+            if mouths:
+                result.setdefault("water_notes", []).append(
+                    "приливность не определена у %d водоток(ов); %d из них впадает в море "
+                    "в пределах выгрузки — это «граница прилива неизвестна», а не «не прилив» "
+                    "(П1, E-048)" % (len(unknown_tidal), len(mouths)))
+            else:
+                result.setdefault("water_notes", []).append(
+                    "приливность не определена у %d водоток(ов): ни тега `tidal` в OSM, ни "
+                    "записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)"
+                    % len(unknown_tidal))
         linear = osm_inner.get("linear_km") or {}
         calibration = {}
         for mountain in geo.MOUNTAINS:

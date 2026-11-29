@@ -1482,7 +1482,7 @@
    {"dem_layer":"dsm_smoothed","id":"osm-wall fountain-lake","name":"Wall Fountain","names":["Wall Fountain"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":108.7,"tidal":null,"geom":"area","nearest_azimuth_deg":119.0,"nearest_mountain":"辰","area_m2":63.5,"site_inside":false,"source":"osm_way"},
    {"dem_layer":"dsm_smoothed","id":"osm-waterfall-lake","name":"Waterfall","names":["Waterfall"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":159.9,"tidal":null,"geom":"area","nearest_azimuth_deg":51.9,"nearest_mountain":"艮","area_m2":4.4,"site_inside":false,"source":"osm_way"},
    {"dem_layer":"dsm_smoothed","id":"osm-reflection pool-lake","name":"Reflection pool","names":["Reflection pool"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":177.3,"tidal":null,"geom":"area","nearest_azimuth_deg":113.9,"nearest_mountain":"辰","area_m2":65.6,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-rel28934000-lake","name":"River Thames","seasonal":false,"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":340.0,"tidal":null,"geom":"area","nearest_azimuth_deg":196.1,"nearest_mountain":"丁","area_m2":2428704.6,"site_inside":false,"riverbank_of":"osm-thames-river","source":"osm_relation"},
+   {"dem_layer":"dsm_smoothed","id":"osm-rel28934000-lake","name":"River Thames","seasonal":false,"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":340.0,"tidal":true,"tidal_source":"osm_tag","geom":"area","nearest_azimuth_deg":196.1,"nearest_mountain":"丁","area_m2":2428704.6,"site_inside":false,"riverbank_of":"osm-thames-river","source":"osm_relation"},
    {"dem_layer":"dsm_smoothed","id":"osm-#996071739-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":361.9,"tidal":null,"geom":"area","nearest_azimuth_deg":313.1,"nearest_mountain":"乾","area_m2":21.2,"site_inside":false,"source":"osm_way"},
    {"dem_layer":"dsm_smoothed","id":"osm-fleet-river","name":"River Fleet","names":["The Fleet","Fleet Ditch","River Fleet"],"pieces":7,"hidden_share":0.93,"visible":false,"kind":"culvert","in_mountain":"亥","out_mountain":"坤","nearest_m":404.2,"bend":"inner","straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":603.0,"mountain":"坤"},{"with":"osm-regent's canal-canal","dist_m":4178.8,"mountain":"乾"}],"waterbody_links":[{"water":"osm-rel28934000-lake#817","dist_m":603.1,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":275.3,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":24939.0,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":1,"crossing_angle_deg":100.8,"length_2km_m":2379.8,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
    {"dem_layer":"dsm_smoothed","id":"osm-queenhithe-lake","name":"Queenhithe","names":["Queenhithe"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":405.6,"tidal":null,"geom":"area","nearest_azimuth_deg":152.1,"nearest_mountain":"巳","area_m2":1547.8,"site_inside":false,"source":"osm_way"},
@@ -1683,12 +1683,15 @@
    "I-07b: osm-#436220356-stream — вход и выход в одной горе (короткий кусок)",
    "I-07b: osm-central basin-canal — вход и выход в одной горе (короткий кусок)"
   ],
+  "notes": [
+   "приливность не определена у 11 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)"
+  ],
   "partial": false,
   "valid": true,
   "violations": []
  },
  "algo": {
-  "water": "8.7.0",
+  "water": "8.8.0",
   "terrain": "3.3.0",
   "geocode": "1.0.0",
   "geo": "1.1.0",
@@ -1701,12 +1704,12 @@
   "sea": "1.1.0",
   "gsw": "1.0.0",
   "hydro": "1.0.0",
-  "pack": "2.17.0"
+  "pack": "2.18.0"
  },
  "files": {
   "water_geojson": "water.geojson",
   "sha256": {
-   "water.geojson": "cfa9bc91eaef11df61c724c2c461caf07894384f235f2a07f2264aac70e0552a"
+   "water.geojson": "54b7f3fb9ff0aebb06c1d8ef8b38024fbbb89a6a2aea08f017ec27ec381d6660"
   },
   "land_cover": {
    "source": "ESA WorldCover 2021 v200",
