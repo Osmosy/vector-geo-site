@@ -6,3 +6,4 @@ __pycache__/
 site-*/
 # доказательства прогона archify visual-check, не документация
 *.visual-check.*
+out/

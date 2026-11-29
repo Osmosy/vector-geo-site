@@ -85,6 +85,8 @@ def main() -> int:
     p.add_argument("--flat", type=float, default=1.0, help="порог плоскости, градусы")
     p.add_argument("--dist", type=float, default=0.0, help="дистанция плоскости, ячейки (0 — авто)")
     p.add_argument("--compare", help="наш растр классов для сверки")
+    p.add_argument("--min-agree", type=float, default=None,
+                   help="порог совпадения (доля): ниже — код возврата 1")
     args = p.parse_args()
 
     run_grass(args.dem, args.out_tif, args.search, args.flat, args.dist)
@@ -92,6 +94,14 @@ def main() -> int:
     if args.compare:
         result = compare(args.compare, args.out_tif)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+        agree = result.get("agree")
+        if args.min_agree is not None:
+            if agree is None:
+                print("сверка невозможна: нет общих ячеек", file=sys.stderr)
+                return 1
+            if agree < args.min_agree:
+                print(f"совпадение {agree:.3f} ниже порога {args.min_agree:.3f}", file=sys.stderr)
+                return 1
     return 0
 
 
