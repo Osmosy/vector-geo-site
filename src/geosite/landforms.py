@@ -67,6 +67,24 @@ def binary() -> Path | None:
     return candidate if candidate.exists() else None
 
 
+def ensure_binary(timeout: int = 900) -> Path | None:
+    """Догрузить бинарь WhiteboxTools, если пакет `whitebox` его ещё не распаковал.
+
+    Пакет из pip приходит с пустой заглушкой вместо архива и скачивает ~100 МБ при первом
+    обращении через `whitebox.download_wbt`. Делать это неявно при импорте нельзя, поэтому
+    догрузка — отдельная явная функция для CI и первого запуска.
+    """
+    exe = binary()
+    if exe is not None:
+        return exe
+    try:
+        from whitebox.download_wbt import download_wbt
+    except ImportError:
+        return None
+    download_wbt(verbose=False)
+    return binary()
+
+
 def available() -> bool:
     return binary() is not None
 

@@ -72,6 +72,11 @@ jobs:
           from pathlib import Path
           from geosite import landforms as lf
 
+          # пакет из pip приходит с заглушкой вместо архива — бинарь догружается один раз
+          if lf.ensure_binary() is None:
+              print("whitebox_tools недоступен — сверка форм рельефа пропускается")
+              raise SystemExit(0)
+
           dem = Path("out/hangzhou/layers/dsm.tif")
           if not dem.exists():
               print("dsm.tif нет — сверка форм рельефа пропускается")
