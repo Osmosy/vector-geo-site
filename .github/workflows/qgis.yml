@@ -1,8 +1,12 @@
 name: qgis
 
-# Независимая сверка средствами QGIS (V2). Образ и PyQGIS — GPL, поэтому они живут только
-# здесь и в scripts/qgis_*.py; в пакет geosite ничего не импортируется (проверяется шагом
-# «нет PyQGIS в src»).
+# Независимая сверка средствами QGIS (V2).
+#
+# Две задачи, потому что окружения несовместимы: `geosite` требует numpy>=2, а в образе
+# qgis/qgis стоит scipy 1.11.4 под numpy<1.28 и pyproj из apt, который pip переустановить не
+# может (`ERROR: Cannot uninstall pyproj 3.6.1, RECORD file not found`). Поэтому пакет
+# собирается обычным python, а QGIS-часть считается в образе, куда пакет не устанавливается:
+# скрипты читают только JSON пакета и слои GeoPackage, PyQGIS берут из образа.
 
 on:
   pull_request:
@@ -26,40 +30,59 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  qgis-crosscheck:
-    name: qgis (3.34, offscreen)
+  build:
+    name: пакет без экрана
     runs-on: ubuntu-latest
-    # Версия образа в одном месте: отсюда же она попадает в отчёт
-    container:
-      image: qgis/qgis:3.34
-    env:
-      QT_QPA_PLATFORM: offscreen
-      DEBIAN_FRONTEND: noninteractive
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Установка пакета
+        run: pip install -q -e . pytest
+
       - name: Нет PyQGIS в пакете
         run: |
-          # `import qgis_project` — наш модуль, запрещён именно PyQGIS: совпадение по слову
+          # `import qgis_project` — наш модуль, запрещён именно PyQGIS
           if grep -rEn "(^|[[:space:]])(import[[:space:]]+qgis|from[[:space:]]+qgis)(\.|[[:space:]]|$)" src/; then
-            echo "в src/ найден импорт PyQGIS — это нарушение правила GPL/clean room"
+            echo "::error::в src/ найден импорт PyQGIS — нарушение правила clean room"
             exit 1
           fi
           echo "импорта PyQGIS в src/ нет"
 
-      - name: Установка пакета
-        run: |
-          python3 -m pip install --break-system-packages -q -e . pytest
-
       - name: Пакет и проект QGIS (офлайн-фикстуры)
         run: |
           set -euo pipefail
-          python3 -m geosite.cli pack "30.2594, 120.1440" --out out/hangzhou \
+          python -m geosite.cli pack "30.2594, 120.1440" --out out/hangzhou \
             --osm-file tests/golden/hangzhou-west-lake/fixtures/osm-water.json.gz \
             --osm-file-wide tests/golden/hangzhou-west-lake/fixtures/coast-wide.json.gz \
             --sea-file tests/golden/hangzhou-west-lake/fixtures/sea.json.gz \
             --dem-file tests/golden/hangzhou-west-lake/fixtures/dem.tif \
             --qgis
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-pack
+          path: out/hangzhou
+
+  qgis:
+    name: qgis (3.34, offscreen)
+    needs: build
+    runs-on: ubuntu-latest
+    container:
+      image: qgis/qgis:3.34
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-pack
+          path: out/hangzhou
 
       - name: Проект открывается, слои на месте
         run: python3 scripts/qgis_validate_project.py out/hangzhou/site.qgz
@@ -71,18 +94,16 @@ jobs:
         run: |
           python3 scripts/qgis_crosscheck.py out/hangzhou/site_pack.json \
             out/hangzhou/layers/dsm.tif out/hangzhou/qgis_crosscheck.md
+          cat out/hangzhou/qgis_crosscheck.md
 
       - name: Версия QGIS в отчёт
-        run: |
-          qgis_process --version | head -1 > out/hangzhou/qgis-version.txt || true
-          cat out/hangzhou/qgis-version.txt
+        run: qgis_process --version | head -1 | tee out/hangzhou/qgis-version.txt
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: qgis-crosscheck
           path: |
-            out/hangzhou/site.qgz
             out/hangzhou/qgis.png
             out/hangzhou/qgis_crosscheck.md
             out/hangzhou/qgis.json
