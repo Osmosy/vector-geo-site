@@ -13,11 +13,12 @@ Clean room: чужой код (`r.geomorphon` GRASS, WhiteboxTools, слой EDT
 Порог плоскости — угловой: `|Δz| < tan(flat_deg) · расстояние`. Это важно: на дальнем радиусе
 тот же перепад высот уже не считается «плоско», иначе склон 8 км выглядел бы плоскостью.
 
-Правила классификации (наши, записаны явно — см. `docs/calc/landforms.md`): класс определяется
-числом направлений «выше»/«ниже» и тем, идут ли они одним непрерывным куском. Набор правил
-сознательно проще опубликованной таблицы на 256 шаблонов; насколько он совпадает с чужими
-реализациями — измеряется сверкой с слоем EDTM v3 (`docs/calc/lsp_crosscheck.md`), а не
-объявляется.
+Классификация — по ближайшему прототипу из таблицы I статьи (см. `docs/calc/landforms.md`).
+
+**Состояние: не принято.** Сверка с GRASS `r.geomorphon` на том же рельефе и с теми же
+параметрами (search=6, flat=1) дала совпадение 12.5 % — наша реконструкция таблицы не совпадает с
+тем, что реализует GRASS. В сборку пакета модуль не вызывается; поле `landforms` не пишется.
+Эталон считает `scripts/qgis_geomorphon_crosscheck.py` (GRASS внешним инструментом).
 
 Классы пишутся нейтрально: толкование (龍, 砂, 明堂) делает навык, не пакет.
 """
@@ -91,6 +92,63 @@ def _contiguous(flags: np.ndarray) -> np.ndarray:
     return (total > 0) & (best >= total)
 
 
+def _masks(z: np.ndarray, cell_m: float, radius_cells: int,
+           flat_deg: float) -> tuple[np.ndarray, np.ndarray]:
+    """Две маски формы (8, H, W): сосед выше центра и сосед ниже центра."""
+    tan_flat = math.tan(math.radians(flat_deg))
+    higher = np.zeros((8,) + z.shape, dtype=bool)
+    lower = np.zeros((8,) + z.shape, dtype=bool)
+    for i, (dr, dc) in enumerate(DIRECTIONS):
+        dist = cell_m * radius_cells * (math.sqrt(2.0) if dr and dc else 1.0)
+        dz = _shift(z, dr, dc, radius_cells) - z
+        threshold = tan_flat * dist
+        higher[i] = dz > threshold
+        lower[i] = dz < -threshold
+    return higher, lower
+
+
+# Таблица I статьи (Stepinski & Jasiewicz, 2011; те же авторы и та же таблица, что в Jasiewicz &
+# Stepinski, 2013): прототипы десяти форм по восьми направлениям. Порядок символов — как в таблице,
+# порядок направлений у нас свой (N, NE, E, SE, S, SW, W, NW), и это не важно: классификация идёт
+# по ближайшему прототипу (Хэмминг), а набор прототипов замкнут относительно поворота.
+#
+# '+' — сосед НИЖЕ центра (мы выше), '-' — сосед выше, 'o' — в пределах порога плоскости.
+PROTOTYPES: dict[str, tuple[str, int]] = {
+    "SL": ("+++oo---", 6),   # slope: выше с одной стороны, ниже с другой
+    "SH": ("---ooooo", 4),   # shoulder: вокруг выше или вровень
+    "VL": ("+++oo+++", 9),   # valley: вокруг ниже, две стороны вровень
+    "CN": ("+++++---", 7),   # concave slope → лощина (hollow)
+    "FL": ("oooooooo", 1),   # flat
+    "RI": ("---oo---", 3),   # ridge: вокруг выше, две противоположные стороны вровень
+    "FS": ("+++ooooo", 8),   # footslope: вокруг ниже или вровень
+    "CV": ("-----+++", 5),   # convex slope → отрог (spur)
+    "PK": ("++++++++", 2),   # peak: все соседи ниже
+    "PT": ("--------", 10),  # pit: все соседи выше
+}
+
+_CLASS_NAMES_BY_CODE = {code: name for name, (_, code) in PROTOTYPES.items()}
+
+
+def _classify(higher: np.ndarray, lower: np.ndarray) -> np.ndarray:
+    """Класс = ближайший прототип по числу несовпавших направлений (Хэмминг)."""
+    best = np.full(higher.shape[1:], 0, dtype="uint8")
+    best_d = np.full(higher.shape[1:], 9, dtype="uint8")
+    for pattern, code in PROTOTYPES.values():
+        distance = np.zeros(higher.shape[1:], dtype="uint8")
+        for i, symbol in enumerate(pattern):
+            if symbol == "+":
+                ok = lower[i]
+            elif symbol == "-":
+                ok = higher[i]
+            else:
+                ok = ~(higher[i] | lower[i])
+            distance += (~ok).astype("uint8")
+        better = distance < best_d
+        best_d[better] = distance[better]
+        best[better] = code
+    return best
+
+
 def geomorphons(elev: np.ndarray, cell_m: float, radius_cells: int,
                 flat_deg: float = FLAT_DEG) -> np.ndarray:
     """Классы форм рельефа 1…10 для окна высот.
@@ -103,43 +161,12 @@ def geomorphons(elev: np.ndarray, cell_m: float, radius_cells: int,
         raise ValueError("radius_cells должен быть не меньше 1")
     tan_flat = math.tan(math.radians(flat_deg))
 
-    higher = np.zeros((8,) + z.shape, dtype=bool)   # сосед выше центра
-    lower = np.zeros((8,) + z.shape, dtype=bool)    # сосед ниже центра
-    for i, (dr, dc) in enumerate(DIRECTIONS):
-        dist = cell_m * radius_cells * (math.sqrt(2.0) if dr and dc else 1.0)
-        dz = _shift(z, dr, dc, radius_cells) - z
-        threshold = tan_flat * dist
-        higher[i] = dz > threshold
-        lower[i] = dz < -threshold
-
+    higher, lower = _masks(z, cell_m, radius_cells, flat_deg)
     n_higher = higher.sum(axis=0)
     n_lower = lower.sum(axis=0)
     out = np.zeros(z.shape, dtype="uint8")
 
-    out[(n_higher == 0) & (n_lower == 0)] = 1                     # плоскость
-
-    # Правила по числу направлений (см. docs/calc/landforms.md). Непрерывность куска нужна
-    # только там, где шаблон смешанный: у «только ниже» или «только выше» нулей нет по
-    # определению, и считать нечего.
-    raised = (n_higher == 0) & (n_lower > 0)
-    out[raised & (n_lower >= 6)] = 2                              # вершина
-    out[raised & (n_lower >= 2) & (n_lower <= 5)] = 3             # хребет
-    out[raised & (n_lower == 1)] = 4                              # плечо
-
-    sunken = (n_lower == 0) & (n_higher > 0)
-    out[sunken & (n_higher >= 6)] = 10                            # впадина
-    out[sunken & (n_higher >= 2) & (n_higher <= 5)] = 9           # долина
-    out[sunken & (n_higher == 1)] = 8                             # подошва
-
-    mixed = (n_higher > 0) & (n_lower > 0)
-    if mixed.any():
-        plane = mixed & (n_higher + n_lower >= 6) & _contiguous(higher) & _contiguous(lower)
-        out[plane] = 6                                            # склон
-        rest = mixed & ~plane
-        out[rest & (n_lower > n_higher)] = 5                       # отрог: больше вокруг ниже
-        out[rest & (n_higher > n_lower)] = 7                       # лощина: больше вокруг выше
-        out[rest & (n_higher == n_lower)] = 6
-
+    out[:] = _classify(higher, lower)
     out[~np.isfinite(z)] = 0
     return out
 
