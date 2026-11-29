@@ -684,6 +684,194 @@
       "title": "GswBlock",
       "type": "object"
     },
+    "IslandModel": {
+      "description": "Остров: геометрия без толкования (V5). Смысл добавляет навык.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "area_km2": {
+          "title": "Area Km2",
+          "type": "number"
+        },
+        "length_km": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Length Km"
+        },
+        "width_km": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width Km"
+        },
+        "elongation": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elongation"
+        },
+        "axis_azimuth_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Axis Azimuth Deg"
+        },
+        "centroid_lat": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Centroid Lat"
+        },
+        "centroid_lon": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Centroid Lon"
+        },
+        "nearest_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nearest M"
+        },
+        "site_inside": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Site Inside"
+        },
+        "ring_of": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Ring Of",
+          "type": "array"
+        },
+        "sea_share": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sea Share"
+        },
+        "role_hint": {
+          "anyOf": [
+            {
+              "enum": [
+                "in_channel",
+                "at_mouth",
+                "offshore"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Role Hint"
+        },
+        "artificial_cut": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artificial Cut"
+        },
+        "channel_width_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel Width M"
+        }
+      },
+      "required": [
+        "id",
+        "area_km2"
+      ],
+      "title": "IslandModel",
+      "type": "object"
+    },
     "LandCover": {
       "description": "Покров: вода — по OSM, остальное — по ESA WorldCover 10 м (W2).\n\n`water` и `water_wc` стоят рядом намеренно: расхождение двух источников — это то, что\nкалибровка обязана объяснить, а не спрятать.",
       "properties": {
@@ -2769,6 +2957,13 @@
         "$ref": "#/$defs/WaterObject"
       },
       "title": "Water",
+      "type": "array"
+    },
+    "islands": {
+      "items": {
+        "$ref": "#/$defs/IslandModel"
+      },
+      "title": "Islands",
       "type": "array"
     },
     "roads": {
