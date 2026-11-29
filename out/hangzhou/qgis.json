@@ -1,0 +1,123 @@
+{
+ "version": "1.0.0",
+ "site": {
+  "lat": 30.2594,
+  "lon": 120.144
+ },
+ "crs": "EPSG:32651",
+ "project": "site.qgz",
+ "layers": [
+  {
+   "key": "rings",
+   "file": "layers/rings.gpkg|layername=rings",
+   "name": "Кольца 0.5 / 2 / 8 км",
+   "group": "24 горы",
+   "geometry": "line",
+   "style": "rings.qml",
+   "note": ""
+  },
+  {
+   "key": "sectors",
+   "file": "layers/rings.gpkg|layername=sectors",
+   "name": "24 сектора гор",
+   "group": "24 горы",
+   "geometry": "line",
+   "style": "sectors.qml",
+   "note": ""
+  },
+  {
+   "key": "sector_labels",
+   "file": "layers/rings.gpkg|layername=sector_labels",
+   "name": "Подписи гор",
+   "group": "24 горы",
+   "geometry": "point",
+   "style": "labels.qml",
+   "note": ""
+  },
+  {
+   "key": "water_lines",
+   "file": "layers/water.gpkg|layername=water_lines",
+   "name": "Вода: линии и течение",
+   "group": "Вода",
+   "geometry": "line",
+   "style": "water_line.qml",
+   "note": ""
+  },
+  {
+   "key": "site",
+   "file": "layers/axis.gpkg|layername=site",
+   "name": "Участок",
+   "group": "Ось и стороны",
+   "geometry": "point",
+   "style": "site.qml",
+   "note": ""
+  },
+  {
+   "key": "sides",
+   "file": "layers/axis.gpkg|layername=sides",
+   "name": "Стороны",
+   "group": "Ось и стороны",
+   "geometry": "line",
+   "style": "sides.qml",
+   "note": ""
+  },
+  {
+   "key": "noons",
+   "file": "layers/sun.gpkg|layername=noons",
+   "name": "Полуденное солнце",
+   "group": "Солнце",
+   "geometry": "line",
+   "style": "sun.qml",
+   "note": ""
+  },
+  {
+   "key": "features",
+   "file": "layers/features.gpkg|layername=features",
+   "name": "Ближайшая вода по видам",
+   "group": "Особые точки",
+   "geometry": "point",
+   "style": "features.qml",
+   "note": ""
+  },
+  {
+   "key": "dsm",
+   "file": "layers/dsm.tif",
+   "name": "DSM",
+   "group": "Рельеф",
+   "geometry": "raster",
+   "style": null,
+   "note": "окно рельефа"
+  },
+  {
+   "key": "hillshade",
+   "file": "layers/hillshade.tif",
+   "name": "Отмывка",
+   "group": "Рельеф",
+   "geometry": "raster",
+   "style": null,
+   "note": "своя отмывка, северо-запад 45°"
+  }
+ ],
+ "files": [
+  "rings.gpkg",
+  "water.gpkg",
+  "axis.gpkg",
+  "sun.gpkg",
+  "features.gpkg",
+  "layers/dsm.tif",
+  "layers/hillshade.tif",
+  "site.qgz",
+  "styles/features.qml",
+  "styles/labels.qml",
+  "styles/rings.qml",
+  "styles/sectors.qml",
+  "styles/sides.qml",
+  "styles/site.qml",
+  "styles/sun.qml",
+  "styles/water_area.qml",
+  "styles/water_line.qml"
+ ],
+ "skipped": [],
+ "date": "2026-11-29",
+ "note": "слои без данных не создаются: в skipped причина, а не пустой слой"
+}

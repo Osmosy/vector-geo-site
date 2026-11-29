@@ -6,7 +6,7 @@
 
 [![Ecosystem: Vector](https://img.shields.io/badge/Ecosystem-Vector-blue.svg)](https://osmosy.github.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests: 417/417](https://img.shields.io/badge/Tests-417%2F417-green.svg)](#тесты)
+[![Tests: 432/432](https://img.shields.io/badge/Tests-432%2F432-green.svg)](#тесты)
 [![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-4f8ff7.svg)](#установка)
 [![Schema: site_pack/2](https://img.shields.io/badge/Schema-site__pack%2F2-blueviolet.svg)](schema/site_pack-2.json)
 [![Data: DEM + OSM](https://img.shields.io/badge/Data-Copernicus%20DEM%20%2B%20OSM-orange.svg)](#атрибуция)
@@ -59,7 +59,7 @@ geosite run "51.5138, -0.0984" --facing 180 --year 2018 --out examples/london-ci
 | 5 | Сборка и схемы | работает частично (роза, горизонт, отмывка; схемы по воде — нет) |
 | 6 | Команда `landform` в навыке | сделана в `vector-fengshui-bazi` |
 | 7 | `geosite run` одной командой | работает |
-| — | Тесты | 417 проходят офлайн: шесть европейских эталонов и семнадцать мировых |
+| — | Тесты | 432 проходят офлайн: шесть европейских эталонов и семнадцать мировых |
 
 Незакрытые этапы перечислены в `quality.warnings` каждого пакета — пакет не притворяется
 полным.
@@ -152,6 +152,7 @@ geosite pack  "51.5138, -0.0984" --facing 180 --year 2018
 | Мир | имена любой письменности, сезонная вода, приливы по берегу, разреженный OSM и HydroRIVERS — [docs/calc/world_water.md](docs/calc/world_water.md) |
 | Силуэт воды | `geosite silhouette "<место>" --radius 10|25|50` — маска воды 0/1 30 м, SVG (вода тёмным, суша светлым, линейка и север), острова, сводка; источники WorldCover 10 м и полигоны OSM, правило согласия как у моря — [docs/calc/silhouette.md](docs/calc/silhouette.md) |
 | Острова | суша, окружённая водой в круге 8 км: площадь, длина, вытянутость, азимут оси, `ring_of` (какие воды вокруг), роль по геометрии (`in_channel`, `at_mouth`, `offshore`) и флаг искусственного разреза 15 м; инвариант I-16 — `tests/test_islands.py` |
+| Проект QGIS | `geosite qgis site_pack.json` кладёт рядом с пакетом `site.qgz`: кольца, 24 сектора, вода, стороны, солнце, ближайшая вода по видам; GeoPackage и XML проекта пишутся своим кодом, PyQGIS не импортируется — `docs/qgis.md` |
 | Геометрия | сетка (UTM или азимутальная), поправка на сходимость меридианов, линия перемены дат, полюса — [docs/calc/geometry.md](docs/calc/geometry.md) |
 | Рельеф — земля | DTM из лидара или GEDTM30, цепочка и реестр — [docs/calc/dtm.md](docs/calc/dtm.md); без DTM — DSM с `no_dtm` и понижением уверенности |
 | Рельеф | `files.dem` с `kind` (`dsm_smoothed` сейчас, `dtm` в PR 7), `dem_layer` у каждого поля по рельефу, уверенность по П7 — [docs/calc/dem.md](docs/calc/dem.md) |
