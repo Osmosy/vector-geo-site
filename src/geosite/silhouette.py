@@ -210,23 +210,18 @@ def write_mask(path: Path, sil: Silhouette) -> Path:
 
 def _svg(sil: Silhouette, *, title: str) -> str:
     """SVG силуэта: тёмная вода, светлая суша, линейка и север. PNG внутри — своя отрисовка."""
-    import matplotlib
+    # Рисунок — PIL, без matplotlib: matplotlib был установлен только локально и ломал CI
+    # (`ModuleNotFoundError` на шаге «Тесты: офлайн»). Растр собирается из той же маски 0/1.
+    from PIL import Image
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(9, 9), dpi=120)
-    land = (~sil.water).astype("uint8")
-    ax.imshow(land, cmap=matplotlib.colors.ListedColormap(["#12304f", "#f4efe2"]),
-              interpolation="nearest", origin="upper", extent=(
-                  -sil.radius_km, sil.radius_km, -sil.radius_km, sil.radius_km))
-    ax.set_axis_off()
-    half = sil.n * sil.cell_m / 2000.0
-    ax.set_xlim(-sil.radius_km * 0.98, sil.radius_km * 0.98)
-    ax.set_ylim(-sil.radius_km * 0.98, sil.radius_km * 0.98)
+    rgb = np.empty((*sil.water.shape, 3), dtype="uint8")
+    rgb[...] = (244, 239, 226)
+    rgb[sil.water] = (18, 48, 79)
+    img = Image.fromarray(rgb, mode="RGB")
+    if img.size != (1000, 1000):
+        img = img.resize((1000, 1000), Image.Resampling.LANCZOS)
     buf = io.BytesIO()
-    fig.savefig(buf, format="png", bbox_inches="tight", pad_inches=0, transparent=False)
-    plt.close(fig)
+    img.save(buf, format="PNG", optimize=True)
     png_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
     size = 1000

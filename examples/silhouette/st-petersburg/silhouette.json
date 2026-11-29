@@ -11,7 +11,7 @@
  "channels": null,
  "mouths": null,
  "note": "каналы и устья считаются по OSM; без --osm-file они null, а не 0",
- "date": "2026-11-28",
+ "date": "2026-11-29",
  "lat": 59.944,
  "lon": 30.306
 }
