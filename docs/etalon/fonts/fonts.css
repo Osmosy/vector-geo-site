@@ -1,0 +1,6 @@
+/* Локальные шрифты эталона. SIL Open Font License 1.1 — OFL-*.txt рядом. */
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:400;font-display:swap;src:url('pt-sans-400.woff2') format('woff2')}
+@font-face{font-family:'PT Sans';font-style:normal;font-weight:700;font-display:swap;src:url('pt-sans-700.woff2') format('woff2')}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:400;font-display:swap;src:url('pt-serif-400.woff2') format('woff2')}
+@font-face{font-family:'PT Serif';font-style:normal;font-weight:700;font-display:swap;src:url('pt-serif-700.woff2') format('woff2')}
+@font-face{font-family:'Noto Serif SC';font-style:normal;font-weight:400;font-display:swap;src:url('noto-serif-sc-400.woff2') format('woff2')}
