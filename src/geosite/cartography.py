@@ -2,15 +2,16 @@
 
 Два режима:
 
-* ``landscape`` — основной масштаб 8–10 км плюс врезка 25 км («где река и долина»):
-  отмывка и горизонтали по DTM, вода по типу и размеру, дороги крупных классов,
+* ``landscape`` — основной масштаб 8–10 км, врезка 25 км («где река и долина») **за рамкой**
+  справа; отмывка и горизонтали по DTM, вода по типу и размеру, дороги крупных классов,
   кольца, 24 горы, стражи, 明堂, жила, точка и ось фасада;
 * ``near`` — ближнее окружение 0–500 м: только отмывка, без ступенчатых горизонталей;
   вода, постройки и дороги из OSM, ось фасада.
 
-R7/R6.9: у каждого элемента легенды указано поле пакета, есть север, масштаб, источник
-и дата; подписи разводятся (список занятых прямоугольников); различимость не только
-цветом — штриховка 明堂, пунктир 暗水, толщина линии по типу воды.
+R6.9: подписи разводятся движком ``Labeler`` — перебор смещений, запрет выхода за рамку,
+выноска к якорю, когда подпись сдвинута; ``label_stats`` считает столкновения для
+``scripts/check_report.py``. Различимость не только цветом: штриховка 明堂, пунктир 暗水,
+толщина линии по типу воды.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 import base64
 import json
 import math
+import re
 import struct
 import zlib
 from pathlib import Path
@@ -69,6 +71,8 @@ ROAD_WIDTH = {"motorway": 1.8, "trunk": 1.6, "primary": 1.3, "secondary": 1.0,
               "tertiary": 0.8, "residential": 0.7, "unclassified": 0.6,
               "service": 0.5, "pedestrian": 0.6, "footway": 0.4, "path": 0.4,
               "steps": 0.4, "corridor": 0.4, "construction": 0.6}
+
+CJK = re.compile(r"[\u2e80-\u9fff\uff00-\uffef]")
 
 
 # ── вода: тип и размер дают толщину и оттенок ────────────────────────────────
@@ -126,6 +130,160 @@ class Frame:
         return self.side / (2 * self.R)
 
 
+# ── разводка подписей ───────────────────────────────────────────────────────
+
+def text_width(text: str, size: float) -> float:
+    """Оценка ширины без шрифтового движка: CJK — 1 em, латиница — 0.55 em."""
+    cjk = len(CJK.findall(text))
+    return (len(text) - cjk) * size * 0.55 + cjk * size
+
+
+class Labeler:
+    """Раскладка подписей: без наложений, внутри рамки, с выноской при сдвиге.
+
+    Порядок важен: кто добавлен раньше, у того приоритет. Каждая подпись пробует
+    смещения по возрастанию расстояния; если якорь нужен — рисуется тонкая выноска.
+    """
+
+    def __init__(self, bounds: tuple[float, float, float, float], *, pad: float = 3.0):
+        self.x0, self.y0, self.x1, self.y1 = bounds
+        self.pad = pad
+        self.boxes: list[tuple[float, float, float, float]] = []
+        self.items: list[str] = []
+        self.moved = 0
+        self.failed = 0
+        self.placed = 0
+        self.failed_texts: list[str] = []
+
+    def _box(self, text: str, x: float, y: float, size: float, anchor: str):
+        w = text_width(text, size)
+        h = size * 1.15
+        left = x - (0 if anchor == "start" else w / 2 if anchor == "middle" else w)
+        return (left, y - h * 0.78, left + w, y + h * 0.22)
+
+    def _free(self, box) -> bool:
+        if box[0] < self.x0 or box[2] > self.x1 or box[1] < self.y0 or box[3] > self.y1:
+            return False
+        for b in self.boxes:
+            if not (box[2] + self.pad < b[0] or box[0] - self.pad > b[2]
+                    or box[3] + self.pad < b[1] or box[1] - self.pad > b[3]):
+                return False
+        return True
+
+    def add(self, text: str, x: float, y: float, *, size: float = 15, colour: str = "#1d1a16",
+            anchor: str = "middle", family: str | None = None, weight: str | None = None,
+            halo: float = 3.0, leader: bool = True, cadence: float | None = None) -> None:
+        step = cadence if cadence is not None else size * 1.25
+        candidates: list[tuple[float, float]] = [(0.0, 0.0)]
+        for ring in (1, 2, 3, 4):
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+                candidates.append((dx * ring * step * 1.6, dy * ring * step))
+        chosen = None
+        for dx, dy in candidates:
+            box = self._box(text, x + dx, y + dy, size, anchor)
+            if self._free(box):
+                chosen = (x + dx, y + dy, box, dx, dy)
+                break
+        if chosen is None:                       # совсем тесно: ставим у якоря, считаем провал
+            box = self._box(text, x, y, size, anchor)
+            chosen = (x, y, box, 0.0, 0.0)
+            self.failed += 1
+            self.failed_texts.append(text)
+        tx, ty, box, dx, dy = chosen
+        tx, ty, box = self._clamp(text, tx, ty, size, anchor, box)
+        self.boxes.append(box)
+        self.placed += 1
+        if dx or dy:
+            self.moved += 1
+            if leader and math.hypot(dx, dy) > size * 1.2:
+                lx, ly = min(max(x, box[0]), box[2]), ty - size * 0.35
+                self.items.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{lx:.1f}" y2="{ly:.1f}" '
+                                  f'stroke="{colour}" stroke-width="0.8" stroke-opacity="0.55"/>')
+        attrs = [f'x="{tx:.0f}"', f'y="{ty:.0f}"', f'font-size="{size}"', f'fill="{colour}"',
+                 f'text-anchor="{anchor}"']
+        if family:
+            attrs.append(f'font-family="{family}"')
+        if weight:
+            attrs.append(f'font-weight="{weight}"')
+        if halo:
+            attrs.append(f'paint-order="stroke" stroke="#fffdf7" stroke-width="{halo}"')
+        self.items.append(f"<text {' '.join(attrs)}>{_esc(text)}</text>")
+
+    def _clamp(self, text: str, x: float, y: float, size: float, anchor: str, box):
+        """Прижать подпись внутрь рамки: за краем её не прочтут."""
+        width = box[2] - box[0]
+        nx = x
+        if box[0] < self.x0:
+            nx += self.x0 - box[0]
+        elif box[2] > self.x1:
+            nx -= box[2] - self.x1
+        ny = y
+        if box[1] < self.y0:
+            ny += self.y0 - box[1]
+        elif box[3] > self.y1:
+            ny -= box[3] - self.y1
+        return nx, ny, self._box(text, nx, ny, size, anchor)
+
+    def _clamp_box(self, x: float, box):
+        nx = x
+        if box[0] < self.x0:
+            nx += self.x0 - box[0]
+        elif box[2] > self.x1:
+            nx -= box[2] - self.x1
+        return nx, (box[0] + (nx - x), box[1], box[2] + (nx - x), box[3])
+
+    def add_block(self, lines: list[str], x: float, y: float, *, size: float = 15,
+                  colour: str = "#1d1a16", halo: float = 3.0, leader: bool = True) -> None:
+        """Подпись в две строки: уже по ширине, поэтому влезает у боковых стражей."""
+        if not lines:
+            return
+        width = max(text_width(s, size) for s in lines)
+        step = size * 1.15
+        top_off = size * 0.78
+        bottom_off = step * (len(lines) - 1) + size * 0.22
+        candidates: list[tuple[float, float]] = [(0.0, 0.0)]
+        for ring in (1, 2, 3, 4):
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+                candidates.append((dx * ring * step * 1.6, dy * ring * step))
+        chosen = None
+        for dx, dy in candidates:
+            box = (x + dx - width / 2, y + dy - top_off, x + dx + width / 2, y + dy + bottom_off)
+            if self._free(box):
+                chosen = (x + dx, y + dy, box)
+                break
+        if chosen is None:
+            box = (x - width / 2, y - top_off, x + width / 2, y + bottom_off)
+            chosen = (x, y, box)
+            self.failed += 1
+            self.failed_texts.append(" / ".join(lines))
+        tx, ty, box = chosen
+        tx, box = self._clamp_box(tx, box)
+        self.boxes.append(box)
+        self.placed += 1
+        if (tx, ty) != (x, y):
+            self.moved += 1
+            if leader:
+                self.items.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{tx:.1f}" y2="{ty - size:.1f}" '
+                                  f'stroke="{colour}" stroke-width="0.8" stroke-opacity="0.5"/>')
+        for i, line in enumerate(lines):
+            self.items.append(f'<text x="{tx:.0f}" y="{ty + i * step:.0f}" font-size="{size}" '
+                              f'fill="{colour}" text-anchor="middle" paint-order="stroke" '
+                              f'stroke="#fffdf7" stroke-width="{halo}">{_esc(line)}</text>')
+
+    def render(self) -> list[str]:
+        return self.items
+
+    def stats(self) -> dict:
+        return {"placed": self.placed, "moved": self.moved, "failed": self.failed,
+                "failed_texts": self.failed_texts}
+
+
+def _esc(text) -> str:
+    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+# ── растр ───────────────────────────────────────────────────────────────────
+
 def _png_rgba(array: np.ndarray) -> bytes:
     h, w = array.shape[:2]
     raw = b"".join(b"\x00" + array[y].astype("uint8").tobytes() for y in range(h))
@@ -176,6 +334,23 @@ def _features(pack_dir: Path, names: tuple[str, ...]) -> list[dict]:
     return out
 
 
+def _dedupe(feats: list[dict]) -> list[dict]:
+    """Один объект OSM может прийти и из water.geojson, и из water25.geojson."""
+    seen: set = set()
+    out: list[dict] = []
+    for f in feats:
+        props = f["props"]
+        key = props.get("id")
+        if key is None:
+            first = (f["geom"].get("coordinates") or [[None]])[0]
+            key = (props.get("kind"), props.get("name"), str(first)[:40])
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(f)
+    return out
+
+
 def _lines(geom: dict) -> list[list]:
     t = geom.get("type")
     c = geom.get("coordinates") or []
@@ -209,21 +384,13 @@ def _closed(line: list) -> bool:
     return len(line) > 3 and line[0] == line[-1]
 
 
-def _overlaps(box, placed, pad: float = 3.0) -> bool:
-    return any(not (box[2] + pad < b[0] or box[0] - pad > b[2]
-                    or box[3] + pad < b[1] or box[1] - pad > b[3]) for b in placed)
-
-
-def _esc(text) -> str:
-    return str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-
-
 # ── слои ─────────────────────────────────────────────────────────────────────
 
-def _draw_water(frame: Frame, feats: list[dict], *, labels: bool, placed: list,
+def _draw_water(frame: Frame, feats: list[dict], *, labels: "Labeler | None",
                 font: float, max_labels: int = 8) -> tuple[list[str], dict]:
     svg: list[str] = []
     stats = {"river": 0, "canal": 0, "stream": 0, "hidden": 0, "areas": 0, "labelled": 0}
+    named: set[str] = set()
     for f in feats:
         props = f["props"]
         style = water_style(props)
@@ -244,10 +411,10 @@ def _draw_water(frame: Frame, feats: list[dict], *, labels: bool, placed: list,
             stats[key] += 1
             if style.get("hidden"):
                 stats["hidden"] += 1
-        if not labels or stats["labelled"] >= max_labels:
+        if labels is None or stats["labelled"] >= max_labels:
             continue
         name = _name_of(props)
-        if not name or props.get("kind") in ("stream", "culvert", "dock"):
+        if not name or name in named or props.get("kind") in ("stream", "culvert", "dock"):
             continue
         lines = _lines(f["geom"])
         if not lines:
@@ -256,13 +423,9 @@ def _draw_water(frame: Frame, feats: list[dict], *, labels: bool, placed: list,
         x, y = frame.xy(mid[1], mid[0])
         if not (frame.x + 8 < x < frame.x + frame.side - 8 and frame.y + 8 < y < frame.y + frame.side - 8):
             continue
-        box = (x - len(name) * font * 0.28, y - font, x + len(name) * font * 0.28, y + font * 0.35)
-        if _overlaps(box, placed):
-            continue
-        placed.append(box)
+        named.add(name)
         stats["labelled"] += 1
-        svg.append(f'<text x="{x:.0f}" y="{y:.0f}" font-size="{font}" fill="#15496b" '
-                   f'paint-order="stroke" stroke="#fffdf7" stroke-width="3.2">{_esc(name)}</text>')
+        labels.add(name, x, y, size=font, colour="#15496b", cadence=font * 1.1)
     return svg, stats
 
 
@@ -306,25 +469,28 @@ def _draw_flow(frame: Frame, feats: list[dict], *, min_px: float = 14.0,
     return svg, count
 
 
-def _draw_mountains(frame: Frame, *, font: float, edge: bool = True) -> list[str]:
+def _draw_mountains(frame: Frame, *, font: float, labels: Labeler) -> list[str]:
     svg: list[str] = []
     cx, cy = frame.xy(frame.lat0, frame.lon0)
     sc = frame.scale()
-    for name in geo.MOUNTAINS:
+    for i, name in enumerate(geo.MOUNTAINS):
         lo, hi = geo.mountain_bounds(name)
         a = math.radians(90 - (lo + hi) / 2)
-        r0, r1 = frame.R * 0.16, frame.R * (0.46 if edge else 0.3)
+        r0, r1 = frame.R * 0.16, frame.R * 0.46
         svg.append(f'<line x1="{cx + math.cos(a) * r0 * sc:.1f}" y1="{cy - math.sin(a) * r0 * sc:.1f}" '
                    f'x2="{cx + math.cos(a) * r1 * sc:.1f}" y2="{cy - math.sin(a) * r1 * sc:.1f}" '
                    f'stroke="#a99570" stroke-width="0.8"/>')
-        lr = frame.R * (0.955 if geo.MOUNTAINS.index(name) % 2 == 0 else 0.885) if edge else r1 + frame.R * 0.05
-        svg.append(f'<text x="{cx + math.cos(a) * lr * sc:.0f}" y="{cy - math.sin(a) * lr * sc:.0f}" '
-                   f'font-size="{font}" text-anchor="middle" fill="#7a6a52">'
-                   f'<tspan font-family="Noto Serif CJK SC, serif">{name}</tspan> ({SIDE[name]})</text>')
+        # подпись ставится у самого края и прижимается внутрь рамки движком
+        lr = frame.R * (0.975 if i % 2 == 0 else 0.93)
+        x, y = cx + math.cos(a) * lr * sc, cy - math.sin(a) * lr * sc
+        anchor = "end" if math.cos(a) < -0.45 else "start" if math.cos(a) > 0.45 else "middle"
+        labels.add(f"{name} ({SIDE[name]})", x, y, size=font, colour="#7a6a52", anchor=anchor,
+                   cadence=font * 1.15)
     return svg
 
 
-def _draw_vein(frame: Frame, grid, x0: float, y0: float, z0: float) -> tuple[list[str], object]:
+def _draw_vein(frame: Frame, grid, x0: float, y0: float, z0: float,
+               labels: Labeler) -> tuple[list[str], object]:
     try:
         vein = terrain.dragon_vein(grid, x0, y0, z0)
     except Exception:
@@ -333,18 +499,18 @@ def _draw_vein(frame: Frame, grid, x0: float, y0: float, z0: float) -> tuple[lis
         return [], vein
     cx, cy = frame.xy(frame.lat0, frame.lon0)
     sc = frame.scale()
-    d = "".join(f"{'M' if i == 0 else ' L'}{cx + (x - x0) * sc:.1f},{cy - (y - y0) * sc:.1f}"
-                for i, (x, y) in enumerate(vein.path))
-    end = vein.path[-1]
+    pts = [(cx + (x - x0) * sc, cy - (y - y0) * sc) for x, y in vein.path]
+    d = "".join(f"{'M' if i == 0 else ' L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
     svg = [f'<path d="{d}" fill="none" stroke="#a8621b" stroke-width="2.4" stroke-opacity="0.85" '
-           f'stroke-linejoin="round"/>',
-           f'<text x="{cx + (end[0] - x0) * sc:.0f}" y="{cy - (end[1] - y0) * sc:.0f}" font-size="14" '
-           f'fill="#a8621b" paint-order="stroke" stroke="#fffdf7" stroke-width="3">'
-           f'龍 {vein.length_km:.0f} км</text>']
+           f'stroke-linejoin="round"/>']
+    # подпись — в середине жилы, а не у конца: конец часто попадает под стрелку 玄武
+    mx, my = pts[len(pts) // 2]
+    labels.add(f"龍 {vein.length_km:.0f} км", mx, my, size=14, colour="#a8621b", cadence=14)
     return svg, vein
 
 
-def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float, placed: list) -> list[str]:
+def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float,
+                  labels: Labeler) -> list[str]:
     svg: list[str] = []
     cx, cy = frame.xy(frame.lat0, frame.lon0)
     sc = frame.scale()
@@ -362,15 +528,14 @@ def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float, pl
                    f'x2="{x:.1f}" y2="{y:.1f}" stroke="{colour}" stroke-width="2" '
                    f'marker-end="url(#arr{colour[1:]})"/>')
         svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{colour}"/>')
-        text = f'{label} {value:+.0f} м · {block.get("dist_km")} км'
-        ty = y - 10 if key != "back" else y + font + 4
-        box = (x - len(text) * font * 0.28, ty - font, x + len(text) * font * 0.28, ty + 4)
-        if _overlaps(box, placed):
-            ty = ty + font * 1.5 if key != "back" else ty - font * 1.5
-            box = (box[0], ty - font, box[2], ty + 4)
-        placed.append(box)
-        svg.append(f'<text x="{x:.0f}" y="{ty:.0f}" font-size="{font}" text-anchor="middle" fill="{colour}" '
-                   f'paint-order="stroke" stroke="#fffdf7" stroke-width="3">{_esc(text)}</text>')
+        # две строки вместо одной и сдвиг вбок: у боковых стражей длинная строка шире
+        # просвета до рамки, а по центру луча её перечёркивает собственная стрелка
+        perp = a + math.pi / 2
+        off = font * 1.9 * (1 if key in ("back", "right") else -1)
+        lx = cx + math.cos(a) * dist * 0.84 + math.cos(perp) * off
+        ly = cy - math.sin(a) * dist * 0.84 - math.sin(perp) * off - font * 0.5
+        labels.add_block([f'{label} {value:+.0f} м', f'{block.get("dist_km")} км'],
+                         lx, ly, size=font, colour=colour)
     return svg
 
 
@@ -415,6 +580,7 @@ def _draw_buildings(frame: Frame, feats: list[dict]) -> tuple[list[str], int]:
 def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None = None,
            out_svg: Path | None = None, width: int = 1040, epoch: str = "now",
            legend: bool = True, inset_km: float = 25.0) -> dict:
+    """Карта основных элементов. Врезка 25 км стоит справа, за рамкой основной карты."""
     pack_dir = Path(pack_dir)
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     lat0, lon0 = pack["site"]["lat"], pack["site"]["lon"]
@@ -431,14 +597,21 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         raise SystemExit(f"нет DTM для карты: {info.get('reason')}")
     grid_s = terrain.smooth(grid, 60.0 if mode == "landscape" else 20.0)
 
-    pad_top, pad_side = 50, 50
-    plot = width - 2 * pad_side
-    pad_bottom = 350 if legend else 100
+    pad_top, pad_side, gap = 50, 50, 26
+    has_inset = mode == "landscape"
+    if has_inset:
+        inner = width - 2 * pad_side - gap
+        inset_side = inner * 0.30 / 1.30          # врезка ~30 % ширины карты, не больше
+        plot = inner - inset_side
+    else:
+        inset_side = 0.0
+        plot = width - 2 * pad_side
+    pad_bottom = 350 if legend else 96
     height = pad_top + plot + pad_bottom
     frame = Frame(lat0=lat0, lon0=lon0, radius_m=radius_km * 1000, x=pad_side, y=pad_top, side=plot)
-    placed: list[tuple[float, float, float, float]] = []
+    labels = Labeler((pad_side + 2, pad_top + 2, pad_side + plot - 2, pad_top + plot - 2))
 
-    water = _features(pack_dir, ("water.geojson", "water25.geojson"))
+    water = _dedupe(_features(pack_dir, ("water.geojson", "water25.geojson")))
     roads = _features(pack_dir, ("roads25.geojson",)) if mode == "landscape" else _features(pack_dir, ("near.geojson",))
 
     parts: list[str] = []
@@ -471,7 +644,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         parts.extend(bsvg)
         add("</g>")
 
-    water_svg, water_stats = _draw_water(frame, water, labels=True, placed=placed,
+    water_svg, water_stats = _draw_water(frame, water, labels=labels,
                                          font=15 if mode == "landscape" else 11)
     add('<g id="layer-water">')
     parts.extend(water_svg)
@@ -483,24 +656,27 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     add("</g>")
 
     add('<g id="layer-rings">')
-    for r_km, text in ((0.5, "0,5"), (2, "2"), (8, "8"), (radius_km, f"{radius_km:g}")):
+    rc = (pad_side + plot / 2, pad_top + plot / 2)
+    for r_km, text in ((0.5, "0,5"), (2, "2"), (4, "4"), (8, "8"), (radius_km, f"{radius_km:g}")):
         if r_km > radius_km * 1.001:
             continue
         rr = r_km * 1000 * plot / (2 * frame.R)
         dash = ' stroke-dasharray="6 4"' if r_km in (2, radius_km) else ' stroke-dasharray="2 3"'
-        add(f'<circle cx="{pad_side + plot / 2:.1f}" cy="{pad_top + plot / 2:.1f}" r="{rr:.1f}" fill="none" '
+        add(f'<circle cx="{rc[0]:.1f}" cy="{rc[1]:.1f}" r="{rr:.1f}" fill="none" '
             f'stroke="#6f5f47" stroke-width="1.1" stroke-opacity="0.85"{dash}/>')
-        add(f'<text x="{pad_side + plot / 2 + rr * 0.707:.0f}" y="{pad_top + plot / 2 - rr * 0.707:.0f}" '
-            f'font-size="14" fill="#6f5f47">{text} км</text>')
+        # подпись кольца — на 135°, чтобы не спорить с 穴 и осью фасада
+        labels.add(f"{text} км", rc[0] - rr * 0.707, rc[1] + rr * 0.707, size=13,
+                   colour="#6f5f47", halo=2.5, cadence=13)
     add("</g>")
 
     add('<g id="layer-mountains">')
-    parts.extend(_draw_mountains(frame, font=16 if mode == "landscape" else 10.5, edge=True))
+    if mode == "landscape":          # на 500 м лучи 24 гор meaningless: масштаб другой
+        parts.extend(_draw_mountains(frame, font=15, labels=labels))
     add("</g>")
 
     vein = None
     if mode == "landscape":
-        cx, cy = pad_side + plot / 2, pad_top + plot / 2
+        cx, cy = rc
         a0, a1 = math.radians(90 - (facing - 22.5)), math.radians(90 - (facing + 22.5))
         r = 2000 * plot / (2 * frame.R)
         d = (f"M{cx:.1f},{cy:.1f} L{cx + math.cos(a0) * r:.1f},{cy - math.sin(a0) * r:.1f} "
@@ -508,18 +684,19 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add('<g id="layer-mingtang">')
         add(f'<path d="{d}" fill="#c9a227" fill-opacity="0.26" stroke="#a8841c" stroke-width="1.4"/>')
         add(f'<path d="{d}" fill="url(#hatch)"/>')
-        add(f'<text x="{cx + math.cos(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R):.0f}" '
-            f'y="{cy - math.sin(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R):.0f}" font-size="16" '
-            f'text-anchor="middle" fill="#7d6416" paint-order="stroke" stroke="#fffdf7" stroke-width="3">明堂</text>')
         add("</g>")
-        vein_svg, vein = _draw_vein(frame, grid_s, x0, y0, float(grid_s.point_value(x0, y0)))
+        labels.add("明堂", cx + math.cos(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
+                   cy - math.sin(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
+                   size=16, colour="#7d6416", family="Noto Serif CJK SC, serif", cadence=16)
+        vein_svg, vein = _draw_vein(frame, grid_s, x0, y0, float(grid_s.point_value(x0, y0)), labels)
         add('<g id="layer-vein">')
         parts.extend(vein_svg)
         add("</g>")
 
     add('<g id="layer-spirits">')
-    parts.extend(_draw_spirits(frame, facing, pack.get("four_spirits") or {},
-                               font=15 if mode == "landscape" else 10, placed=placed))
+    if mode == "landscape":          # стражи стоят в 5–8 км: на ближней карте их нет
+        parts.extend(_draw_spirits(frame, facing, pack.get("four_spirits") or {},
+                                   font=15, labels=labels))
     add("</g>")
 
     paleo_drawn = False
@@ -529,25 +706,29 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
             for line in _lines(f["geom"]):
                 add(f'<path d="{frame.path(line)}" fill="none" stroke="#1f6fb2" stroke-width="7" '
                     f'stroke-opacity="0.3" stroke-dasharray="10 6" stroke-linecap="round"/>')
+                add(f'<path d="{frame.path(line)}" fill="none" stroke="#1f6fb2" stroke-width="1.6" '
+                    f'stroke-opacity="0.8" stroke-dasharray="8 5"/>')
                 paleo_drawn = True
         add("</g>")
 
-    cx, cy = pad_side + plot / 2, pad_top + plot / 2
+    cx, cy = rc
     a = math.radians(90 - facing)
     add(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.5" fill="#b03a2e" stroke="#fffdf7" stroke-width="1.6"/>')
     add(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{cx + math.cos(a) * 1600 * plot / (2 * frame.R):.1f}" '
         f'y2="{cy - math.sin(a) * 1600 * plot / (2 * frame.R):.1f}" stroke="#b03a2e" stroke-width="2.4"/>')
-    add(f'<text x="{cx + 16:.0f}" y="{cy - 10:.0f}" font-size="18" fill="#b03a2e" paint-order="stroke" '
-        f'stroke="#fffdf7" stroke-width="3">穴</text>')
-    add(f'<text x="{cx + math.cos(a) * 1800 * plot / (2 * frame.R) + 6:.0f}" '
-        f'y="{cy - math.sin(a) * 1800 * plot / (2 * frame.R):.0f}" font-size="16" fill="#b03a2e" '
-        f'paint-order="stroke" stroke="#fffdf7" stroke-width="3">向 {facing:.0f}°</text>')
-    add("</g>")
+    labels.add("穴", cx + 13, cy - 8, size=18, colour="#b03a2e", anchor="start",
+               family="Noto Serif CJK SC, serif", cadence=18)
+    arrow_px = min(1800 * plot / (2 * frame.R), plot * 0.42)
+    labels.add(f"向 {facing:.0f}°", cx + math.cos(a) * arrow_px, cy - math.sin(a) * arrow_px,
+               size=15, colour="#b03a2e", cadence=15)
 
-    # врезка 25 км
-    if mode == "landscape":
-        iw = plot * 0.33
-        ix, iy = pad_side + plot - iw - 10, pad_top + 10
+    parts.extend(labels.render())
+    add("</g>")                                    # закрывается группа clip-path
+
+    # врезка 25 км — справа, за рамкой основной карты
+    if has_inset:
+        iw = inset_side
+        ix, iy = pad_side + plot + gap, pad_top + 6
         iframe = Frame(lat0=lat0, lon0=lon0, radius_m=inset_km * 1000, x=ix, y=iy, side=iw)
         add('<g id="layer-inset">')
         add(f'<rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" fill="#fdfaf1" '
@@ -557,7 +738,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add(f'<clipPath id="insetClip"><rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}"/></clipPath>')
         add('<g clip-path="url(#insetClip)">')
         big = [w for w in water if w["props"].get("kind") in ("river", "canal")]
-        mini_svg, _ = _draw_water(iframe, big, labels=False, placed=[], font=10)
+        mini_svg, _ = _draw_water(iframe, big, labels=None, font=10)
         parts.extend(mini_svg)
         for f in _features(pack_dir, ("paleo.geojson",)):
             for line in _lines(f["geom"]):
@@ -569,48 +750,54 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
             f'stroke-dasharray="4 3"/>')
         add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="3" fill="#b03a2e"/>')
         add("</g>")
-        add(f'<rect x="{ix:.0f}" y="{iy + iw - 24:.0f}" width="{iw:.0f}" height="24" fill="#fdfaf1" fill-opacity="0.85"/>')
-        add(f'<text x="{ix + 8:.0f}" y="{iy + iw - 7:.0f}" font-size="13" fill="#5b4c39">'
-            f'врезка 25 км: Нил и долина</text>')
+        add(f'<text x="{ix:.0f}" y="{iy - 8:.0f}" font-size="14" fill="#5b4c39">Врезка 25 км</text>')
+        add(f'<text x="{ix:.0f}" y="{iy + iw + 18:.0f}" font-size="12.5" fill="#6b6154">'
+            f'Нил и долина; красный пунктир —</text>')
+        add(f'<text x="{ix:.0f}" y="{iy + iw + 34:.0f}" font-size="12.5" fill="#6b6154">'
+            f'охват основной карты ({radius_km:g} км)</text>')
         add("</g>")
 
-    # север и масштаб
-    add(f'<g transform="translate({width - 84},{pad_top + 44})"><path d="M0,-26 L9,12 L0,5 L-9,12 Z" '
-        f'fill="#1d1a16"/><text x="0" y="30" font-size="15" text-anchor="middle" fill="#1d1a16">С</text></g>')
+    # север — в правом нижнем углу рамки, чтобы не спорить с врезкой
+    nx, ny = pad_side + plot - 40, pad_top + plot - 46
+    add(f'<g transform="translate({nx},{ny})"><path d="M0,-24 L8,11 L0,5 L-8,11 Z" fill="#1d1a16" '
+        f'stroke="#fffdf7" stroke-width="0.8"/><text x="0" y="28" font-size="15" text-anchor="middle" '
+        f'fill="#1d1a16" paint-order="stroke" stroke="#fffdf7" stroke-width="3">С</text></g>')
+
+    # масштабная линейка: подпись над линией, чтобы её не срезало краем листа
     bar_m = 2000.0 if mode == "landscape" else 100.0
     bar_px = bar_m * plot / (2 * frame.R)
-    by = pad_top + plot + 30
+    by = pad_top + plot + 26
     add(f'<line x1="{pad_side}" y1="{by}" x2="{pad_side + bar_px:.1f}" y2="{by}" stroke="#1d1a16" stroke-width="2.5"/>')
     add(f'<line x1="{pad_side}" y1="{by - 6}" x2="{pad_side}" y2="{by + 6}" stroke="#1d1a16" stroke-width="2"/>')
     add(f'<line x1="{pad_side + bar_px:.1f}" y1="{by - 6}" x2="{pad_side + bar_px:.1f}" y2="{by + 6}" '
         f'stroke="#1d1a16" stroke-width="2"/>')
     bar_label = f"{bar_m / 1000:.0f} км" if mode == "landscape" else f"{bar_m:.0f} м"
-    add(f'<text x="{pad_side}" y="{by + 20}" font-size="15" fill="#1d1a16">{bar_label}</text>')
+    add(f'<text x="{pad_side}" y="{by - 10}" font-size="15" fill="#1d1a16">{bar_label}</text>')
 
     rows = [] if not legend else [
-        ("отмывка + горизонтали 20 м", "рельеф", "DTM пакета"),
-        ("3,4 / 2,1 / 1,3 / 0,7", "река · кр. канал · канал · ручей", FIELD["water"]),
-        ("синий пунктир", "暗水 — скрытая вода", "water[].hidden_share"),
-        ("стрелки по течению", "來水 / 去水, Нил: Ю → С", FIELD["flow"]),
-        ("оранжевая линия", "жила 龍", FIELD["vein"]),
-        ("лучи у края", "24 горы, знак (сторона)", FIELD["mountains"]),
-        ("цветные стрелки", "四神: 玄武 · 朱雀 · 青龍 · 白虎", FIELD["spirits"]),
-        ("жёлтый сектор в штрих", "明堂 — зона перед фасадом", FIELD["mingtang"]),
-        ("красная точка и луч", "穴 и ось фасада", FIELD["site"] + ", " + FIELD["facing"]),
-        ("серые линии", "дороги: motorway / trunk / primary", FIELD["roads"]),
+        # строки не длиннее половины карты (336 px при 1000): иначе колонки слипаются
+        ("рельеф — отмывка, 20 м", "DTM, 30 м"),
+        ("3,4 / 2,1 / 1,3 / 0,7 — вода по типу", "water.kind, width"),
+        ("暗水 — скрытая вода, пунктир", "water.hidden_share"),
+        ("來水 / 去水 — стрелки течения", "порядок точек OSM"),
+        ("жила 龍 — оранжевая линия", "terrain.vein"),
+        ("24 горы — лучи у края", "sectors[].from_deg"),
+        ("四神 — стрелки от центра", "four_spirits.*"),
+        ("明堂 — жёлтый сектор, штрих", "terrain + water"),
+        ("穴 и ось фасада — точка и луч", "site.lat/lon, facing"),
+        ("дороги: motorway/trunk/primary", "roads25.geojson"),
     ]
     ly = pad_top + plot + 56
     if rows:
         add(f'<text x="{pad_side}" y="{ly - 16}" font-size="18" font-weight="700" fill="#1d1a16">'
             f'Условные обозначения</text>')
         col = plot / 2
-        for i, (how, what, field) in enumerate(rows):
-            cxr, cyr = pad_side + (i % 2) * col, ly + (i // 2) * 46
-            add(f'<text x="{cxr}" y="{cyr}" font-size="14" fill="#8d7a5c">{_esc(field)}</text>')
-            add(f'<text x="{cxr}" y="{cyr + 15}" font-size="16.5" fill="#1d1a16">'
-                f'{_esc(what)} — {_esc(how)}</text>')
+        for i, (text, field) in enumerate(rows):
+            cxr, cyr = pad_side + (i % 2) * col, ly + (i // 2) * 52
+            add(f'<text x="{cxr}" y="{cyr}" font-size="13" fill="#8d7a5c">{_esc(field)}</text>')
+            add(f'<text x="{cxr}" y="{cyr + 18}" font-size="15.5" fill="#1d1a16">{_esc(text)}</text>')
 
-    add(f'<text x="{pad_side}" y="{height - 16}" font-size="13" fill="#6b6154">'
+    add(f'<text x="{pad_side}" y="{height - 14}" font-size="13" fill="#6b6154">'
         f'Источник: пакет vector-geo-site (DTM GEDTM30 30 м, вода и дороги OSM), '
         f'{pack.get("algo", {}).get("date") or "дата сборки пакета"}. Подложек нет; каждый элемент '
         f'подписан полем пакета.</text>')
@@ -623,4 +810,4 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     return {"mode": mode, "radius_km": radius_km, "water": water_stats, "flow_arrows": flow_count,
             "roads": road_count, "buildings": buildings, "vein_km": getattr(vein, "length_km", None),
             "paleo": paleo_drawn, "fields": FIELD, "svg_bytes": len(svg.encode()),
-            "out": str(out_svg) if out_svg else None}
+            "label_stats": labels.stats(), "out": str(out_svg) if out_svg else None}
