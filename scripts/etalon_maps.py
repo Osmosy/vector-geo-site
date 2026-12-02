@@ -38,11 +38,13 @@ TOGGLES = [
 def svg_for(mode: str, radius: float, name: str, *, epoch: str = "now") -> tuple[str, dict]:
     path = MAPS / name
     info = cartography.render(PACK, mode=mode, radius_km=radius, out_svg=path,
-                              legend=False, epoch=epoch, width=800)
+                              legend=False, epoch=epoch, width=1000)
     svg = path.read_text(encoding="utf-8")
     svg = re.sub(r'<\?xml[^>]*\?>\s*', '', svg)
     svg = re.sub(r'(<svg[^>]*?)\s(?:width|height)="[^"]*"', r'\1', svg, count=2)
-    svg = svg.replace('<g id="layer-paleo">', '<g id="layer-paleo" class="layer-off">')
+    # палеослой виден по умолчанию: в PDF переключателей нет, а «тогда» — часть
+    # исторического отчёта; кнопка «сейчас» его прячет
+
     return svg, info
 
 
@@ -78,8 +80,8 @@ def make_block(land: str, near: str, land_info: dict, near_info: dict) -> str:
 Только данные пакета, без внешних подложек (R7).</div>
 
 <div class="mt-bar">Слои: {buttons}
-<button type="button" class="mt-btn is-on" data-epoch="now">сейчас</button>
-<button type="button" class="mt-btn" data-epoch="then">тогда</button></div>
+<button type="button" class="mt-btn" data-epoch="now">сейчас</button>
+<button type="button" class="mt-btn is-on" data-epoch="then">тогда</button></div>
 
 <figure class="mt-fig">
 {land}
@@ -99,7 +101,8 @@ Sheisha et al., PNAS 2022 (doi:10.1073/pnas.2202530119): линия прибли
 
 <figure class="mt-fig">
 {near}
-<figcaption>Карта 2. Ближнее окружение 500 м: только отмывка, без горизонталей — на этом масштабе
+<figcaption>Карта 2. Рукав Хуфу сюда не попадает: его ближайшая точка в 536 м от площадки, за краем
+кадра 500 м, — он показан на карте 1. Ближнее окружение 500 м: только отмывка, без горизонталей — на этом масштабе
 шаг 30 м давал «лесенку». {near_info['buildings']} контуров построек, {near_info['roads']} участков
 дорог (пунктир — пешеходные), вода — пруды у отелей. Для памятника карта справочная: по R6.7 она
 обязательна для эксплуатируемых объектов.</figcaption>
@@ -128,7 +131,9 @@ CSS = """
 #layer-rings,#layer-roads,#layer-paleo{transition:opacity .15s}
 .layer-off{opacity:0;pointer-events:none}
 @media print{.mt-bar{display:none}.mt-fig{break-inside:avoid}.mt-fig svg{max-height:168mm;
-  width:auto;margin:0 auto;display:block}.mt-legend{font-size:8.5pt}.mt-legend th{font-size:7.5pt}}
+  width:auto;margin:0 auto;display:block}.mt-legend{font-size:8.5pt}.mt-legend th{font-size:7.5pt}
+  /* в PDF переключателей нет: палеослой печатается всегда, иначе «тогда» теряется */
+  #layer-paleo{opacity:1!important;pointer-events:auto}}
 """
 
 JS = """
@@ -179,6 +184,8 @@ def main() -> int:
         raise SystemExit(f"нет исходного эталона: {SRC}")
     MAPS.mkdir(parents=True, exist_ok=True)
     land, land_info = svg_for("landscape", 9.0, "map_landscape.svg", epoch="then")
+    # ближняя карта без палеослоя: рукав Хуфу ближайшей точкой в 536 м, за кадром 500 м —
+    # слой был бы пустым, а это хуже, чем честная подпись в подрисуночной
     near, near_info = svg_for("near", 0.5, "map_near.svg")
     html = SRC.read_text(encoding="utf-8")
     start = html.index("<!-- Карта основных элементов -->")
@@ -188,6 +195,13 @@ def main() -> int:
     html = html.replace("</body>", JS + "</body>", 1)
     DST.parent.mkdir(parents=True, exist_ok=True)
     DST.write_text(html, encoding="utf-8")
+
+    # таблица воды заполняется из пакета тем же прогоном: иначе после пересборки
+    # в ней снова окажется «нет в пакете»
+    import subprocess
+    import sys as _sys
+    subprocess.run([_sys.executable, str(Path(__file__).resolve().parent / "etalon_water.py"),
+                    str(PACK), str(DST)], check=False)
     print(json.dumps({"src": SRC.name, "dst": str(DST), "html_kb": len(html.encode()) // 1024,
                       "land_kb": len(land.encode()) // 1024, "near_kb": len(near.encode()) // 1024,
                       "flow": land_info["flow_arrows"], "roads": land_info["roads"]}, ensure_ascii=False))
