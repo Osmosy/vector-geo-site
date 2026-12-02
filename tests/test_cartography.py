@@ -161,3 +161,46 @@ def test_etalon_report_is_clean() -> None:
         res = mod.find_collisions(labels, plot)
         assert not res["clashes"], res["clashes"][:3]
         assert not res["outside_plot"], res["outside_plot"][:3]
+
+
+def test_north_sector_center_wraps_through_zero() -> None:
+    """子 = 352.5…7.5: наивная середина даёт 180° и подпись севера падает на юг."""
+    assert geo.mountain_center("子") == 0.0
+    assert geo.mountain_center("午") == 180.0
+    assert geo.mountain_from_range_deg(352.5, 7.5) == "子"
+    assert geo.mountain_from_range_deg(172.5, 187.5) == "午"
+
+
+def test_mountain_labels_stand_on_their_sides(tmp_path: Path) -> None:
+    """子 подписана вверху, 午 внизу, 卯 справа, 酉 слева."""
+    if not (GIZA / "site_pack.json").exists():
+        pytest.skip("нет пакета Гизы")
+    out = tmp_path / "l.svg"
+    try:
+        cartography.render(GIZA, mode="landscape", out_svg=out, width=1000)
+    except SystemExit:
+        pytest.skip("нет DTM в кеше")
+    import re
+    positions = {}
+    for m in re.finditer(r'<text x="([\d.\-]+)" y="([\d.\-]+)" font-size="15"[^>]*>([^<]+)</text>',
+                         out.read_text(encoding="utf-8")):
+        text = m.group(3).strip()
+        if text.startswith(("子", "午", "卯", "酉")):
+            positions[text[0]] = (float(m.group(1)), float(m.group(2)))
+    assert positions["子"][1] < positions["午"][1]
+    assert positions["卯"][0] > positions["酉"][0]
+    assert positions["子"][1] < 120 and positions["午"][1] > 600
+
+
+def test_ring_labels_are_unique(tmp_path: Path) -> None:
+    """На ближней карте кольцо 0,5 км подписывалось дважды: «0,5» и «0.5»."""
+    if not (GIZA / "site_pack.json").exists():
+        pytest.skip("нет пакета Гизы")
+    out = tmp_path / "n.svg"
+    try:
+        cartography.render(GIZA, mode="near", out_svg=out)
+    except SystemExit:
+        pytest.skip("нет DTM в кеше")
+    svg = out.read_text(encoding="utf-8")
+    assert svg.count("0,5 км") == 1
+    assert "0.5 км" not in svg

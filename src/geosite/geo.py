@@ -36,7 +36,15 @@ def mountain_name(bearing: float) -> str:
 
 
 def mountain_from_range_deg(lo: float, hi: float) -> str:
-    return mountain_name((lo + hi) / 2.0)
+    """Имя горы по границам сектора. Через 0° (子: 352.5…7.5) середину считаем
+    по кратчайшей дуге, иначе получается 180° — юг вместо севера."""
+    width = (hi - lo) % 360.0
+    return mountain_name((lo + width / 2.0) % 360.0)
+
+
+def mountain_center(name: str) -> float:
+    """Азимут центра сектора горы; для 子 — 0°, а не 180°."""
+    return normalize_deg(MOUNTAINS.index(name) * SECTOR_DEG)
 
 
 def mountain_bounds(name: str) -> tuple[float, float]:

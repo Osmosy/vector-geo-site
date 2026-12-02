@@ -474,8 +474,9 @@ def _draw_mountains(frame: Frame, *, font: float, labels: Labeler) -> list[str]:
     cx, cy = frame.xy(frame.lat0, frame.lon0)
     sc = frame.scale()
     for i, name in enumerate(geo.MOUNTAINS):
-        lo, hi = geo.mountain_bounds(name)
-        a = math.radians(90 - (lo + hi) / 2)
+        # середина сектора через 0°: у 子 границы 352.5…7.5, наивное (lo+hi)/2 даёт юг
+        bearing = geo.mountain_center(name)
+        a = math.radians(90 - bearing)
         r0, r1 = frame.R * 0.16, frame.R * 0.46
         svg.append(f'<line x1="{cx + math.cos(a) * r0 * sc:.1f}" y1="{cy - math.sin(a) * r0 * sc:.1f}" '
                    f'x2="{cx + math.cos(a) * r1 * sc:.1f}" y2="{cy - math.sin(a) * r1 * sc:.1f}" '
@@ -657,9 +658,10 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
 
     add('<g id="layer-rings">')
     rc = (pad_side + plot / 2, pad_top + plot / 2)
-    for r_km, text in ((0.5, "0,5"), (2, "2"), (4, "4"), (8, "8"), (radius_km, f"{radius_km:g}")):
-        if r_km > radius_km * 1.001:
-            continue
+    ring_set = [(0.5, "0,5"), (2, "2"), (4, "4"), (8, "8")]
+    if all(abs(r - radius_km) > 1e-9 for r, _ in ring_set):     # радиус рамки — своим кольцом
+        ring_set.append((radius_km, f"{radius_km:g}".replace(".", ",")))
+    for r_km, text in [(r, t) for r, t in ring_set if r <= radius_km * 1.001]:
         rr = r_km * 1000 * plot / (2 * frame.R)
         dash = ' stroke-dasharray="6 4"' if r_km in (2, radius_km) else ' stroke-dasharray="2 3"'
         add(f'<circle cx="{rc[0]:.1f}" cy="{rc[1]:.1f}" r="{rr:.1f}" fill="none" '
