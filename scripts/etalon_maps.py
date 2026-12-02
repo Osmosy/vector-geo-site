@@ -85,7 +85,8 @@ def make_block(land: str, near: str, land_info: dict, near_info: dict) -> str:
 {land}
 <figcaption>Карта 1. Ландшафт 9 км, в правом верхнем углу — врезка 25 км с Нилом и долиной. Север
 вверху, линейка 2 км. {w['river']} участков рек, {w['canal']} каналов, {w['stream']} ручьёв, из них
-{w['hidden']} скрытых (пунктир); {land_info['flow_arrows']} стрелок течения; жила
+{w['hidden']} скрытых (пунктир); {land_info['flow_arrows']} стрелок течения; {land_info['roads']} участков
+дорог motorway / trunk / primary; жила
 {land_info['vein_km']:.0f} км. Кольца 0,5 / 2 / 8 / 9 км. «Тогда» — рукав Хуфу по реконструкции
 Sheisha et al., PNAS 2022 (doi:10.1073/pnas.2202530119): линия приблизительная, точность около
 ±500 м, схема статьи не воспроизводится (CC BY-NC-ND).</figcaption>
@@ -105,9 +106,9 @@ Sheisha et al., PNAS 2022 (doi:10.1073/pnas.2202530119): линия прибли
 </figure>
 
 <div class="rule">Что пока не покрыто: <code>water_mouth</code> и <code>confluences</code> — в пакете
-Гизы эти блоки пусты, значков водных врат нет; дороги ландшафтного масштаба ждут
-<code>roads25.geojson</code> (Overpass 02.12 отвечал 502, скрипт <code>scripts/roads25.py</code>
-готов); палеослой — приблизительная оцифровка H3.</div>
+Гизы эти блоки пусты, значков водных врат нет. Дороги собраны не через Overpass (он 02.12 отвечал
+502), а из странового PBF Geofabrik — <code>scripts/roads_from_pbf.py</code>. Палеослой —
+приблизительная оцифровка H3 (±500 м).</div>
 </section>
 """
 

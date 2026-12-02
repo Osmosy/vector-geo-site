@@ -374,19 +374,23 @@ def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float, pl
     return svg
 
 
-def _draw_roads(frame: Frame, feats: list[dict]) -> tuple[list[str], int]:
+def _draw_roads(frame: Frame, feats: list[dict], *, quiet: bool = True) -> tuple[list[str], int]:
+    """Дороги: на ландшафте — тихий серый фон (0,55), иначе сетка спорит с темой."""
     svg: list[str] = []
     count = 0
+    factor = 0.7 if quiet else 1.0
+    colour = "#a09a8d" if quiet else "#7e7768"
+    opacity = 0.55 if quiet else 0.9
     for f in feats:
         if f["props"].get("kind") not in (None, "road"):
             continue
-        w = ROAD_WIDTH.get(f["props"].get("class") or "", 0.6)
+        w = ROAD_WIDTH.get(f["props"].get("class") or "", 0.6) * factor
         dashed = ' stroke-dasharray="3 2"' if f["props"].get("class") in ("path", "footway", "steps") else ""
         for line in _lines(f["geom"]):
             if len(line) < 2 or not _in_frame(line, frame, 1.05):
                 continue
-            svg.append(f'<path d="{frame.path(line)}" fill="none" stroke="#7e7768" stroke-width="{w:.2f}" '
-                       f'stroke-opacity="0.9"{dashed}/>')
+            svg.append(f'<path d="{frame.path(line)}" fill="none" stroke="{colour}" stroke-width="{w:.2f}" '
+                       f'stroke-opacity="{opacity}"{dashed}/>')
             count += 1
     return svg, count
 
@@ -455,7 +459,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     add(f'<rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" fill="none" stroke="#c9bda8"/>')
     add('<g clip-path="url(#plot)">')
 
-    road_svg, road_count = _draw_roads(frame, roads)
+    road_svg, road_count = _draw_roads(frame, roads, quiet=(mode == "landscape"))
     if road_svg:
         add('<g id="layer-roads">')
         parts.extend(road_svg)
