@@ -80,8 +80,8 @@ def make_block(land: str, near: str, land_info: dict, near_info: dict) -> str:
 Только данные пакета, без внешних подложек (R7).</div>
 
 <div class="mt-bar">Слои: {buttons}
-<button type="button" class="mt-btn" data-epoch="now">сейчас</button>
-<button type="button" class="mt-btn is-on" data-epoch="then">тогда</button></div>
+<button type="button" class="mt-btn is-on" data-epoch="now">сейчас</button>
+<button type="button" class="mt-btn" data-epoch="then">тогда</button></div>
 
 <figure class="mt-fig">
 {land}
@@ -184,6 +184,8 @@ def main() -> int:
         raise SystemExit(f"нет исходного эталона: {SRC}")
     MAPS.mkdir(parents=True, exist_ok=True)
     land, land_info = svg_for("landscape", 9.0, "map_landscape.svg", epoch="then")
+    # на экране рукав скрыт (режим «сейчас»), в PDF печатается — правило @media print в CSS
+    land = land.replace('<g id="layer-paleo">', '<g id="layer-paleo" class="layer-off">')
     # ближняя карта без палеослоя: рукав Хуфу ближайшей точкой в 536 м, за кадром 500 м —
     # слой был бы пустым, а это хуже, чем честная подпись в подрисуночной
     near, near_info = svg_for("near", 0.5, "map_near.svg")
@@ -191,6 +193,9 @@ def main() -> int:
     start = html.index("<!-- Карта основных элементов -->")
     end = html.index("</section>", html.index("<h2>Карта основных элементов</h2>")) + len("</section>")
     html = html[:start] + make_block(land, near, land_info, near_info) + html[end:]
+    html = re.sub(r'<link[^>]*fonts\.googleapis\.com[^>]*>',
+                  '<link rel="stylesheet" href="fonts/fonts.css">', html)
+    html = re.sub(r'<link[^>]*fonts\.gstatic\.com[^>]*>', '', html)
     html = html.replace("</style>", CSS + "</style>", 1)
     html = html.replace("</body>", JS + "</body>", 1)
     DST.parent.mkdir(parents=True, exist_ok=True)

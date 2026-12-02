@@ -204,3 +204,26 @@ def test_ring_labels_are_unique(tmp_path: Path) -> None:
     svg = out.read_text(encoding="utf-8")
     assert svg.count("0,5 км") == 1
     assert "0.5 км" not in svg
+
+
+def test_svg_ids_are_unique_per_map(tmp_path: Path) -> None:
+    """Две карты в одном HTML делят пространство id: повтор url(#plot) обрезал
+    ближнюю карту рамкой ландшафтной (672 вместо 900)."""
+    if not (GIZA / "site_pack.json").exists():
+        pytest.skip("нет пакета Гизы")
+    try:
+        cartography.render(GIZA, mode="landscape", out_svg=tmp_path / "l.svg", width=1000)
+        cartography.render(GIZA, mode="near", out_svg=tmp_path / "n.svg", width=1000)
+    except SystemExit:
+        pytest.skip("нет DTM в кеше")
+    land = (tmp_path / "l.svg").read_text(encoding="utf-8")
+    near = (tmp_path / "n.svg").read_text(encoding="utf-8")
+    import re
+    ids_land = set(re.findall(r'id="(plot[^"]*|arr[^"]*|hatch[^"]*|insetClip[^"]*)"', land))
+    ids_near = set(re.findall(r'id="(plot[^"]*|arr[^"]*|hatch[^"]*|insetClip[^"]*)"', near))
+    assert ids_land and ids_near
+    assert not (ids_land & ids_near), ids_land & ids_near
+    # рамка, обрезка и отмывка ближней карты совпадают
+    clip = re.search(r'<clipPath id="plot-near"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" '
+                     r'height="([\d.]+)"', near)
+    assert clip and abs(float(clip.group(3)) - 900.0) < 0.5

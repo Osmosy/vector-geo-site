@@ -1,27 +1,34 @@
-"""Проверка вёрстки карты: наложения подписей и выход за рамку (R6.9).
+"""Проверка вёрстки карт и эталона: подписи, рамка, внешние ссылки, шрифты (R6.9, R7).
 
 Читает SVG (или HTML с встроенными SVG) как текст и считает геометрию так же,
 как ``cartography.Labeler``: ширина = 0.55 em на латиницу, 1.0 em на иероглиф.
+
 Проверяет:
 
 * пересечения рамок подписей между собой (пара «кто с кем»);
-* выход подписи за рамку карты (по ``clipPath id="plot"``);
-* подписи, выходящие за полотно.
+* выход подписи за рамку карты (по ``clipPath id="plot…"``);
+* совпадение рамки, области обрезки и отмывки рельефа (иначе карта обрезана уже кадра);
+* уникальность id внутри ``<defs>``: две карты в одном HTML делят пространство id,
+  и ``url(#plot)`` из второй карты попадает на первую;
+* внешние ссылки (отчёт должен открываться без сети);
+* покрытие иероглифов локальным подмножеством шрифта.
 
 Запуск: ``python scripts/check_report.py docs/etalon/index.html``.
-Код выхода 1 — есть наложения, 0 — чисто.
+Код выхода 1 — есть замечания, 0 — чисто.
 """
 
 from __future__ import annotations
 
-import math
 import re
 import sys
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
 CJK = re.compile(r"[\u2e80-\u9fff\uff00-\uffef]")
+EXTERNAL = re.compile(r"https?://(?!www\.w3\.org/)[^\s\"'<>)]+")
+DEF_TAGS = ("clipPath", "marker", "pattern", "linearGradient", "radialGradient", "filter")
 
 
 def text_width(text: str, size: float) -> float:
@@ -43,11 +50,11 @@ def svg_blocks(source: str) -> list[str]:
 
 
 def labels_of(svg: str) -> tuple[list[dict], tuple[float, float, float, float] | None]:
-    """Подписи с оценёнными рамками и рамка карты (из clipPath id=\"plot\")."""
+    """Подписи с оценёнными рамками и рамка карты (из ``clipPath id="plot…"``)."""
     root = ET.fromstring(svg)
     plot = None
     for clip in root.iter(f"{SVG_NS}clipPath"):
-        if clip.get("id") == "plot":
+        if (clip.get("id") or "").startswith("plot"):
             for rect in clip.iter(f"{SVG_NS}rect"):
                 x, y = float(rect.get("x", 0)), float(rect.get("y", 0))
                 plot = (x, y, x + float(rect.get("width", 0)), y + float(rect.get("height", 0)))
@@ -70,7 +77,7 @@ def labels_of(svg: str) -> tuple[list[dict], tuple[float, float, float, float] |
 
 
 def find_collisions(labels: list[dict], plot, *, pad: float = 0.0) -> dict:
-    clashes, outside_plot, outside_canvas = [], [], []
+    clashes, outside_plot = [], []
     for i, a in enumerate(labels):
         for b in labels[i + 1:]:
             if not (a["box"][2] + pad < b["box"][0] or a["box"][0] - pad > b["box"][2]
@@ -88,6 +95,69 @@ def find_collisions(labels: list[dict], plot, *, pad: float = 0.0) -> dict:
     return {"labels": len(labels), "clashes": clashes, "outside_plot": outside_plot}
 
 
+def frame_problems(svg: str) -> list[str]:
+    """Рамка, обрезка и отмывка рельефа обязаны совпадать: иначе содержимое
+    рисуется в одном прямоугольнике, а обрезается другим (или меньшим кадром)."""
+    root = ET.fromstring(svg)
+    clip_rect = None
+    for clip in root.iter(f"{SVG_NS}clipPath"):
+        if (clip.get("id") or "").startswith("plot"):
+            for rect in clip.iter(f"{SVG_NS}rect"):
+                clip_rect = tuple(round(float(rect.get(k, 0)), 1)
+                                  for k in ("x", "y", "width", "height"))
+    frame_rects = [tuple(round(float(r.get(k, 0)), 1) for k in ("x", "y", "width", "height"))
+                   for r in root.iter(f"{SVG_NS}rect")
+                   if r.get("fill") == "none" and (r.get("stroke") or "").lower() == "#c9bda8"]
+    # только отмывка основной карты: у врезки своя область обрезки
+    image_rects = [tuple(round(float(i.get(k, 0)), 1) for k in ("x", "y", "width", "height"))
+                   for i in root.iter(f"{SVG_NS}image")
+                   if "plot" in (i.get("clip-path") or "")]
+    out = []
+    if clip_rect is None:
+        return out                      # схема без карты: clipPath не нужен
+    for name, rects in (("рамка", frame_rects), ("отмывка", image_rects)):
+        for rect in rects:
+            if rect != clip_rect:
+                out.append(f"{name} {rect} ≠ обрезка {clip_rect}")
+    return out
+
+
+def duplicate_ids(blocks: list[str]) -> list[str]:
+    """id внутри <defs> уникален на документ: две карты не должны ссылаться
+    на один и тот же clipPath/marker."""
+    seen: Counter[str] = Counter()
+    refs: set[str] = set()
+    for block in blocks:
+        refs |= set(re.findall(r"url\(#([^)]+)\)", block))
+        root = ET.fromstring(block)
+        for tag in DEF_TAGS:
+            for node in root.iter(f"{SVG_NS}{tag}"):
+                node_id = node.get("id")
+                if node_id:
+                    seen[node_id] += 1
+    return [f"id={i} встречается {n} раз" for i, n in seen.items() if n > 1 and i in refs]
+
+
+def external_links(source: str) -> list[str]:
+    urls = []
+    for url in EXTERNAL.findall(source):
+        if url.startswith(("http://www.w3.org", "https://www.w3.org")):
+            continue
+        urls.append(url)
+    return sorted(set(urls))
+
+
+def cjk_missing(source: str, font: Path) -> list[str]:
+    """Иероглифы документа, которых нет в подмножестве шрифта, выйдут «тофу»."""
+    if not font.exists():
+        return ["нет подмножества шрифта: " + str(font)]
+    from fontTools.ttLib import TTFont
+    best = TTFont(font).getBestCmap() or {}
+    cmap = set(best)
+    used = {ch for ch in source if CJK.match(ch)}
+    return sorted(ch for ch in used if ord(ch) not in cmap)
+
+
 def main(argv: list[str]) -> int:
     path = Path(argv[1] if len(argv) > 1 else "docs/etalon/index.html")
     if not path.exists():
@@ -103,14 +173,30 @@ def main(argv: list[str]) -> int:
     for i, block in enumerate(blocks, 1):
         labels, plot = labels_of(block)
         res = find_collisions(labels, plot)
-        status = "чисто" if not res["clashes"] and not res["outside_plot"] else "ЕСТЬ ЗАМЕЧАНИЯ"
+        frames = frame_problems(block)
+        status = "чисто" if not res["clashes"] and not res["outside_plot"] and not frames else "ЕСТЬ ЗАМЕЧАНИЯ"
         print(f"  карта {i}: подписей {res['labels']}, наложений {len(res['clashes'])}, "
-              f"вне рамки {len(res['outside_plot'])} — {status}")
+              f"вне рамки {len(res['outside_plot'])}, рамка {'ok' if not frames else 'НЕ СОВПАЛА'} — {status}")
         for a, b in res["clashes"][:10]:
             print(f"    ✗ «{a}» ↔ «{b}»")
         for t in res["outside_plot"][:10]:
             print(f"    ✗ вне рамки: «{t}»")
-        bad += len(res["clashes"]) + len(res["outside_plot"])
+        for t in frames[:4]:
+            print(f"    ✗ {t}")
+        bad += len(res["clashes"]) + len(res["outside_plot"]) + len(frames)
+
+    dup = duplicate_ids(blocks)
+    is_html = path.suffix.lower() in (".html", ".htm")
+    ext = external_links(source) if is_html else []
+    missing = cjk_missing(source, path.parent / "fonts" / "noto-serif-sc-400.woff2") if is_html else []
+    print(f"  id в <defs>: {'уникальны' if not dup else 'ДУБЛИ'}")
+    for d in dup[:6]:
+        print(f"    ✗ {d}")
+    print(f"  внешние ссылки: {len(ext)}" + ("" if not ext else " — " + ", ".join(ext[:4])))
+    if missing:
+        print(f"  иероглифов вне шрифта: {len(missing)} — {''.join(missing[:20])}")
+    bad += len(dup) + len(ext) + len(missing)
+    print("  итог:", "чисто" if not bad else f"замечаний {bad}")
     return 1 if bad else 0
 
 

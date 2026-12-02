@@ -47,6 +47,7 @@ TRANSLIT = {
     "قناة الإسماعيلية": "Исмаилийский канал",
     "ترعة الشرقاوية": "Теръат-эш-Шаркавия",
     "ترعة بحر شبين": "Бахр-Шибин",
+    "قنات": "Подземный канал",
     "بحيرة الفسطاط": "Биркет-эль-Фустат",
     "سور مجرى العيون": "Магра-эль-Ойюн",
     "Bahr el Libeini": "Бахр-эль-Либини",
@@ -429,7 +430,7 @@ def _draw_water(frame: Frame, feats: list[dict], *, labels: "Labeler | None",
     return svg, stats
 
 
-def _draw_flow(frame: Frame, feats: list[dict], *, min_px: float = 14.0,
+def _draw_flow(frame: Frame, feats: list[dict], *, uid: str = "", min_px: float = 14.0,
                cap: int = 40) -> tuple[list[str], int]:
     """Стрелки 來水/去水: направление — по порядку точек OSM; Нил — с юга на север.
 
@@ -511,7 +512,7 @@ def _draw_vein(frame: Frame, grid, x0: float, y0: float, z0: float,
 
 
 def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float,
-                  labels: Labeler) -> list[str]:
+                  labels: Labeler, uid: str = "") -> list[str]:
     svg: list[str] = []
     cx, cy = frame.xy(frame.lat0, frame.lon0)
     sc = frame.scale()
@@ -527,7 +528,7 @@ def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float,
         colour = "#1f7a4d" if value > 0 else "#a3402c"
         svg.append(f'<line x1="{cx + math.cos(a) * dist * 0.55:.1f}" y1="{cy - math.sin(a) * dist * 0.55:.1f}" '
                    f'x2="{x:.1f}" y2="{y:.1f}" stroke="{colour}" stroke-width="2" '
-                   f'marker-end="url(#arr{colour[1:]})"/>')
+                   f'marker-end="url(#arr{colour[1:]}{uid})"/>')
         svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="{colour}"/>')
         # две строки вместо одной и сдвиг вбок: у боковых стражей длинная строка шире
         # просвета до рамки, а по центру луча её перечёркивает собственная стрелка
@@ -609,6 +610,9 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         plot = width - 2 * pad_side
     pad_bottom = 350 if legend else 96
     height = pad_top + plot + pad_bottom
+    # id внутри SVG: в одном HTML живут две карты, и повтор id="plot" обрезал
+    # ближнюю карту рамкой ландшафтной — 672 вместо 900
+    uid = "-land" if mode == "landscape" else f"-{mode}"
     frame = Frame(lat0=lat0, lon0=lon0, radius_m=radius_km * 1000, x=pad_side, y=pad_top, side=plot)
     labels = Labeler((pad_side + 2, pad_top + 2, pad_side + plot - 2, pad_top + plot - 2))
 
@@ -620,18 +624,18 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
         f'height="{height}" font-family="DejaVu Sans, Arial, sans-serif">')
     add('<defs>'
-        + "".join(f'<marker id="arr{c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
+        + "".join(f'<marker id="arr{c}{uid}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" '
                   f'orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#{c}"/></marker>' for c in ("1f7a4d", "a3402c"))
-        + '<pattern id="hatch" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
+        + f'<pattern id="hatch{uid}" width="6" height="6" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">'
           '<line x1="0" y1="0" x2="0" y2="6" stroke="#a8841c" stroke-width="2.2" stroke-opacity="0.65"/></pattern>'
-        + f'<clipPath id="plot"><rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}"/></clipPath>'
+        + f'<clipPath id="plot{uid}"><rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}"/></clipPath>'
         + '</defs>')
     add(f'<rect width="{width}" height="{height}" fill="#fffdf7"/>')
     add(f'<rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" fill="#fbf7ec"/>')
-    add(f'<image x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" clip-path="url(#plot)" '
+    add(f'<image x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" clip-path="url(#plot{uid})" '
         f'href="{relief_uri(grid_s, contours=(mode != "near"))}" preserveAspectRatio="none"/>')
     add(f'<rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" fill="none" stroke="#c9bda8"/>')
-    add('<g clip-path="url(#plot)">')
+    add(f'<g clip-path="url(#plot{uid})">')
 
     road_svg, road_count = _draw_roads(frame, roads, quiet=(mode == "landscape"))
     if road_svg:
@@ -651,7 +655,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     parts.extend(water_svg)
     add("</g>")
 
-    flow_svg, flow_count = _draw_flow(frame, water)
+    flow_svg, flow_count = _draw_flow(frame, water, uid=uid)
     add('<g id="layer-flow">')
     parts.extend(flow_svg)
     add("</g>")
@@ -685,7 +689,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
              f"A{r:.1f},{r:.1f} 0 0 0 {cx + math.cos(a1) * r:.1f},{cy - math.sin(a1) * r:.1f} Z")
         add('<g id="layer-mingtang">')
         add(f'<path d="{d}" fill="#c9a227" fill-opacity="0.26" stroke="#a8841c" stroke-width="1.4"/>')
-        add(f'<path d="{d}" fill="url(#hatch)"/>')
+        add(f'<path d="{d}" fill="url(#hatch{uid})"/>')
         add("</g>")
         labels.add("明堂", cx + math.cos(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
                    cy - math.sin(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
@@ -697,7 +701,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
 
     add('<g id="layer-spirits">')
     if mode == "landscape":          # стражи стоят в 5–8 км: на ближней карте их нет
-        parts.extend(_draw_spirits(frame, facing, pack.get("four_spirits") or {},
+        parts.extend(_draw_spirits(frame, facing, pack.get("four_spirits") or {}, uid=uid,
                                    font=15, labels=labels))
     add("</g>")
 
@@ -738,7 +742,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add(f'<image x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" '
             f'href="{relief_uri(grid_s, contours=False, shade_alpha=0.13)}" preserveAspectRatio="none"/>')
         add(f'<clipPath id="insetClip"><rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}"/></clipPath>')
-        add('<g clip-path="url(#insetClip)">')
+        add(f'<g clip-path="url(#insetClip{uid})">')
         big = [w for w in water if w["props"].get("kind") in ("river", "canal")]
         mini_svg, _ = _draw_water(iframe, big, labels=None, font=10)
         parts.extend(mini_svg)
