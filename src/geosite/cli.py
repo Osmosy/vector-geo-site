@@ -833,6 +833,18 @@ def cmd_validate(args) -> int:
     return 0
 
 
+def cmd_map(args) -> int:
+    """Карта основных элементов (R7): SVG из пакета, без внешних подложек."""
+    from . import cartography
+
+    pack = Path(args.pack)
+    radius = args.radius or (25.0 if args.mode == "landscape" else 0.5)
+    info = cartography.render(pack, mode=args.mode, radius_km=radius, out_svg=Path(args.out),
+                              epoch=args.epoch, legend=not args.no_legend)
+    _print(info)
+    return 0
+
+
 def cmd_schema(args) -> int:
     _print(json_schema())
     return 0
@@ -988,6 +1000,15 @@ def main(argv: list[str] | None = None) -> int:
     p_sil.add_argument("--worldcover-file", default=None, help="вырезка WorldCover вместо загрузки")
     p_sil.add_argument("--offline", action="store_true", help="без сети (только кеш и файлы)")
     p_sil.set_defaults(func=cmd_silhouette)
+
+    p_map = sub.add_parser("map", help="карта основных элементов (R7)")
+    p_map.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
+    p_map.add_argument("--mode", choices=("landscape", "near"), default="landscape")
+    p_map.add_argument("--radius", type=float, default=None, help="охват, км (по умолчанию 25 / 0,5)")
+    p_map.add_argument("--out", required=True, help="куда писать SVG")
+    p_map.add_argument("--epoch", choices=("now", "then"), default="now", help="эпоха: сейчас / тогда (H3)")
+    p_map.add_argument("--no-legend", action="store_true", help="без встроенной легенды")
+    p_map.set_defaults(func=cmd_map)
 
     p_schema = sub.add_parser("schema", help="JSON Schema пакета")
     p_schema.set_defaults(func=cmd_schema)
