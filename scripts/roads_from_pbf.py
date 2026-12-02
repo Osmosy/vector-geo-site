@@ -2,7 +2,8 @@
 
 Запасной путь, когда Overpass отвечает 502: скачивается страновой экстракт
 (египетский ~171 МБ), из него берутся только motorway/trunk/primary в нужном
-радиусе. Требует `osmium` (`uv pip install --python .venv/bin/python osmium`).
+радиусе. Квадрат bbox шире круга `around`: при R = 16 км выходит 1586 линий
+против 1349 у Overpass — это не расхождение данных, а разная форма области. Требует `osmium` (`uv pip install --python .venv/bin/python osmium`).
 """
 
 from __future__ import annotations
