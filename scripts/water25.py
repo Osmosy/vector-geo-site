@@ -49,9 +49,16 @@ def to_geojson(raw: dict, lat: float, lon: float) -> dict:
             feats.append({
                 "type": "Feature",
                 "properties": {"id": f"osm-#{e['id']}-{kind}", "kind": kind,
-                               "name": tags.get("name"), "hidden_share": 1.0 if hidden else 0.0,
-                               "source": "osm_way", "tags": {k2: v for k2, v in tags.items()
-                                                             if k2 in ("waterway", "natural", "tunnel", "layer", "name")}},
+                               "name": tags.get("name"),
+                               "name_ru": tags.get("name:ru"),
+                               "name_en": tags.get("name:en"),
+                               "width": tags.get("width"),
+                               "intermittent": tags.get("intermittent"),
+                               "hidden_share": 1.0 if hidden else 0.0,
+                               "source": "osm_way",
+                               "tags": {k2: v for k2, v in tags.items()
+                                        if k2 in ("waterway", "natural", "tunnel", "layer", "name",
+                                                  "name:ru", "name:en", "width", "intermittent")}},
                 "geometry": {"type": "LineString", "coordinates": [[c["lon"], c["lat"]] for c in pts]},
             })
         elif e["type"] == "relation" and tags.get("waterway") == "river":
@@ -62,7 +69,11 @@ def to_geojson(raw: dict, lat: float, lon: float) -> dict:
                 feats.append({
                     "type": "Feature",
                     "properties": {"id": f"osm-rel{e['id']}", "kind": "river",
-                                   "name": tags.get("name"), "hidden_share": 0.0,
+                                   "name": tags.get("name"),
+                                   "name_ru": tags.get("name:ru"),
+                                   "name_en": tags.get("name:en"),
+                                   "width": tags.get("width"),
+                                   "hidden_share": 0.0,
                                    "source": "osm_relation",
                                    "tags": {"waterway": "river", "name": tags.get("name")}},
                     "geometry": {"type": "LineString",
