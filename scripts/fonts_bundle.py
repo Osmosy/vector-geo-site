@@ -57,6 +57,12 @@ def subset(src: Path, dst: Path, *, unicodes: str | None = None,
 
 
 def main(argv: list[str]) -> int:
+    try:                                          # сабсет и woff2 — extra `report`
+        import brotli  # noqa: F401
+        import fontTools  # noqa: F401
+    except ImportError as exc:
+        raise SystemExit("нужны fontTools и brotli: pip install -e '.[report]' "
+                         f"(нет: {exc.name})") from None
     repo = Path(__file__).resolve().parents[1]
     html = Path(argv[1]) if len(argv) > 1 else repo / "docs" / "etalon" / "index.html"
     out_dir = repo / "docs" / "etalon" / "fonts"

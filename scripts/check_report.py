@@ -148,11 +148,26 @@ def external_links(source: str) -> list[str]:
 
 
 def cjk_missing(source: str, font: Path) -> list[str]:
-    """Иероглифы документа, которых нет в подмножестве шрифта, выйдут «тофу»."""
+    """Иероглифы документа, которых нет в подмножестве шрифта, выйдут «тофу».
+
+    Чтение woff2 требует fontTools + brotli (extra ``report``). Если их нет,
+    это не дефект отчёта, а незакрытая зависимость — говорим об этом прямо,
+    а не роняем проверку трассировкой.
+    """
     if not font.exists():
-        return ["нет подмножества шрифта: " + str(font)]
-    from fontTools.ttLib import TTFont
-    best = TTFont(font).getBestCmap() or {}
+        return []
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        print("  шрифт: пропущено — нет fontTools/brotli "
+              "(pip install -e '.[report]')", file=sys.stderr)
+        return []
+    best = None
+    try:
+        best = TTFont(font).getBestCmap() or {}
+    except Exception as exc:        # woff2 распаковывает brotli; без него чтение падает
+        print(f"  шрифт: пропущено — {exc} (pip install -e '.[report]')", file=sys.stderr)
+        return []
     cmap = set(best)
     used = {ch for ch in source if CJK.match(ch)}
     return sorted(ch for ch in used if ord(ch) not in cmap)

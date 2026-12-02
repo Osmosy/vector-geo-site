@@ -562,6 +562,48 @@ def _draw_roads(frame: Frame, feats: list[dict], *, quiet: bool = True) -> tuple
     return svg, count
 
 
+
+def _ink_cells(frame: "Frame", feats: list[dict], *, cell: float = 8.0) -> set[tuple[int, int]]:
+    """Грубая карта занятости: в какие клетки попала геометрия (здания, дороги, вода)."""
+    cells: set[tuple[int, int]] = set()
+    for f in feats:
+        for line in _lines(f["geom"]):
+            pts = []
+            for lon, lat in line:
+                try:
+                    pts.append(frame.xy(lat, lon))
+                except Exception:
+                    continue
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1] if len(pts) > 2 else pts):
+                # рёбра
+                steps = max(1, int(math.hypot(x1 - x0, y1 - y0) / 3.0))
+                for i in range(steps + 1):
+                    px = x0 + (x1 - x0) * i / steps
+                    py = y0 + (y1 - y0) * i / steps
+                    cells.add((int(px // cell), int(py // cell)))
+            if len(pts) > 2:                        # заливка: подпись не должна лечь внутрь контура
+                ys = [y for _, y in pts]
+                for row in range(int(min(ys)), int(max(ys)) + 1, int(cell)):
+                    xs = []
+                    for (x0, y0), (x1, y1) in zip(pts, pts[1:] + pts[:1]):
+                        if (y0 <= row < y1) or (y1 <= row < y0):
+                            xs.append(x0 + (row - y0) * (x1 - x0) / (y1 - y0))
+                    xs.sort()
+                    for a, b in zip(xs[::2], xs[1::2]):
+                        for cx in range(int(a // cell), int(b // cell) + 1):
+                            cells.add((cx, row // int(cell)))
+    return cells
+
+
+def _ink_in(box, cells: set[tuple[int, int]], *, cell: float = 8.0) -> int:
+    x0, y0, x1, y1 = box
+    hit = 0
+    for cx in range(int(x0 // cell), int(x1 // cell) + 1):
+        for cy in range(int(y0 // cell), int(y1 // cell) + 1):
+            if (cx, cy) in cells:
+                hit += 1
+    return hit
+
 def _draw_buildings(frame: Frame, feats: list[dict]) -> tuple[list[str], int]:
     svg: list[str] = []
     count = 0
@@ -619,6 +661,9 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     water = _dedupe(_features(pack_dir, ("water.geojson", "water25.geojson")))
     roads = _features(pack_dir, ("roads25.geojson",)) if mode == "landscape" else _features(pack_dir, ("near.geojson",))
 
+    # занятость геометрии нужна раньше колец: подписи колец ставятся на свободное место
+    ink = _ink_cells(frame, roads + water, cell=8.0)
+
     parts: list[str] = []
     add = parts.append
     add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
@@ -670,8 +715,19 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         dash = ' stroke-dasharray="6 4"' if r_km in (2, radius_km) else ' stroke-dasharray="2 3"'
         add(f'<circle cx="{rc[0]:.1f}" cy="{rc[1]:.1f}" r="{rr:.1f}" fill="none" '
             f'stroke="#6f5f47" stroke-width="1.1" stroke-opacity="0.85"{dash}/>')
-        # подпись кольца — на 135°, чтобы не спорить с 穴 и осью фасада
-        labels.add(f"{text} км", rc[0] - rr * 0.707, rc[1] + rr * 0.707, size=13,
+        # подпись кольца — на свободный участок: 135° по умолчанию, но если там
+        # стоит контур постройки (пирамида Хефрена на ближней карте), берём другой угол
+        best = None
+        for ang in (135, 120, 150, 105, 165, 195, 90, 210, 75, 240, 60, 30):
+            a = math.radians(ang)
+            lx, ly = rc[0] + math.cos(a) * rr, rc[1] + math.sin(a) * rr
+            box = labels._box(f"{text} км", lx, ly, 13, "middle")
+            score = _ink_in(box, ink)
+            if best is None or score < best[0]:
+                best = (score, lx, ly)
+            if score == 0:
+                break
+        labels.add(f"{text} км", best[1], best[2], size=13,
                    colour="#6f5f47", halo=2.5, cadence=13)
     add("</g>")
 
