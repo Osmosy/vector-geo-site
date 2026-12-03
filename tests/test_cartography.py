@@ -227,3 +227,39 @@ def test_svg_ids_are_unique_per_map(tmp_path: Path) -> None:
     clip = re.search(r'<clipPath id="plot-near"><rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" '
                      r'height="([\d.]+)"', near)
     assert clip and abs(float(clip.group(3)) - 900.0) < 0.5
+
+
+def test_ink_grid_fills_polygon_interior() -> None:
+    """Подпись внутри контура постройки — тоже наложение: сетка занятости
+    должна заполнять полигон, а не только его рёбра."""
+    frame = cartography.Frame(lat0=0.0, lon0=0.0, radius_m=500.0, x=0, y=0, side=900)
+    k = 111_320.0
+    d = 200.0 / k                                    # ±200 м по широте и долготе
+    ring = [[-d, -d], [d, -d], [d, d], [-d, d], [-d, -d]]
+    feats = [{"props": {"kind": "building"}, "geom": {"type": "Polygon", "coordinates": [ring]}}]
+    cells = cartography._ink_cells(frame, feats)
+    cx, cy = frame.xy(0.0, 0.0)
+    assert (int(cx // 8), int(cy // 8)) in cells, "центр полигона не помечен занятым"
+
+
+def test_near_ring_label_stands_on_free_ground() -> None:
+    """«0,5 км» не должна лежать на контуре пирамиды Хефрена."""
+    if not (GIZA / "site_pack.json").exists():
+        pytest.skip("нет пакета Гизы")
+    out = Path("/tmp/_ring_check.svg")
+    try:
+        cartography.render(GIZA, mode="near", out_svg=out, width=1000)
+    except SystemExit:
+        pytest.skip("нет DTM в кеше")
+    import json
+    import re
+    svg = out.read_text(encoding="utf-8")
+    m = re.search(r'<text x="([\d.\-]+)" y="([\d.\-]+)"[^>]*>0,5 км</text>', svg)
+    assert m, "нет подписи кольца"
+    x, y = float(m.group(1)), float(m.group(2))
+    pack = json.loads((GIZA / "site_pack.json").read_text(encoding="utf-8"))
+    frame = cartography.Frame(lat0=pack["site"]["lat"], lon0=pack["site"]["lon"],
+                              radius_m=500.0, x=50, y=50, side=900)
+    cells = cartography._ink_cells(frame, cartography._features(GIZA, ("near.geojson",)))
+    box = cartography.Labeler((52, 52, 948, 948))._box("0,5 км", x, y, 13, "middle")
+    assert cartography._ink_in(box, cells) == 0, "подпись стоит на застройке"
