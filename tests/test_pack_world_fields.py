@@ -15,6 +15,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+pytestmark = pytest.mark.slow
+
 GOLDEN = Path(__file__).parent / "golden"
 SITES = ("singapore", "sydney", "hong-kong", "buenos-aires", "suva")
 PINNED_YEAR = 2026.5

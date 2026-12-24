@@ -12,6 +12,8 @@ import pytest
 
 from geosite import cartography, geo
 
+pytestmark = pytest.mark.slow
+
 GIZA = Path(__file__).resolve().parents[1] / "out" / "giza-khufu-north"
 
 

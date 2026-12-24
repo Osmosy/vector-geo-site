@@ -23,10 +23,14 @@ jobs:
           git -C /tmp/landform remote add origin https://github.com/Osmosy/vector-fengshui-bazi.git
           git -C /tmp/landform fetch -q --depth 1 origin "$(cat tests/skill_pin.txt)"
           git -C /tmp/landform checkout -q FETCH_HEAD
-      - name: "Тесты: офлайн, без сети и без кеша DEM"
+      - name: "Быстрые тесты: офлайн, не network и не slow"
         env:
           LANDFORM_REPO: /tmp/landform
-        run: pytest -q -m "not network"
+        run: pytest -q -m "not network and not slow"
+      - name: "Медленные тесты: мировые эталоны и сборка масок — отдельно"
+        env:
+          LANDFORM_REPO: /tmp/landform
+        run: pytest -q -m "not network and slow"
       - name: Инварианты пакетов примеров
         run: |
           for f in examples/*/site_pack.json; do
