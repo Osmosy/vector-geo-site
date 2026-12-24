@@ -81,3 +81,77 @@ def test_radius_must_be_from_list():
 def test_single_source_says_unknown_agreement():
     sem = silhouette.build(0.0, 0.0, 10.0, cover=_cover_with_ring(), offline=True)
     assert sem.sources and sem.agree is None, "при одном источнике согласие — «нечем подтвердить»"
+
+
+def _square(cx: float, cy: float, half: float) -> list[tuple[float, float]]:
+    return [(cx - half, cy - half), (cx + half, cy - half),
+            (cx + half, cy + half), (cx - half, cy + half), (cx - half, cy - half)]
+
+
+def test_small_radii_are_allowed():
+    """Окна 2 и 5 км — для формы 湖蕩聚砂 (окно текста 1,4 км)."""
+    for radius in (2.0, 5.0):
+        sem = silhouette.build(0.0, 0.0, radius, cover=_cover_with_ring(), offline=True)
+        assert sem is not None and sem.radius_km == radius
+
+
+def test_osm_holes_are_land():
+    """Дыра мультиполигона — суша: остров внутри озера остаётся островом и в маске силуэта."""
+    from geosite.water import Feature
+
+    outer, inner = _square(0.0, 0.0, 0.01), _square(0.0, 0.0, 0.003)
+    feature = Feature(1, "way", "Озеро с островом", "lake", {}, outer, True, "area",
+                      holes=[inner])
+    sem = silhouette.build(0.0, 0.0, 2.0, cell_m=30.0, features=[feature], offline=True)
+    assert sem is not None and sem.primary == "osm" and sem.rule == "single_source"
+    centre = sem.n // 2
+    assert not sem.water[centre, centre], "в центре дыры — суша"
+    assert sem.water[centre, centre + int(700.0 / sem.cell_m)], "в кольце озера — вода"
+
+
+def test_cell_below_ten_takes_osm_as_primary():
+    """Шаг < 10 м: WorldCover 10 м растягивается — решает OSM, WorldCover только проверка."""
+    from geosite.water import Feature
+
+    feature = Feature(2, "way", "Пруд", "lake", {}, _square(0.0, 0.004, 0.0005), True, "area")
+    cover = _cover_with_ring()
+    at10 = silhouette.build(0.0, 0.0, 2.0, cell_m=10.0, cover=cover, features=[feature],
+                            offline=True)
+    at5 = silhouette.build(0.0, 0.0, 2.0, cell_m=5.0, cover=cover, features=[feature],
+                           offline=True)
+    assert at10 is not None and at5 is not None
+    assert at10.rule == "agree_half" and at10.primary == "agree"
+    assert at5.rule == "osm_primary_worldcover_check" and at5.primary == "osm"
+    assert at5.agree is not None and 0.0 < at5.agree < 1.0
+
+    def water_at(sem, dist_m: float) -> bool:
+        return bool(sem.water[sem.n // 2, sem.n // 2 + int(dist_m / sem.cell_m)])
+
+    # кольцо WorldCover на 700 м: при 10 м оно вода, при 5 м решает OSM — там его нет
+    assert water_at(at10, 700.0) is True
+    assert water_at(at5, 700.0) is False
+
+
+def test_sea_polygons_from_way_and_relation():
+    """Море в OSM: замкнутый way natural=bay и отношение-мультиполигон собираются в площадь."""
+    outer = _square(0.0, 0.0, 0.004)
+    way_payload = {"elements": [{
+        "type": "way", "id": 10, "tags": {"natural": "bay", "name": "Test Bay"},
+        "geometry": [{"lon": x, "lat": y} for x, y in outer]}]}
+    polys = silhouette.sea_polygons_from_payload(way_payload, lat=0.0, lon=0.0, radius_m=2000)
+    assert len(polys) == 1 and len(polys[0][0]) == len(outer)
+
+    a, b, c, d = (-0.004, -0.004), (0.004, -0.004), (0.004, 0.004), (-0.004, 0.004)
+    relation = {"elements": [{
+        "type": "relation", "id": 20,
+        "tags": {"type": "multipolygon", "natural": "bay", "name": "Test Bay"},
+        "members": [
+            {"type": "way", "ref": 1, "role": "outer",
+             "geometry": [{"lon": p[0], "lat": p[1]} for p in (a, b, c)]},
+            {"type": "way", "ref": 2, "role": "outer",
+             "geometry": [{"lon": p[0], "lat": p[1]} for p in (c, d, a)]},
+        ]}]}
+    rel_polys = silhouette.sea_polygons_from_payload(relation, lat=0.0, lon=0.0, radius_m=2000)
+    assert rel_polys, "мультиполигон залива собирается в площадь"
+    sem = silhouette.build(0.0, 0.0, 2.0, cell_m=30.0, sea_polygons=rel_polys, offline=True)
+    assert sem is not None and bool(sem.water[sem.n // 2, sem.n // 2]) is True
