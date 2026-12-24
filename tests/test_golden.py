@@ -18,6 +18,8 @@ import yaml
 
 from geosite import geo, terrain, water
 
+pytestmark = pytest.mark.slow
+
 GOLDEN = Path(__file__).parent / "golden"
 SITES = sorted(p.name for p in GOLDEN.iterdir() if (p / "site.yaml").exists()) if GOLDEN.exists() else []
 

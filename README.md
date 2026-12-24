@@ -224,11 +224,13 @@ Fleet — 404.2 м, `hidden_share 0.93`, `visible: false` (暗水), 7 куско
 ## Тесты
 
 ```bash
-python -m pytest -q          # 408 passed, сеть не нужна
-# `tests/test_pack_world_fields.py` собирает мировые эталоны (~3 мин) — только он:
-# быстрый прогон `--deselect tests/test_pack_world_fields.py` оставляет проверки полей
-# примеров (tests/test_examples_fields.py), но снимает весь путь пакета.
-# Полный прогон обязателен перед пересборкой примеров и перед PR.
+python -m pytest -q -m "not network and not slow"   # быстрый прогон: 345 passed, ~1:45
+python -m pytest -q -m "not network and slow"       # медленные (139), отдельно
+# Медленные помечены `@pytest.mark.slow`: мировые эталоны (tests/test_golden_world.py,
+# tests/test_golden.py), сборка масок (tests/test_pack_world_fields.py) и рендер карт
+# (tests/test_cartography.py). Полный прогон `python -m pytest -q` идёт дольше 10 минут —
+# локальная проверка `-m "not network and not slow"` должна укладываться в пару минут
+# и всё равно проверяет всё остальное; медленные — перед PR и пересборкой примеров.
 # офлайн-пересборка пакета из сохранённого ответа Overpass: эта команда на фикстуре эталона
 # даёт пакет, побитово совпадающий с examples/london-city (фикстура включает членов отношений,
 # иначе часть воды в офлайн-сборке отсутствовала бы)

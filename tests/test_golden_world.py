@@ -26,6 +26,8 @@ import yaml
 
 from geosite import geo, landcover, sea, sun, terrain, water
 
+pytestmark = pytest.mark.slow
+
 GOLDEN = Path(__file__).parent / "golden"
 
 WORLD = sorted(p.name for p in GOLDEN.iterdir()
