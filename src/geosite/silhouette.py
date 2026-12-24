@@ -1,17 +1,26 @@
-"""Силуэт воды в крупном масштабе (V6): 10–50 км, вода тёмным, суша светлым.
+"""Силуэт воды в крупном масштабе (V6): 2–50 км, вода тёмным, суша светлым.
 
 Зачем. Формы водных драконов 水龍經 описывают воду в масштабе 10–50 км — шире круга выборки
 участка (8 км). На таком масштабе видны острова, рукава и заливы, из которых состоят формы.
+Малые радиусы 2 и 5 км нужны для формы 湖蕩聚砂: по листу 21 её пески стоят в 半里–里
+(≈0,3–0,6 км), то есть окно текста — сотни метров, а не десятки километров.
 
 Источники маски воды по ТЗ:
 
-1. полигоны OSM (если передан `--osm-file`), с дырами мультиполигонов;
-2. снимок ESA WorldCover 2021, класс 80 (`water`) — 10 м, приводится к сетке 30 м средним;
-3. море из `sea.payload_polygons`, если есть.
+1. полигоны OSM (если передан `--osm-file`, иначе — запрос Overpass сам, как у воды),
+   с дырами мультиполигонов;
+2. снимок ESA WorldCover 2021, класс 80 (`water`) — 10 м, приводится к сетке `--cell`;
+3. море из OSM: контуры заливов и гаваней (`natural=bay`, `water=bay|harbour|strait`) —
+   `--sea-file` с геометрией или запрос Overpass сам; без моря Верхняя бухта Нью-Йорка
+   в OSM-слое отсутствует (она нарисована отношением `natural=bay`, а не `natural=water`).
 
 Правило согласия признаков из S2 применяется, когда источников два и больше: ячейка считается
 водой, если её подтверждает хотя бы половина источников. При одном источнике в сводке пишется
 `sources_agree: null` — «подтвердить нечем», а не «согласны».
+
+При шаге меньше 10 м WorldCover только растягивается и ничего не уточняет: основным источником
+берётся OSM, WorldCover остаётся для проверки (доля согласия), и это пишется в сводку
+(`primary: "osm"`, `rule: "osm_primary_worldcover_check"`).
 
 Толкование не делается: силуэт, острова и оси — это геометрия.
 """
@@ -22,6 +31,7 @@ import base64
 import io
 import json
 import math
+import os
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -29,8 +39,9 @@ from pathlib import Path
 import numpy as np
 
 VERSION = "1.0.0"   # версия артефактов силуэта, в пакет не входит
-RADII_KM = (10.0, 25.0, 50.0)
+RADII_KM = (2.0, 5.0, 10.0, 25.0, 50.0)
 CELL_M = 30.0
+CELL_FAITHFUL_M = 10.0      # шаг WorldCover; мельче него снимок только растягивается
 
 
 @dataclass
@@ -48,6 +59,8 @@ class Silhouette:
     agree: bool | None
     islands: list
     channels: int | None = None
+    primary: str | None = None      # чей голос решающий: osm / worldcover / agree
+    rule: str | None = None         # правило сборки маски, см. docs/calc/silhouette.md
 
 
 def _grid(lat: float, lon: float, radius_km: float, cell_m: float) -> tuple[str, int, float, float]:
@@ -134,6 +147,84 @@ def water_from_tiles(lat: float, lon: float, radius_km: float, *, crs: str, n: i
     return out >= threshold, used
 
 
+def _is_sea_tags(tags: dict) -> bool:
+    """Теги контура моря: залив, пролив, гавань (по тегу, а не по имени)."""
+    if (tags.get("natural") or "") in {"bay", "strait"}:
+        return True
+    return (tags.get("water") or "").lower() in {"bay", "harbour", "strait"}
+
+
+def sea_query(lat: float, lon: float, radius_m: int) -> str:
+    """Запрос Overpass с геометрией контуров моря: `out body geom`, а не `out tags center`.
+
+    Отдельный от `sea._query`: тот ответ несёт только теги и центр (нужны правилу моря в
+    пакете), а маске силуэта нужны кольца. `place=sea|ocean` не спрашиваем: полигон океана
+    огромен, его граница — береговая линия, а не залив.
+    """
+    r = int(radius_m)
+    return (
+        "[out:json][timeout:120];"
+        f'(way(around:{r},{lat},{lon})["natural"~"^(bay|strait)$"];'
+        f'relation(around:{r},{lat},{lon})["natural"~"^(bay|strait)$"];'
+        f'way(around:{r},{lat},{lon})["water"~"^(bay|harbour|strait)$"];'
+        f'relation(around:{r},{lat},{lon})["water"~"^(bay|harbour|strait)$"];'
+        ");out body geom;"
+    )
+
+
+def fetch_sea_payload(lat: float, lon: float, radius_m: int, *, allow_network: bool = True,
+                      retries: int = 2) -> dict | None:
+    """Ответ Overpass с контурами моря; `None` — не смотрели (офлайн без кеша)."""
+    from . import water as water_mod
+
+    path = water_mod._cache_path(lat, lon, radius_m, kind="sea-geom")
+    if path.exists():
+        try:
+            return json.loads(path.read_text())
+        except json.JSONDecodeError:
+            pass
+    if not allow_network or os.environ.get("GEOSITE_OFFLINE") == "1":
+        return None
+    try:
+        payload = water_mod._ask(sea_query(lat, lon, radius_m), retries=retries)
+    except RuntimeError:
+        return None
+    if payload.get("elements"):
+        water_mod.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload))
+    return payload
+
+
+def sea_polygons_from_payload(payload: dict | None, *, lat: float, lon: float,
+                              radius_m: float) -> list[tuple[list, list]]:
+    """Контуры моря из ответа с геометрией: список (кольцо, дыры) в градусах.
+
+    Заливы в OSM — отношения-мультиполигоны (Верхняя бухта Нью-Йорка: `natural=bay`,
+    `water=river`, 70 членов) или замкнутые way. Отношение собирается как у воды
+    (`water._assemble_relation`), вместе с дырами-островами внутри залива.
+    """
+    from . import water as water_mod
+
+    out: list[tuple[list, list]] = []
+    for el in (payload or {}).get("elements") or []:
+        tags = el.get("tags") or {}
+        if not _is_sea_tags(tags):
+            continue
+        if el.get("type") == "way" and el.get("geometry"):
+            coords = [(g["lon"], g["lat"]) for g in el["geometry"] if g]
+            closed = (len(coords) > 3
+                      and abs(coords[0][0] - coords[-1][0]) < 1e-9
+                      and abs(coords[0][1] - coords[-1][1]) < 1e-9)
+            if closed:
+                out.append((coords, []))
+        elif el.get("type") == "relation" and el.get("members"):
+            for feature in water_mod._assemble_relation(el, lat=lat, lon=lon,
+                                                        radius_m=radius_m):
+                if len(feature.coords) >= 4:
+                    out.append((feature.coords, list(feature.holes or [])))
+    return out
+
+
 def build(lat: float, lon: float, radius_km: float, *, cell_m: float = CELL_M,
           cover: dict | None = None, features=None, sea_polygons=None,
           names: dict | None = None, offline: bool = False) -> Silhouette | None:
@@ -145,51 +236,84 @@ def build(lat: float, lon: float, radius_km: float, *, cell_m: float = CELL_M,
     crs, n, x0, y0 = _grid(lat, lon, radius_km, cell_m)
 
     sources: list[str] = []
-    masks: list[np.ndarray] = []
+    cover_mask: np.ndarray | None = None
+    osm_mask: np.ndarray | None = None
     if cover is not None:
-        masks.append(water_from_cover(cover, crs=crs, n=n, cell_m=cell_m, x0=x0, y0=y0))
+        cover_mask = water_from_cover(cover, crs=crs, n=n, cell_m=cell_m, x0=x0, y0=y0)
         sources.append(f"worldcover:{cover.get('tile')}")
     elif not offline:
         tiled, used = water_from_tiles(lat, lon, radius_km, crs=crs, n=n, cell_m=cell_m,
                                        x0=x0, y0=y0)
         if used:
-            masks.append(tiled)
+            cover_mask = tiled
             sources.append("worldcover:" + "+".join(sorted(set(used))))
 
-    if features:
-        projected = []
+    projected = []
+    if features or sea_polygons:
         from pyproj import Transformer
 
         to_xy = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
-        for feature in features:
+
+        def _project(shell, holes):
+            if len(shell) < 3:
+                return None
+            xs, ys = to_xy.transform([p[0] for p in shell], [p[1] for p in shell])
+            proj_holes = []
+            for hole in holes or []:
+                if len(hole) < 3:
+                    continue
+                hx, hy = to_xy.transform([p[0] for p in hole], [p[1] for p in hole])
+                proj_holes.append(list(zip(hx, hy)))
+            return list(zip(xs, ys)), proj_holes
+
+        for feature in (features or []):
             if getattr(feature, "geom", "line") != "area" or not feature.coords:
                 continue
-            xs, ys = to_xy.transform([p[0] for p in feature.coords], [p[1] for p in feature.coords])
-            projected.append((list(zip(xs, ys)), []))
+            item = _project(feature.coords, getattr(feature, "holes", None) or [])
+            if item is not None:
+                projected.append(item)
         for poly in (sea_polygons or []):
-            xs, ys = to_xy.transform([p[0] for p in poly], [p[1] for p in poly])
-            projected.append((list(zip(xs, ys)), []))
-        if projected:
-            masks.append(islands_mod._rasterize_polygons(projected, n, cell_m, x0, y0))
-            sources.append("osm")
+            shell, holes = (poly if isinstance(poly, tuple) else (poly, []))
+            item = _project(shell, holes)
+            if item is not None:
+                projected.append(item)
+    if projected:
+        osm_mask = islands_mod._rasterize_polygons(projected, n, cell_m, x0, y0)
+        sources.append("osm")
 
+    masks = [m for m in (cover_mask, osm_mask) if m is not None]
     if not masks:
         return None
 
-    if len(masks) > 1:
-        stack = np.stack(masks).astype("int8")
-        # правило S2: ячейка — вода, если её подтверждает не меньше половины источников
-        water = stack.sum(axis=0) * 2 >= len(masks)
+    agree: float | None = None
+    water: np.ndarray
+    if len(masks) == 1:
+        water = masks[0]
+        if cover_mask is not None:
+            primary = "worldcover"
+            rule = "worldcover_only" if cell_m < CELL_FAITHFUL_M else "single_source"
+        else:
+            primary, rule = "osm", "single_source"
+    else:
+        assert cover_mask is not None and osm_mask is not None
+        stack = np.stack([cover_mask, osm_mask]).astype("int8")
         # доля ячеек, где источники согласны между собой; при одном источнике — None
         agree = float((stack.max(axis=0) == stack.min(axis=0)).mean())
-    else:
-        water = masks[0]
-        agree = None
+        if cell_m < CELL_FAITHFUL_M:
+            # WorldCover 10 м на шаге мельче 10 м только растягивается: решает OSM,
+            # WorldCover остаётся проверкой (agree), а не вторым голосом
+            water = osm_mask
+            primary, rule = "osm", "osm_primary_worldcover_check"
+        else:
+            # правило S2: ячейка — вода, если её подтверждает не меньше половины источников
+            water = stack.sum(axis=0) * 2 >= len(masks)
+            primary, rule = "agree", "agree_half"
 
     found = islands_mod.islands_from_mask(water, n=n, cell_m=cell_m, x0=x0, y0=y0, crs=crs,
                                           lat=lat, lon=lon, features=features or [], names=names)
     return Silhouette(lat=lat, lon=lon, radius_km=radius_km, cell_m=cell_m, crs=crs, n=n,
-                      x0=x0, y0=y0, water=water, sources=sources, agree=agree, islands=found)
+                      x0=x0, y0=y0, water=water, sources=sources, agree=agree, islands=found,
+                      primary=primary, rule=rule)
 
 
 def write_mask(path: Path, sil: Silhouette) -> Path:
@@ -225,7 +349,14 @@ def _svg(sil: Silhouette, *, title: str) -> str:
     png_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
     size = 1000
-    scale_m = 10000.0 if sil.radius_km >= 25 else 5000.0
+    if sil.radius_km >= 25:
+        scale_m = 10000.0
+    elif sil.radius_km >= 10:
+        scale_m = 5000.0
+    elif sil.radius_km >= 5:
+        scale_m = 2000.0
+    else:
+        scale_m = 1000.0
     bar_px = scale_m / (sil.radius_km * 2000.0) * size
     label = f"{scale_m / 1000:.0f} км"
     islands_line = ", ".join(f"{i.area_km2:.2f} км²" for i in sil.islands[:6]) or "нет"
@@ -289,6 +420,8 @@ def write_all(sil: Silhouette, out_dir: Path, *, title: str) -> dict:
         "cell_m": sil.cell_m,
         "crs": sil.crs,
         "sources": sil.sources,
+        "primary": sil.primary,
+        "rule": sil.rule,
         "sources_agree": sil.agree,
         "islands": len(sil.islands),
         "biggest_island_km2": round(max((i.area_km2 for i in sil.islands), default=0.0), 4),

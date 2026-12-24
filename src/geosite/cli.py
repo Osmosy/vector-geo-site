@@ -851,25 +851,47 @@ def cmd_schema(args) -> int:
 
 
 def cmd_silhouette(args) -> int:
-    """V6: силуэт воды в крупном масштабе — маска, SVG, острова, сводка."""
+    """V6: силуэт воды в крупном масштабе — маска, SVG, острова, сводка.
+
+    Без `--osm-file` и без `--offline` вода и контуры моря запрашиваются у Overpass сами
+    (`water.fetch_payload`, `silhouette.fetch_sea_payload`); с файлами сеть не трогается.
+    """
     from . import landcover, silhouette, water as water_mod
 
     r = _resolve(args.place)
     radius_km = float(args.radius)
+    radius_m = radius_km * 1000.0
+    offline = bool(getattr(args, "offline", False))
     payload = _load_osm_file(getattr(args, "osm_file", None))
+    if payload is None and not offline:
+        try:
+            payload = water_mod.fetch_payload(r.lat, r.lon, int(radius_m),
+                                              allow_network=True, retries=2)
+        except Exception as exc:      # noqa: BLE001 - сеть недоступна, остаётся WorldCover
+            print(f"силуэт: вода OSM не получена ({exc})", file=sys.stderr)
+            payload = None
     cover = None
     if getattr(args, "worldcover_file", None):
-        cover = landcover.window(r.lat, r.lon, radius_m=radius_km * 1000.0,
+        cover = landcover.window(r.lat, r.lon, radius_m=radius_m,
                                  path=getattr(args, "worldcover_file"))
     features = []
-    sea_polygons = []
     if payload:
         features = water_mod.parse_features(payload, lat=r.lat, lon=r.lon,
-                                            radius_m=radius_km * 1000.0)
-        sea_payload = _load_osm_file(getattr(args, "sea_file", None))
-        if sea_payload:
-            sea_polygons = __import__("geosite.sea", fromlist=["payload_polygons"]).payload_polygons(
-                sea_payload, r.lat, r.lon, radius_km=radius_km)
+                                            radius_m=radius_m)
+    # море: заливы и гавани OSM — отношения natural=bay; ответ правила моря (sea.fetch_payload)
+    # несёт только теги и центр, поэтому для маски отдельный запрос с геометрией
+    sea_payload = _load_osm_file(getattr(args, "sea_file", None))
+    if sea_payload is None and not offline:
+        try:
+            sea_payload = silhouette.fetch_sea_payload(r.lat, r.lon, int(radius_m),
+                                                       allow_network=True)
+        except Exception as exc:      # noqa: BLE001
+            print(f"силуэт: контуры моря OSM не получены ({exc})", file=sys.stderr)
+            sea_payload = None
+    sea_polygons = []
+    if sea_payload:
+        sea_polygons = silhouette.sea_polygons_from_payload(
+            sea_payload, lat=r.lat, lon=r.lon, radius_m=radius_m)
     names: dict[str, str] = {}
     for el in (payload or {}).get("elements") or []:
         tags = el.get("tags") or {}
@@ -887,7 +909,9 @@ def cmd_silhouette(args) -> int:
     summary = silhouette.write_all(sil, out, title=args.place)
     print(f"силуэт: {out}/silhouette.svg  островов {summary['islands']}, "
           f"крупнейший {summary['biggest_island_km2']} км², "
-          f"источники: {', '.join(summary['sources']) or 'нет'}", file=sys.stderr)
+          f"источники: {', '.join(summary['sources']) or 'нет'} "
+          f"(правило {summary.get('rule')}, согласие {summary.get('sources_agree')})",
+          file=sys.stderr)
     return 0
 
 
@@ -989,14 +1013,16 @@ def main(argv: list[str] | None = None) -> int:
     p_qgis.add_argument("--json", action="store_true", help="напечатать сводку в stdout")
     p_qgis.set_defaults(func=cmd_qgis)
 
-    p_sil = sub.add_parser("silhouette", help="силуэт воды 10–50 км (V6)")
+    p_sil = sub.add_parser("silhouette", help="силуэт воды 2–50 км (V6)")
     p_sil.add_argument("place", help="место или координаты")
-    p_sil.add_argument("--radius", default="25", choices=["10", "25", "50"],
-                       help="радиус окна, км (по умолчанию 25)")
+    p_sil.add_argument("--radius", default="25", choices=["2", "5", "10", "25", "50"],
+                       help="радиус окна, км: 2, 5, 10, 25 или 50 (по умолчанию 25)")
     p_sil.add_argument("--out", required=True, help="каталог для артефактов")
-    p_sil.add_argument("--cell", default="30", help="размер ячейки, м (по умолчанию 30)")
-    p_sil.add_argument("--osm-file", default=None, help="сохранённый ответ Overpass (вода)")
-    p_sil.add_argument("--sea-file", default=None, help="сохранённый ответ Overpass (море)")
+    p_sil.add_argument("--cell", default="30", help="размер ячейки, м (по умолчанию 30; шаг < 10 м — OSM основной)")
+    p_sil.add_argument("--osm-file", default=None,
+                       help="сохранённый ответ Overpass (вода); без него и без --offline — запрос сам")
+    p_sil.add_argument("--sea-file", default=None,
+                       help="сохранённый ответ Overpass с геометрией контуров моря (natural=bay)")
     p_sil.add_argument("--worldcover-file", default=None, help="вырезка WorldCover вместо загрузки")
     p_sil.add_argument("--offline", action="store_true", help="без сети (только кеш и файлы)")
     p_sil.set_defaults(func=cmd_silhouette)
