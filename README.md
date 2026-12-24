@@ -226,6 +226,8 @@ Fleet — 404.2 м, `hidden_share 0.93`, `visible: false` (暗水), 7 куско
 ```bash
 python -m pytest -q -m "not network and not slow"   # быстрый прогон: 345 passed, ~1:45
 python -m pytest -q -m "not network and slow"       # медленные (139), отдельно
+# В CI test_golden.py вынесен в задачу golden и из шага медленных тестов исключён
+# (`--ignore=tests/test_golden.py`), чтобы не прогоняться дважды.
 # Медленные помечены `@pytest.mark.slow`: мировые эталоны (tests/test_golden_world.py,
 # tests/test_golden.py), сборка масок (tests/test_pack_world_fields.py) и рендер карт
 # (tests/test_cartography.py). Полный прогон `python -m pytest -q` идёт дольше 10 минут —
