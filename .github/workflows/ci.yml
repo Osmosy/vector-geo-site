@@ -30,7 +30,8 @@ jobs:
       - name: "Медленные тесты: мировые эталоны и сборка масок — отдельно"
         env:
           LANDFORM_REPO: /tmp/landform
-        run: pytest -q -m "not network and slow"
+        # tests/test_golden.py идёт отдельной задачей golden — здесь не дублируем
+        run: pytest -q -m "not network and slow" --ignore=tests/test_golden.py
       - name: Инварианты пакетов примеров
         run: |
           for f in examples/*/site_pack.json; do
@@ -51,9 +52,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e . pytest
-      - name: "Эталоны: офлайн, только фикстуры"
-        run: pytest -q tests/test_golden.py
-      - name: "Эталоны: причины пропусков и xfail"
+      - name: "Эталоны: офлайн, только фикстуры; причины пропусков и xfail"
+        shell: bash
         run: |
+          set -o pipefail
           pytest -q tests/test_golden.py -rsx 2>&1 | tee /tmp/golden.log
           grep -E "SKIPPED|XFAIL" /tmp/golden.log || true
