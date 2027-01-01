@@ -234,16 +234,17 @@ def _bars(pack_dir: Path, pack: dict, spec: dict, half_km: float, x0: float, y0:
     иначе пирамида или дом стояли бы на своём следе.
     """
     from .buildings import _ground_around, load_dossier_heights, parse_height
-    from shapely.geometry import Point, Polygon
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import nearest_points
 
     src = pack_dir / "buildings.geojson"
     if not src.exists():
         src = pack_dir / "near.geojson"
     if not src.exists():
-        return []
+        return [], 0
     data = json.loads(src.read_text(encoding="utf-8"))
     dossier = load_dossier_heights(pack_dir)
-    az = math.radians(spec["to_deg"] + (conv or 0.0))
+    az = math.radians(spec["to_deg"] - (conv or 0.0))   # как sample_axis и вода
     ux, uy = math.sin(az), math.cos(az)
     out: list[dict] = []
     for f in data.get("features") or []:
@@ -285,16 +286,15 @@ def _bars(pack_dir: Path, pack: dict, spec: dict, half_km: float, x0: float, y0:
             except Exception:                          # noqa: BLE001
                 pass
         ring_utm = [tr.transform(x, y) for x, y in ring]
-        best = None
-        for vx, vy in ring_utm:
-            dx, dy = vx - x0, vy - y0
-            along = dx * ux + dy * uy
-            perp = abs(dx * uy - dy * ux)
-            if best is None or perp < best[1]:
-                best = (along, perp)
-        if best is None or best[1] > BAR_RADIUS_M:
+        # расстояние до контура, а не до углов: длинный дом может пересечь ось серединой стены
+        axis_line = LineString([(x0 - ux * half_km * 1000, y0 - uy * half_km * 1000),
+                                (x0 + ux * half_km * 1000, y0 + uy * half_km * 1000)])
+        wall = LineString(ring_utm)
+        perp = axis_line.distance(wall)
+        if perp > BAR_RADIUS_M:
             continue
-        s_m = best[0]
+        on_axis, _ = nearest_points(axis_line, wall)
+        s_m = (on_axis.x - x0) * ux + (on_axis.y - y0) * uy
         if abs(s_m) > half_km * 1000:
             continue
         ground = _ground_around(grid, ring_utm, res)
@@ -303,11 +303,12 @@ def _bars(pack_dir: Path, pack: dict, spec: dict, half_km: float, x0: float, y0:
         out.append({"s_m": round(s_m), "base_rel_m": round(ground - z0, 1),
                     "top_rel_m": round(ground + info["height_m"] - z0, 1),
                     "height_m": info["height_m"], "height_source": source,
-                    "name": props.get("name"), "dist_m": round(best[1], 1)})
+                    "name": props.get("name"), "dist_m": round(perp, 1)})
     # плотная застройка: до 24 самых высоких на ось, иначе столбики закрывают линию земли
-    if len(out) > BAR_MAX_PER_AXIS:
+    total = len(out)
+    if total > BAR_MAX_PER_AXIS:
         out = sorted(out, key=lambda b: -b["height_m"])[:BAR_MAX_PER_AXIS]
-    return sorted(out, key=lambda b: b["s_m"])
+    return sorted(out, key=lambda b: b["s_m"]), total
 
 
 def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None,
@@ -344,6 +345,8 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
             st = _stats(profile, spec["id"])
             if not st:
                 continue
+            bars, bars_total = _bars(pack_dir, pack, spec, half_km, x0, y0, conv, z0, grid,
+                                     grid_res, transformer)
             entry: dict[str, Any] = {
                 "id": spec["id"], "from_deg": round(spec["from_deg"], 1),
                 "to_deg": round(spec["to_deg"], 1), "half_km": half_km,
@@ -351,8 +354,8 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
                 "relief_m": st["relief_m"],
                 "within_noise": st["relief_m"] < threshold,
                 "crossings": _crossings(pack_dir, grid, pack, spec, half_km, x0, y0, conv),
-                "buildings": _bars(pack_dir, pack, spec, half_km, x0, y0, conv, z0, grid,
-                                   grid_res, transformer),
+                "buildings": bars,
+                "buildings_total": bars_total,
             }
             k_a, k_b = st["keys"]
             a, b = st["a"], st["b"]

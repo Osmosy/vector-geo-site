@@ -31,24 +31,25 @@
    ],
    "buildings": [
     {
-     "s_m": 1090,
+     "s_m": 1076,
+     "base_rel_m": -45.9,
+     "top_rel_m": -36.9,
+     "height_m": 9.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 11.5
+    },
+    {
+     "s_m": 1103,
      "base_rel_m": -44.8,
      "top_rel_m": -20.8,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 16.8
-    },
-    {
-     "s_m": 1121,
-     "base_rel_m": -44.5,
-     "top_rel_m": -29.5,
-     "height_m": 15.0,
-     "height_source": "osm_levels",
-     "name": null,
-     "dist_m": 11.1
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 2,
    "back_max": {
     "rel_m": 6.4,
     "dist_m": 1245
@@ -1155,9 +1156,10 @@
      "height_m": 30.2,
      "height_source": "osm_height",
      "name": null,
-     "dist_m": 9.0
+     "dist_m": 3.5
     }
    ],
+   "buildings_total": 1,
    "left_max": {
     "rel_m": 19.0,
     "dist_m": 855
@@ -2282,24 +2284,25 @@
    ],
    "buildings": [
     {
-     "s_m": 1090,
+     "s_m": 1076,
+     "base_rel_m": -45.9,
+     "top_rel_m": -36.9,
+     "height_m": 9.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 11.5
+    },
+    {
+     "s_m": 1103,
      "base_rel_m": -44.8,
      "top_rel_m": -20.8,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 16.8
-    },
-    {
-     "s_m": 1121,
-     "base_rel_m": -44.5,
-     "top_rel_m": -29.5,
-     "height_m": 15.0,
-     "height_source": "osm_levels",
-     "name": null,
-     "dist_m": 11.1
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 2,
    "back_max": {
     "rel_m": 52.0,
     "dist_m": 8055
@@ -7708,9 +7711,10 @@
      "height_m": 30.2,
      "height_source": "osm_height",
      "name": null,
-     "dist_m": 9.0
+     "dist_m": 3.5
     }
    ],
+   "buildings_total": 1,
    "left_max": {
     "rel_m": 74.4,
     "dist_m": 9165

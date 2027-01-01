@@ -67,22 +67,22 @@
      "dist_m": 3.3
     },
     {
-     "s_m": -1080,
+     "s_m": -1104,
      "base_rel_m": -1.0,
      "top_rel_m": 20.0,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.7
+     "dist_m": 0.0
     },
     {
-     "s_m": -1074,
+     "s_m": -1064,
      "base_rel_m": -0.4,
      "top_rel_m": 23.6,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.8
+     "dist_m": 0.0
     },
     {
      "s_m": -929,
@@ -94,13 +94,13 @@
      "dist_m": 23.5
     },
     {
-     "s_m": -772,
+     "s_m": -775,
      "base_rel_m": -1.3,
      "top_rel_m": 22.7,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": "De Beers",
-     "dist_m": 3.0
+     "dist_m": 0.0
     },
     {
      "s_m": -767,
@@ -112,13 +112,13 @@
      "dist_m": 8.6
     },
     {
-     "s_m": -725,
+     "s_m": -755,
      "base_rel_m": -3.2,
      "top_rel_m": 17.8,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": -712,
@@ -166,22 +166,22 @@
      "dist_m": 24.6
     },
     {
-     "s_m": -277,
+     "s_m": -296,
      "base_rel_m": 8.2,
      "top_rel_m": 26.2,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": "AXA Investment Managers",
-     "dist_m": 0.9
+     "dist_m": 0.0
     },
     {
-     "s_m": -233,
+     "s_m": -231,
      "base_rel_m": 7.3,
      "top_rel_m": 28.3,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.7
+     "dist_m": 0.0
     },
     {
      "s_m": -136,
@@ -211,13 +211,13 @@
      "dist_m": 22.6
     },
     {
-     "s_m": 134,
+     "s_m": 147,
      "base_rel_m": -6.8,
      "top_rel_m": 11.2,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": "Fidelity International",
-     "dist_m": 10.4
+     "dist_m": 0.0
     },
     {
      "s_m": 266,
@@ -247,24 +247,25 @@
      "dist_m": 7.7
     },
     {
-     "s_m": 1111,
+     "s_m": 1079,
      "base_rel_m": -21.9,
      "top_rel_m": 14.1,
      "height_m": 36.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.8
+     "dist_m": 0.0
     },
     {
-     "s_m": 1184,
+     "s_m": 1175,
      "base_rel_m": -18.0,
      "top_rel_m": -0.0,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 5.9
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 133,
    "back_max": {
     "rel_m": 2.3,
     "dist_m": 1080
@@ -1377,22 +1378,22 @@
    ],
    "buildings": [
     {
-     "s_m": -1223,
+     "s_m": -1221,
      "base_rel_m": 2.1,
      "top_rel_m": 26.1,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.9
+     "dist_m": 0.0
     },
     {
-     "s_m": -1082,
+     "s_m": -1078,
      "base_rel_m": 10.6,
      "top_rel_m": 34.6,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 5.2
+     "dist_m": 0.0
     },
     {
      "s_m": -1025,
@@ -1413,13 +1414,13 @@
      "dist_m": 1.2
     },
     {
-     "s_m": -1004,
+     "s_m": -1003,
      "base_rel_m": 15.1,
      "top_rel_m": 78.1,
      "height_m": 63.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.2
+     "dist_m": 0.0
     },
     {
      "s_m": -1002,
@@ -1431,22 +1432,22 @@
      "dist_m": 1.3
     },
     {
-     "s_m": -969,
+     "s_m": -974,
      "base_rel_m": 16.2,
      "top_rel_m": 100.2,
      "height_m": 84.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 3.2
+     "dist_m": 0.0
     },
     {
-     "s_m": -969,
+     "s_m": -974,
      "base_rel_m": 15.6,
      "top_rel_m": 93.6,
      "height_m": 78.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 3.2
+     "dist_m": 0.0
     },
     {
      "s_m": -948,
@@ -1467,13 +1468,13 @@
      "dist_m": 13.0
     },
     {
-     "s_m": -620,
+     "s_m": -624,
      "base_rel_m": -4.3,
      "top_rel_m": 22.7,
      "height_m": 27.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": -584,
@@ -1494,13 +1495,13 @@
      "dist_m": 5.3
     },
     {
-     "s_m": -373,
+     "s_m": -394,
      "base_rel_m": 5.1,
      "top_rel_m": 32.1,
      "height_m": 27.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 11.5
+     "dist_m": 0.0
     },
     {
      "s_m": 856,
@@ -1509,7 +1510,7 @@
      "height_m": 36.0,
      "height_source": "osm_levels",
      "name": "Sea Containers House",
-     "dist_m": 0.3
+     "dist_m": 0.0
     },
     {
      "s_m": 883,
@@ -1518,7 +1519,7 @@
      "height_m": 60.0,
      "height_source": "osm_height",
      "name": "OXO Tower Wharf",
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": 886,
@@ -1530,49 +1531,49 @@
      "dist_m": 21.3
     },
     {
-     "s_m": 1440,
+     "s_m": 1439,
      "base_rel_m": -21.0,
      "top_rel_m": 4.0,
      "height_m": 25.0,
      "height_source": "osm_height",
      "name": "BFI IMAX",
-     "dist_m": 0.6
+     "dist_m": 0.0
     },
     {
-     "s_m": 1579,
+     "s_m": 1581,
      "base_rel_m": -18.3,
      "top_rel_m": 86.7,
      "height_m": 105.0,
      "height_source": "osm_height",
      "name": "One Casson Square",
-     "dist_m": 3.5
+     "dist_m": 0.0
     },
     {
-     "s_m": 1592,
+     "s_m": 1622,
      "base_rel_m": -18.3,
      "top_rel_m": 86.7,
      "height_m": 105.0,
      "height_source": "osm_height",
      "name": "Four Casson Square",
-     "dist_m": 8.7
+     "dist_m": 0.0
     },
     {
-     "s_m": 1624,
+     "s_m": 1672,
      "base_rel_m": -21.0,
      "top_rel_m": 54.0,
      "height_m": 75.0,
      "height_source": "osm_height",
      "name": "Two Southbank Place",
-     "dist_m": 21.7
+     "dist_m": 0.0
     },
     {
-     "s_m": 1802,
+     "s_m": 1800,
      "base_rel_m": -22.1,
      "top_rel_m": 22.9,
      "height_m": 45.0,
      "height_source": "osm_height",
      "name": "The County Hall North Block",
-     "dist_m": 2.4
+     "dist_m": 0.0
     },
     {
      "s_m": 1831,
@@ -1584,15 +1585,16 @@
      "dist_m": 15.8
     },
     {
-     "s_m": 1998,
+     "s_m": 1853,
      "base_rel_m": -23.1,
      "top_rel_m": 21.9,
      "height_m": 45.0,
      "height_source": "osm_height",
      "name": "County Hall",
-     "dist_m": 6.5
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 134,
    "left_max": {
     "rel_m": 21.5,
     "dist_m": 870
@@ -2735,22 +2737,22 @@
      "dist_m": 3.3
     },
     {
-     "s_m": -1080,
+     "s_m": -1104,
      "base_rel_m": -1.0,
      "top_rel_m": 20.0,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.7
+     "dist_m": 0.0
     },
     {
-     "s_m": -1074,
+     "s_m": -1064,
      "base_rel_m": -0.4,
      "top_rel_m": 23.6,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.8
+     "dist_m": 0.0
     },
     {
      "s_m": -929,
@@ -2762,13 +2764,13 @@
      "dist_m": 23.5
     },
     {
-     "s_m": -772,
+     "s_m": -775,
      "base_rel_m": -1.3,
      "top_rel_m": 22.7,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": "De Beers",
-     "dist_m": 3.0
+     "dist_m": 0.0
     },
     {
      "s_m": -767,
@@ -2780,13 +2782,13 @@
      "dist_m": 8.6
     },
     {
-     "s_m": -725,
+     "s_m": -755,
      "base_rel_m": -3.2,
      "top_rel_m": 17.8,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": -712,
@@ -2834,22 +2836,22 @@
      "dist_m": 24.6
     },
     {
-     "s_m": -277,
+     "s_m": -296,
      "base_rel_m": 8.2,
      "top_rel_m": 26.2,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": "AXA Investment Managers",
-     "dist_m": 0.9
+     "dist_m": 0.0
     },
     {
-     "s_m": -233,
+     "s_m": -231,
      "base_rel_m": 7.3,
      "top_rel_m": 28.3,
      "height_m": 21.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.7
+     "dist_m": 0.0
     },
     {
      "s_m": -136,
@@ -2879,13 +2881,13 @@
      "dist_m": 22.6
     },
     {
-     "s_m": 134,
+     "s_m": 147,
      "base_rel_m": -6.8,
      "top_rel_m": 11.2,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": "Fidelity International",
-     "dist_m": 10.4
+     "dist_m": 0.0
     },
     {
      "s_m": 266,
@@ -2915,24 +2917,25 @@
      "dist_m": 7.7
     },
     {
-     "s_m": 1111,
+     "s_m": 1079,
      "base_rel_m": -21.9,
      "top_rel_m": 14.1,
      "height_m": 36.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.8
+     "dist_m": 0.0
     },
     {
-     "s_m": 1184,
+     "s_m": 1175,
      "base_rel_m": -18.0,
      "top_rel_m": -0.0,
      "height_m": 18.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 5.9
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 133,
    "back_max": {
     "rel_m": 106.8,
     "dist_m": 7995
@@ -8335,22 +8338,22 @@
    ],
    "buildings": [
     {
-     "s_m": -1223,
+     "s_m": -1221,
      "base_rel_m": 2.1,
      "top_rel_m": 26.1,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 1.9
+     "dist_m": 0.0
     },
     {
-     "s_m": -1082,
+     "s_m": -1078,
      "base_rel_m": 10.6,
      "top_rel_m": 34.6,
      "height_m": 24.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 5.2
+     "dist_m": 0.0
     },
     {
      "s_m": -1025,
@@ -8371,13 +8374,13 @@
      "dist_m": 1.2
     },
     {
-     "s_m": -1004,
+     "s_m": -1003,
      "base_rel_m": 15.1,
      "top_rel_m": 78.1,
      "height_m": 63.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.2
+     "dist_m": 0.0
     },
     {
      "s_m": -1002,
@@ -8389,22 +8392,22 @@
      "dist_m": 1.3
     },
     {
-     "s_m": -969,
+     "s_m": -974,
      "base_rel_m": 16.2,
      "top_rel_m": 100.2,
      "height_m": 84.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 3.2
+     "dist_m": 0.0
     },
     {
-     "s_m": -969,
+     "s_m": -974,
      "base_rel_m": 15.6,
      "top_rel_m": 93.6,
      "height_m": 78.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 3.2
+     "dist_m": 0.0
     },
     {
      "s_m": -948,
@@ -8425,13 +8428,13 @@
      "dist_m": 13.0
     },
     {
-     "s_m": -620,
+     "s_m": -624,
      "base_rel_m": -4.3,
      "top_rel_m": 22.7,
      "height_m": 27.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": -584,
@@ -8452,13 +8455,13 @@
      "dist_m": 5.3
     },
     {
-     "s_m": -373,
+     "s_m": -394,
      "base_rel_m": 5.1,
      "top_rel_m": 32.1,
      "height_m": 27.0,
      "height_source": "osm_levels",
      "name": null,
-     "dist_m": 11.5
+     "dist_m": 0.0
     },
     {
      "s_m": 856,
@@ -8467,7 +8470,7 @@
      "height_m": 36.0,
      "height_source": "osm_levels",
      "name": "Sea Containers House",
-     "dist_m": 0.3
+     "dist_m": 0.0
     },
     {
      "s_m": 883,
@@ -8476,7 +8479,7 @@
      "height_m": 60.0,
      "height_source": "osm_height",
      "name": "OXO Tower Wharf",
-     "dist_m": 0.1
+     "dist_m": 0.0
     },
     {
      "s_m": 886,
@@ -8488,49 +8491,49 @@
      "dist_m": 21.3
     },
     {
-     "s_m": 1440,
+     "s_m": 1439,
      "base_rel_m": -21.0,
      "top_rel_m": 4.0,
      "height_m": 25.0,
      "height_source": "osm_height",
      "name": "BFI IMAX",
-     "dist_m": 0.6
+     "dist_m": 0.0
     },
     {
-     "s_m": 1579,
+     "s_m": 1581,
      "base_rel_m": -18.3,
      "top_rel_m": 86.7,
      "height_m": 105.0,
      "height_source": "osm_height",
      "name": "One Casson Square",
-     "dist_m": 3.5
+     "dist_m": 0.0
     },
     {
-     "s_m": 1592,
+     "s_m": 1622,
      "base_rel_m": -18.3,
      "top_rel_m": 86.7,
      "height_m": 105.0,
      "height_source": "osm_height",
      "name": "Four Casson Square",
-     "dist_m": 8.7
+     "dist_m": 0.0
     },
     {
-     "s_m": 1624,
+     "s_m": 1672,
      "base_rel_m": -21.0,
      "top_rel_m": 54.0,
      "height_m": 75.0,
      "height_source": "osm_height",
      "name": "Two Southbank Place",
-     "dist_m": 21.7
+     "dist_m": 0.0
     },
     {
-     "s_m": 1802,
+     "s_m": 1800,
      "base_rel_m": -22.1,
      "top_rel_m": 22.9,
      "height_m": 45.0,
      "height_source": "osm_height",
      "name": "The County Hall North Block",
-     "dist_m": 2.4
+     "dist_m": 0.0
     },
     {
      "s_m": 1831,
@@ -8542,15 +8545,16 @@
      "dist_m": 15.8
     },
     {
-     "s_m": 1998,
+     "s_m": 1853,
      "base_rel_m": -23.1,
      "top_rel_m": 21.9,
      "height_m": 45.0,
      "height_source": "osm_height",
      "name": "County Hall",
-     "dist_m": 6.5
+     "dist_m": 0.0
     }
    ],
+   "buildings_total": 134,
    "left_max": {
     "rel_m": 21.5,
     "dist_m": 870

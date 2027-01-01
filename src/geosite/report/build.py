@@ -360,7 +360,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                 elif r.get("height_kind") == "original":
                     height_cell += " (исходная)"
                 rows.append([_esc(rows_side),
-                             _esc(r.get("name") or r.get("osm_id") or "без названия"),
+                             _esc(r.get("name") or "без названия"),
                              _num_cell(height_cell), _esc(source),
                              _num_cell(_metre(r.get("dist_m"))),
                              _num_cell(_num(r.get("angle_deg")) + "°")])
@@ -380,11 +380,27 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if bf.get("host_building"):
             host = bf["host_building"]
             parts.append(f'<p class="meta">Точка стоит внутри здания '
-                         f'{_esc(host.get("name") or host.get("osm_id") or "без названия")} '
+                         f'{_esc(host.get("name") or "без названия")} '
                          f'(высота {_metre(host.get("height_m"))}) — из 砂 исключено.</p>')
-        if any(a.get("buildings") for a in (block.get("axes") or [])):
+        axes_b = block.get("axes") or []
+        if any(a.get("buildings") for a in axes_b):
+            caps: list[str] = []
+            seen_titles: set[str] = set()
+            for a in axes_b:
+                if not a.get("buildings"):
+                    continue
+                title = "тыл — фасад" if a.get("id") == "back_front" else "Дракон — Тигр"
+                if title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                shown, total = len(a.get("buildings")), int(a.get("buildings_total") or 0)
+                line = f"«{title}»: показаны {shown}"
+                if total > shown:
+                    line += f" из {total} самых высоких"
+                caps.append(line)
             parts.append('<p class="meta">Столбики на профилях — дома с известной высотой '
-                         'не дальше 25 м от оси; основание — земля вокруг контура.</p>')
+                         'не дальше 25 м от оси; основание — земля вокруг контура. '
+                         + _esc("; ".join(caps)) + '.</p>')
         if ((pack.get("files") or {}).get("dtm") or (pack.get("files") or {}).get("dem")
                 or {}).get("kind") != "dtm":
             parts.append('<p class="meta">Опорная высота взята из модели поверхности (DSM), '

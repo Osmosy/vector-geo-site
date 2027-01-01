@@ -22,7 +22,7 @@ FEET_M = 0.3048
 MIN_ANGLE_DEG = 5.0
 TOP_PER_SIDE = 3
 
-EXCLUDE = {"construction", "ruins", "collapsed", "roof", "carport", "parking_entrance"}
+EXCLUDE = {"construction", "ruins", "collapsed", "roof", "carport", "parking_entrance", "no"}
 CACHE_DIR = Path.home() / ".cache" / "geosite" / "osm"
 MIRRORS = (
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
@@ -158,26 +158,67 @@ def _rings(el: dict) -> list[list[list[float]]]:
     return out
 
 
-def _outer_and_holes(el: dict) -> list[tuple[list, list]]:
-    """(внешнее кольцо, внутренние кольца) для way и relation-мультиполигона."""
+def _same(a: list[float], b: list[float]) -> bool:
+    return abs(a[0] - b[0]) < 1e-7 and abs(a[1] - b[1]) < 1e-7
+
+
+def _stitch(lines: list[list[list[float]]]) -> tuple[list[list[list[float]]], list[list[list[float]]]]:
+    """Сшить линии по концам в кольца; незамкнутые вернуть отдельно (пропуск с причиной).
+
+    В OSM внешняя граница relation часто разрезана на несколько линий: каждая по
+    отдельности — не дом, а кусок стены.
+    """
+    rest = [list(line) for line in lines if len(line) >= 2]
+    rings: list[list[list[float]]] = []
+    unclosed: list[list[list[float]]] = []
+    while rest:
+        cur = rest.pop(0)
+        changed = True
+        while not _same(cur[0], cur[-1]) and changed:
+            changed = False
+            for i, line in enumerate(rest):
+                if _same(line[0], cur[-1]):
+                    cur = cur + line[1:]
+                elif _same(line[-1], cur[-1]):
+                    cur = cur + list(reversed(line))[1:]
+                else:
+                    continue
+                rest.pop(i)
+                changed = True
+                break
+        if _same(cur[0], cur[-1]) and len(cur) >= 4:
+            rings.append(cur[:-1])
+        else:
+            unclosed.append(cur)
+    return rings, unclosed
+
+
+def _outer_and_holes(el: dict) -> tuple[list[tuple[list, list]], int]:
+    """(список (внешнее кольцо, внутренние кольца), число незамкнутых кусков)."""
     geom = el.get("geometry")
     if geom:
         ring = [[pt["lon"], pt["lat"]] for pt in geom if "lon" in pt]
-        return [(ring, [])] if len(ring) >= 3 else []
-    outers: list[list] = []
-    holes: list[list] = []
+        if len(ring) < 3:
+            return [], 1
+        if not _same(ring[0], ring[-1]):
+            return [], 1
+        return [(ring[:-1], [])], 0
+    outer_lines: list[list] = []
+    inner_lines: list[list] = []
     for member in el.get("members") or []:
         pts = [[pt["lon"], pt["lat"]] for pt in (member.get("geometry") or []) if "lon" in pt]
-        if len(pts) < 3:
+        if len(pts) < 2:
             continue
-        (holes if member.get("role") == "inner" else outers).append(pts)
+        (inner_lines if member.get("role") == "inner" else outer_lines).append(pts)
+    outers, unclosed = _stitch(outer_lines)
+    inners, _ = _stitch(inner_lines)
     if not outers:
-        return []
+        return [], len(unclosed) or 1
     polys = []
     for outer in outers:
-        my_holes = [h for h in holes if _point_in_ring(h[0], outer)]
+        my_holes = [h for h in inners if _point_in_ring(h[0], outer)]
         polys.append((outer, my_holes))
-    return polys
+    return polys, len(unclosed)
 
 
 def _point_in_ring(pt: list[float], ring: list[list[float]]) -> bool:
@@ -197,10 +238,16 @@ def _ring_key(ring: list[list[float]]) -> tuple:
     return tuple((round(c[0], 6), round(c[1], 6)) for c in ring[:4])
 
 
+def _round_ring(ring: list[list[float]]) -> list[list[float]]:
+    return [[round(c[0], 7), round(c[1], 7)] for c in ring]
+
+
 def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = None,
                radius_m: int = RADIUS_M) -> dict:
-    """Элементы Overpass → FeatureCollection: дворы сохраняются, повторы убираются."""
+    """Элементы Overpass → FeatureCollection: дворы сохраняются, куски сшиваются,
+    незамкнутые контуры пропускаются с причиной, пустые поля не пишутся."""
     features: list[dict] = []
+    skipped: list[dict] = []
     seen_ids: set[str] = set()
     seen_rings: set[tuple] = set()
     # relation раньше way: контур с двором важнее отдельной линии того же контура
@@ -214,7 +261,15 @@ def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = No
         oid = f'{el.get("type")}/{el.get("id")}'
         if oid in seen_ids:
             continue
-        polys = [p for p in _outer_and_holes(el) if len(p[0]) >= 3]
+        if el.get("type") == "relation" and tags.get("type") not in (
+                None, "multipolygon", "building", "collection"):
+            # site-связка (тоннели, комплекс): это не контур одного дома
+            skipped.append({"osm_id": oid, "reason": f'relation type={tags.get("type")} — не контур дома'})
+            continue
+        polys, unclosed = _outer_and_holes(el)
+        polys = [p for p in polys if len(p[0]) >= 3]
+        if unclosed:
+            skipped.append({"osm_id": oid, "reason": f"контур не замкнут: кусков {unclosed}"})
         if not polys:
             continue
         polys = [p for p in polys if _ring_key(p[0]) not in seen_rings]
@@ -223,27 +278,36 @@ def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = No
         for outer, _ in polys:
             seen_rings.add(_ring_key(outer))
         seen_ids.add(oid)
-        props: dict[str, Any] = {
-            "kind": "building", "class": cls, "name": tags.get("name"),
-            "height": tags.get("height"), "levels": tags.get("building:levels"),
-            "roof:height": tags.get("roof:height"), "roof:levels": tags.get("roof:levels"),
-            "historic": tags.get("historic"), "osm_id": oid,
-        }
+        props: dict[str, Any] = {"kind": "building", "class": cls, "osm_id": oid}
+        for key, val in (("name", tags.get("name")), ("height", tags.get("height")),
+                         ("levels", tags.get("building:levels")),
+                         ("roof:height", tags.get("roof:height")),
+                         ("roof:levels", tags.get("roof:levels")),
+                         ("historic", tags.get("historic"))):
+            if val is not None:
+                props[key] = val
         props.update(parse_height({"height": tags.get("height"),
                                    "levels": tags.get("building:levels"),
                                    "roof:height": tags.get("roof:height"),
                                    "roof:levels": tags.get("roof:levels")}))
+        for drop in ("reason",):
+            if props.get(drop) is None:
+                props.pop(drop, None)
         # историческая постройка: высота в OSM может быть исходной, а не нынешней
         props["height_kind"] = "historical" if tags.get("historic") else "current"
         if len(polys) == 1:
             outer, holes = polys[0]
-            geometry = {"type": "Polygon", "coordinates": [outer] + holes}
+            geometry = {"type": "Polygon",
+                        "coordinates": [_round_ring(outer)] + [_round_ring(h) for h in holes]}
         else:
             geometry = {"type": "MultiPolygon",
-                        "coordinates": [[outer] + holes for outer, holes in polys]}
+                        "coordinates": [[_round_ring(outer)] + [_round_ring(h) for h in holes]
+                                        for outer, holes in polys]}
         features.append({"type": "Feature", "properties": props, "geometry": geometry})
     out = {"type": "FeatureCollection", "osm_date": osm_date, "radius_m": int(radius_m),
            "features": features}
+    if skipped:
+        out["skipped"] = skipped
     if query_text:
         out["query"] = query_text
     return out

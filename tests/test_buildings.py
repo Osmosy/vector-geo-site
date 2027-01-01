@@ -146,10 +146,10 @@ def test_rebuild_from_saved_osm_is_same_file() -> None:
     payload = {"elements": [
         {"type": "way", "id": 2, "tags": {"building": "yes", "height": "12 m"},
          "geometry": [{"lon": LON, "lat": LAT}, {"lon": LON + 0.0001, "lat": LAT},
-                      {"lon": LON + 0.0001, "lat": LAT + 0.0001}]},
+                      {"lon": LON + 0.0001, "lat": LAT + 0.0001}, {"lon": LON, "lat": LAT}]},
         {"type": "way", "id": 1, "tags": {"building": "construction", "height": "99"},
          "geometry": [{"lon": LON, "lat": LAT}, {"lon": LON + 0.0001, "lat": LAT},
-                      {"lon": LON + 0.0001, "lat": LAT + 0.0001}]},
+                      {"lon": LON + 0.0001, "lat": LAT + 0.0001}, {"lon": LON, "lat": LAT}]},
     ]}
     first = buildings.to_geojson(payload, osm_date="2027-01-01")
     second = buildings.to_geojson(payload, osm_date="2027-01-01")
@@ -263,3 +263,43 @@ def test_map_uses_only_parsed_height() -> None:
     assert "url(#hatch" in svg[0]
     assert "url(#hatch" not in svg[1]
     assert cart._height_fill(None).startswith("url(#hatch")
+
+
+# ── ревью #85 (второй заход): сшивка линий, незамкнутые контуры, building=no
+
+
+def test_split_outer_lines_are_stitched_into_one_house() -> None:
+    a = [(LON, LAT), (LON + 0.001, LAT), (LON + 0.001, LAT + 0.001)]
+    b = [(LON + 0.001, LAT + 0.001), (LON, LAT + 0.001), (LON, LAT)]
+    payload = {"elements": [{"type": "relation", "id": 5, "tags": {"building": "yes", "type": "multipolygon"},
+                             "members": [
+                                 {"type": "way", "ref": 1, "role": "outer",
+                                  "geometry": [{"lon": x, "lat": y} for x, y in a]},
+                                 {"type": "way", "ref": 2, "role": "outer",
+                                  "geometry": [{"lon": x, "lat": y} for x, y in b]},
+                             ]}]}
+    geo = buildings.to_geojson(payload, osm_date="2027-01-01")
+    assert len(geo["features"]) == 1
+    ring = geo["features"][0]["geometry"]["coordinates"][0]
+    assert len(ring) == 4 and not geo.get("skipped")
+
+
+def test_unclosed_contour_skipped_with_reason() -> None:
+    payload = {"elements": [{"type": "way", "id": 7, "tags": {"building": "yes"},
+                             "geometry": [{"lon": LON, "lat": LAT},
+                                          {"lon": LON + 0.001, "lat": LAT},
+                                          {"lon": LON + 0.001, "lat": LAT + 0.001}]}]}
+    geo = buildings.to_geojson(payload, osm_date="2027-01-01")
+    assert geo["features"] == []
+    assert geo["skipped"][0]["osm_id"] == "way/7"
+    assert "не замкнут" in geo["skipped"][0]["reason"]
+
+
+def test_building_no_is_excluded() -> None:
+    payload = {"elements": [{"type": "way", "id": 8, "tags": {"building": "no"},
+                             "geometry": [{"lon": LON, "lat": LAT},
+                                          {"lon": LON + 0.001, "lat": LAT},
+                                          {"lon": LON + 0.001, "lat": LAT + 0.001},
+                                          {"lon": LON, "lat": LAT}]}]}
+    geo = buildings.to_geojson(payload, osm_date="2027-01-01")
+    assert geo["features"] == []

@@ -298,3 +298,54 @@ def test_bars_drawn_and_shared_bounds(tmp_path: Path) -> None:
     assert re.search(zero, s1).group(1) == re.search(zero, s2).group(1)
     # верх столбика в span: та же подпись масштаба у обеих осей
     assert profiles_view._scale_for(e1, 50.0) == profiles_view._scale_for(e2, 50.0)
+
+
+# ── ревью #85: столбики — азимут с той же поправкой, расстояние до контура
+
+
+def _with_buildings(pack: Path, ring_utm: list[tuple[float, float]], height: str = "20") -> None:
+    from pyproj import Transformer as Tr
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    coords = [list(inv.transform(x, y)) for x, y in ring_utm] + [list(inv.transform(*ring_utm[0]))]
+    feat = {"type": "Feature", "properties": {"kind": "building", "height": height,
+                                              "osm_id": "way/1"},
+            "geometry": {"type": "LineString", "coordinates": coords}}
+    (pack / "buildings.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "radius_m": 2000, "features": [feat]}),
+        encoding="utf-8")
+
+
+def test_bars_use_same_azimuth_as_axis_with_convergence(tmp_path: Path) -> None:
+    """Дом ровно на оси при сходимости 3°: азимут bars = to_deg − conv, как у линии земли."""
+    pack = make_pack(tmp_path, facing=0.0)
+    data = json.loads((pack / "site_pack.json").read_text(encoding="utf-8"))
+    data["site"]["convergence_deg"] = 3.0
+    (pack / "site_pack.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    az = math.radians(0.0 - 3.0)
+    ux, uy = math.sin(az), math.cos(az)
+    cx, cy = X0 + 500 * ux, Y0 + 500 * uy
+    ring = [(cx - 5, cy - 5), (cx + 5, cy - 5), (cx + 5, cy + 5), (cx - 5, cy + 5)]
+    _with_buildings(pack, ring)
+    block = profiles.build_block(pack, make_grid(), halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "back_front")
+    assert len(axis["buildings"]) == 1, "дом на оси с поправкой −conv должен попасть в столбики"
+    assert axis["buildings"][0]["s_m"] == pytest.approx(500, abs=12)
+
+
+def test_bars_measure_distance_to_contour_not_corners(tmp_path: Path) -> None:
+    """Длинный дом пересекает ось серединой стены: углы дальше 25 м, а дом должен попасть."""
+    pack = make_pack(tmp_path, facing=0.0)
+    ang = math.radians(30.0)
+    ux, uy = math.sin(ang), math.cos(ang)
+    vx, vy = math.cos(ang), -math.sin(ang)           # поперёк дома
+    cx, cy = X0, Y0 + 600.0
+    half_len, half_w = 100.0, 2.0
+    ring = []
+    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        ring.append((cx + a * half_len * ux + b * half_w * vx,
+                     cy + a * half_len * uy + b * half_w * vy))
+    _with_buildings(pack, ring)
+    block = profiles.build_block(pack, make_grid(), halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "back_front")
+    assert len(axis["buildings"]) == 1
+    assert axis["buildings"][0]["dist_m"] <= 25
