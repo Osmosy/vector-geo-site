@@ -24,7 +24,7 @@
    "crossings": [
     {
      "kind": "culvert",
-     "name": "ترعة المنصورية",
+     "name": "Tereet Al-Mansureya",
      "dist_m": 1195,
      "side": "front"
     }
@@ -1122,7 +1122,7 @@
    "crossings": [
     {
      "kind": "culvert",
-     "name": "ترعة المنصورية",
+     "name": "Tereet Al-Mansureya",
      "dist_m": 927,
      "side": "right"
     }
@@ -7634,12 +7634,6 @@
      "kind": "canal",
      "name": "без названия",
      "dist_m": 7542,
-     "side": "right"
-    },
-    {
-     "kind": "river",
-     "name": "без названия",
-     "dist_m": 8276,
      "side": "right"
     },
     {

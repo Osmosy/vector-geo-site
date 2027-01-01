@@ -338,3 +338,58 @@ def test_far_profile_has_nile(tmp_path: Path) -> None:
                     figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
     assert "Нил" in html
+
+
+# ---- правки по пятому заходу ревью #84
+
+def test_profile_figures_same_pixels_per_meter(tmp_path: Path) -> None:
+    """Общий масштаб — в пикселях: у осей одной длины пикселей на метр одинаково."""
+    import re
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier")
+    html = (out / "report.html").read_text(encoding="utf-8")
+    axes = json.loads((GIZA / "profiles.json").read_text(encoding="utf-8"))["axes"]
+    svgs = re.findall(r"<svg[^>]*>.*?</svg>", html, re.S)
+    polys = []
+    for sv in svgs:
+        m = re.search(r'<polyline points="([^"]+)" fill="none" stroke="#8a6d3b"', sv)
+        if m:
+            ys = [float(pt.split(",")[1]) for pt in m.group(1).split()]
+            polys.append(max(ys) - min(ys))
+    assert len(polys) == len(axes)
+    for half in (2.0, 10.0):
+        pairs = [(polys[i], axes[i]["relief_m"]) for i in range(len(axes))
+                 if axes[i]["half_km"] == half]
+        px_per_m = [px / rel for px, rel in pairs]
+        assert abs(px_per_m[0] - px_per_m[1]) < 0.01 * px_per_m[0], (half, px_per_m)
+
+
+def test_profile_name_isolated_per_name(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "\u2068" in html and "\u2069" in html
+    assert "\ufeff" not in html
+
+
+def test_nile_crossing_not_duplicated(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    text = html.replace("\u2068", "").replace("\u2069", "")
+    assert text.count("Нил — 8276 м") == 1, "один объект на одной дистанции — одна строка"
+    assert "без названия — 8276" not in text
+
+
+def test_reference_elevation_noted_on_figure(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "опорная высота 69,1 м" in html
+    assert "сырой DTM в точке +17,8 м — след сооружения" in html
+    assert "низшая точка фасада" in html
+
+
+def test_london_dsm_reference_note(tmp_path: Path) -> None:
+    out, _ = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "модели поверхности (DSM)" in html

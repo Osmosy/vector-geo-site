@@ -103,6 +103,13 @@ def sample_axis(grid, x0: float, y0: float, z0: float, az_true: float,
     return out
 
 
+def _read_wide(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except Exception:                                   # noqa: BLE001
+        return {}
+
+
 def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
                x0: float, y0: float, conv: float | None) -> list[dict]:
     """Пересечения оси с водой из water.geojson: вид, имя, расстояние, сторона."""
@@ -120,6 +127,13 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
     except Exception:                                   # noqa: BLE001
         return []
     tr = Transformer.from_crs("EPSG:4326", grid.crs, always_xy=True).transform
+    # латинские имена по исходному name: арабское имя в отчёте читается с перестановкой
+    latin: dict[str, str] = {}
+    for source_data in (data, _read_wide(wide)):
+        for f2 in source_data.get("features") or []:
+            pr2 = f2.get("properties") or {}
+            if pr2.get("name") and (pr2.get("name_ru") or pr2.get("name_en")):
+                latin[str(pr2["name"])] = str(pr2.get("name_ru") or pr2.get("name_en"))
     az1 = (axis["from_deg"] - (conv or 0.0)) % 360
     az2 = (axis["to_deg"] - (conv or 0.0)) % 360
     half = half_km * 1000
@@ -150,11 +164,23 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
         side = "back" if d < 0 else "front"
         if axis["id"] == "dragon_tiger":
             side = "left" if d < 0 else "right"
-        out.append({"kind": props.get("kind"),
-                    "name": props.get("name_ru") or props.get("name_en") or props.get("name")
-                    or "без названия",
+        name = (props.get("name_ru") or props.get("name_en") or props.get("name")
+                or "без названия")
+        if any("\u0600" <= ch <= "\u06ff" for ch in str(name)):
+            name = latin.get(str(props.get("name")), str(name))
+        out.append({"kind": props.get("kind"), "name": name,
                     "dist_m": round(abs(d)), "side": side})
-    out.sort(key=lambda c: c["dist_m"])
+    # совпадающие пересечения (один объект двумя линиями) — одна строка, имя важнее прочерка
+    merged: list[dict] = []
+    for c in sorted(out, key=lambda c: c["dist_m"]):
+        for m in merged:
+            if abs(m["dist_m"] - c["dist_m"]) <= 30 and m["side"] == c["side"]:
+                if (m.get("name") == "без названия" and c.get("name") != "без названия"):
+                    m["name"] = c["name"]
+                break
+        else:
+            merged.append(dict(c))
+    out = merged
     # крупная вода не должна теряться за ближними каналами: Нил на 8,2 км — в списке всегда
     major = [c for c in out if c.get("kind") in ("river", "sea", "bay")][:4]
     rest = [c for c in out if c not in major][:4]

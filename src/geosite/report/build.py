@@ -291,7 +291,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             mark = "в пределах точности" if a.get("within_noise") else "—"
             if a.get("id") == "back_front":
                 sides = (f'тыл {_metre((a.get("back_max") or {}).get("rel_m"))} на '
-                         f'{_num((a.get("back_max") or {}).get("dist_m"), 0)} м; фасад '
+                         f'{_num((a.get("back_max") or {}).get("dist_m"), 0)} м; низшая точка фасада '
                          f'{_metre((a.get("front_min") or {}).get("rel_m"))} на '
                          f'{_num((a.get("front_min") or {}).get("dist_m"), 0)} м')
             else:
@@ -325,12 +325,16 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                          f'{_num(block["point_elev_m"])} м, опорная — {_num(block["reference_elev_m"])} м '
                          f'(разница {_num(p_diff)} м больше порога {_num(block.get("noise_threshold_m"))} м): '
                          'в точке возможен след сооружения; профили считаны от опорной высоты.</p>')
+        if ((pack.get("files") or {}).get("dtm") or (pack.get("files") or {}).get("dem")
+                or {}).get("kind") != "dtm":
+            parts.append('<p class="meta">Опорная высота взята из модели поверхности (DSM), '
+                         'а профиль — из модели земли (DTM): разница может включать крыши.</p>')
         for a in axes:
             title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
                      else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
             parts.append(profiles_view.profile_widget(
                 a, title, relief=relief_by_half.get(a.get("half_km") or 0.0),
-                reference=block.get("reference_elev_m")))
+                reference=block.get("reference_elev_m"), point=block.get("point_elev_m")))
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 

@@ -37,15 +37,20 @@ def _scale_label(entry: dict, relief: float | None = None) -> str:
     return f"×{x:.0f}" if x >= 1 else f"×{x:.1f}"
 
 
-def axis_svg(entry: dict, relief: float | None = None) -> str:
-    """Профиль одной оси: линия земли, точка 穴, вода, подписи сторон и масштаб."""
+def axis_svg(entry: dict, relief: float | None = None, *, reference: float | None = None,
+             point: float | None = None) -> str:
+    """Профиль одной оси: линия земли, точка 穴, вода, подписи сторон и масштаб.
+
+    `relief` — общий перепад осей одной длины: он идёт в `span`, по которому считается `py`,
+    поэтому пикселей на метр у обеих осей одинаково, а не только подпись масштаба.
+    """
     profile = entry.get("_profile") or []
     if not profile:
         return ""
     half_m = entry.get("half_km", 2.0) * 1000
     rels = [r for _, r in profile if r is not None] or [0.0]
     lo, hi = min(rels + [0.0]), max(rels + [0.0])
-    span = max(hi - lo, 1e-6)
+    span = max(hi - lo, float(relief or 0.0), 1e-6)
     plot_w, plot_h = WIDTH - PAD_L - PAD_R, HEIGHT - PAD_T - PAD_B
 
     def px(d: float) -> float:
@@ -85,7 +90,7 @@ def axis_svg(entry: dict, relief: float | None = None) -> str:
         x = px(sign * d)
         parts.append(f'<line x1="{x:.1f}" y1="{PAD_T}" x2="{x:.1f}" y2="{HEIGHT - PAD_B}" '
                      'stroke="#1f5f9e" stroke-width="1.2"/>')
-        text = f'{(c.get("name") or "вода")[:18]} — {round(d)} м'
+        text = f'\u2068{(c.get("name") or "вода")[:18]}\u2069 — {round(d)} м'
         width = sum(10.0 if ord(ch) > 0x2E80 else 5.5 for ch in text)
         x0, x1 = x + 3, x + 3 + width
         for row in range(4):
@@ -96,6 +101,13 @@ def axis_svg(entry: dict, relief: float | None = None) -> str:
                              f'direction="ltr" unicode-bidi="isolate">{_esc(text)}</text>')
                 break
 
+    if reference is not None:
+        note = f"опорная высота {_num(float(reference))} м"
+        if point is not None and float(point) - float(reference) > 0.5:
+            note += f" · сырой DTM в точке +{_num(float(point) - float(reference))} м — след сооружения"
+        parts.append(f'<text x="{px(0):.1f}" y="{HEIGHT - 12}" font-size="10" fill="#4f555c" '
+                     f'text-anchor="middle" direction="ltr" unicode-bidi="isolate">'
+                     f'{_esc(note)}</text>')
     labels = entry.get("labels") or ("", "")
     parts.append(f'<text x="{PAD_L}" y="{HEIGHT - 12}" font-size="13" fill="#1b1e22" '
                  f'direction="ltr" unicode-bidi="isolate">{_esc(labels[0])}</text>')
@@ -110,9 +122,9 @@ def axis_svg(entry: dict, relief: float | None = None) -> str:
 
 
 def profile_widget(entry: dict, title: str, *, relief: float | None = None,
-                   reference: float | None = None) -> str:
+                   reference: float | None = None, point: float | None = None) -> str:
     """Рисунок профиля и ползунок: положение, высота, разница с точкой (A5)."""
-    svg = axis_svg(entry, relief)
+    svg = axis_svg(entry, relief, reference=reference, point=point)
     if not svg:
         return ""
     data = json.dumps([[d, r] for d, r in entry.get("_profile") or []], ensure_ascii=False)
