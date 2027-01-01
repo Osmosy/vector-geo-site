@@ -21,22 +21,23 @@ def _num(value, digits: int = 1) -> str:
     return num(value, digits)
 
 
-def _scale_label(entry: dict) -> str:
-    """Вертикальное увеличение: подписывается на рисунке («×10»)."""
+def _scale_label(entry: dict, relief: float | None = None) -> str:
+    """Вертикальное увеличение: подписывается на рисунке («×10»).
+
+    `relief` — общий перепад для осей одной длины: у «тыл — фасад» и «Дракон — Тигр»
+    одного масштаба вертикальное увеличение должно быть одинаковым.
+    """
     half_m = entry.get("half_km", 2.0) * 1000
-    span = max(a["rel_m"] for a in [entry.get("back_max") or {}, entry.get("front_min")
-                                    or entry.get("left_max") or {}, entry.get("right_max") or {}]
-               if a.get("rel_m") is not None) if entry.get("relief_m") else 1.0
     plot_w = WIDTH - PAD_L - PAD_R
     plot_h = HEIGHT - PAD_T - PAD_B
-    relief = entry.get("relief_m") or 1.0
+    relief = relief or entry.get("relief_m") or 1.0
     real_ratio = relief / (2 * half_m)
     drawn_ratio = plot_h / plot_w
     x = drawn_ratio / real_ratio if real_ratio > 0 else 1.0
     return f"×{x:.0f}" if x >= 1 else f"×{x:.1f}"
 
 
-def axis_svg(entry: dict) -> str:
+def axis_svg(entry: dict, relief: float | None = None) -> str:
     """Профиль одной оси: линия земли, точка 穴, вода, подписи сторон и масштаб."""
     profile = entry.get("_profile") or []
     if not profile:
@@ -91,28 +92,31 @@ def axis_svg(entry: dict) -> str:
             y = PAD_T + 12 + 12 * row
             if all(not (x0 < px1 and x1 > px0 and abs(y - py0) < 12) for px0, px1, py0 in placed):
                 placed.append((x0, x1, y))
-                parts.append(f'<text x="{x0:.1f}" y="{y}" font-size="10" fill="#1f5f9e">'
-                             f'{_esc(text)}</text>')
+                parts.append(f'<text x="{x0:.1f}" y="{y}" font-size="10" fill="#1f5f9e" '
+                             f'direction="ltr" unicode-bidi="isolate">{_esc(text)}</text>')
                 break
 
     labels = entry.get("labels") or ("", "")
-    parts.append(f'<text x="{PAD_L}" y="{HEIGHT - 12}" font-size="13" fill="#1b1e22">{_esc(labels[0])}</text>')
+    parts.append(f'<text x="{PAD_L}" y="{HEIGHT - 12}" font-size="13" fill="#1b1e22" '
+                 f'direction="ltr" unicode-bidi="isolate">{_esc(labels[0])}</text>')
     parts.append(f'<text x="{WIDTH - PAD_R}" y="{HEIGHT - 12}" font-size="13" fill="#1b1e22" '
-                 f'text-anchor="end">{_esc(labels[1])}</text>')
+                 f'text-anchor="end" direction="ltr" unicode-bidi="isolate">{_esc(labels[1])}</text>')
     parts.append(f'<text x="{PAD_L + 4}" y="{PAD_T - 8}" font-size="12" fill="#4f555c">'
-                 f'вертикальный масштаб {_scale_label(entry)}</text>')
+                 f'вертикальный масштаб {_scale_label(entry, relief)}</text>')
     parts.append(f'<text x="{WIDTH - PAD_R}" y="{PAD_T - 8}" font-size="11" fill="#4f555c" '
                  f'text-anchor="end">±{entry.get("half_km", 2.0):g} км</text>')
     parts.append("</svg>")
     return "".join(parts)
 
 
-def profile_widget(entry: dict, title: str) -> str:
+def profile_widget(entry: dict, title: str, *, relief: float | None = None,
+                   reference: float | None = None) -> str:
     """Рисунок профиля и ползунок: положение, высота, разница с точкой (A5)."""
-    svg = axis_svg(entry)
+    svg = axis_svg(entry, relief)
     if not svg:
         return ""
     data = json.dumps([[d, r] for d, r in entry.get("_profile") or []], ensure_ascii=False)
+    ref = "" if reference is None else f' data-ref="{reference}"' 
     widget_id = f"prof-{entry.get('id')}-{str(entry.get('half_km', 2)).replace('.', '_')}"
     note = ""
     if entry.get("within_noise"):
@@ -125,5 +129,5 @@ def profile_widget(entry: dict, title: str) -> str:
         f'<p class="meta"><label for="{widget_id}-pos">положение</label> '
         f'<input id="{widget_id}-pos" class="prof-pos" type="range" min="0" max="{max(len(entry.get("_profile") or []) - 1, 0)}" '
         f'value="{(len(entry.get("_profile") or []) - 1) // 2 if entry.get("_profile") else 0}" '
-        f'data-profile=\'{data}\' data-target="{widget_id}-out" style="width:60%"> '
+        f'data-profile=\'{data}\'{ref} data-target="{widget_id}-out" style="width:60%"> '
         f'<output id="{widget_id}-out">—</output></p>{note}</figure>')

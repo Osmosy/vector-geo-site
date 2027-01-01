@@ -145,3 +145,81 @@ def test_report_prints_noise_caveat(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     assert "в пределах точности модели, вывода о форме не делать" in html
     assert "3.6. Профили по осям" in html
+
+
+# ---- правки по ревью #84
+
+
+def test_tiger_can_be_higher_than_dragon(tmp_path: Path) -> None:
+    """Обе стороны сравниваются по максимуму: Тигр может быть выше Дракона."""
+    pack = make_pack(tmp_path, facing=180.0)
+    grid = make_grid(slope_x=-0.1)         # к западу выше: Тигр (запад) выше Дракона (восток)
+    block = profiles.build_block(pack, grid, halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "dragon_tiger")
+    assert axis["right_max"]["rel_m"] > axis["left_max"]["rel_m"]
+    assert axis["right_max"]["rel_m"] > 0, "у Тигра должен быть максимум, а не минимум"
+
+
+def test_peak_nearer_than_500m_is_ignored(tmp_path: Path) -> None:
+    """Вершина ищется дальше 500 м: склон под самой точкой о тыле не говорит."""
+    pack = make_pack(tmp_path, facing=180.0)
+    grid = make_grid(slope_y=0.01)
+    # шип в 300 м к югу (за точкой) выше всего, что есть дальше 500 м
+    n = int(2 * 2.0 * 1000 / 30) + 2
+    r0 = int((Y0 + 2000 - Y0 + 300) / 30)   # строка, соответствующая y0 - 300 м ... ниже пересчитаем
+    ys, xs = np.mgrid[0:n, 0:n]
+    y = Y0 + 2000 - (ys + 0.5) * 30
+    x = X0 - 2000 + (xs + 0.5) * 30
+    data = grid.data.copy()
+    data[np.hypot(x - X0, y - Y0 - (-300)) < 120] += 80.0   # шип на 300 м к югу
+    grid = dem.DemGrid(data=data, transform=grid.transform, crs=grid.crs, resolution_m=30.0)
+    block = profiles.build_block(pack, grid, halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "back_front")
+    assert axis["back_max"]["dist_m"] >= 500, axis["back_max"]
+
+
+def test_zero_is_reference_elevation_not_raw_point(tmp_path: Path) -> None:
+    """Отсчёт от опорной высоты (как у стражей), сырая точка пишется отдельно."""
+    pack = make_pack(tmp_path, facing=180.0)
+    data = json.loads((pack / "site_pack.json").read_text())
+    data["site"]["elev_m"] = 30.0            # опорная ниже сырой точки (след сооружения)
+    (pack / "site_pack.json").write_text(json.dumps(data), encoding="utf-8")
+    grid = make_grid(0.0, 0.0)               # ровная земля 50 м
+    block = profiles.build_block(pack, grid, halves=(2.0,))
+    assert block["point_elev_m"] == 50.0
+    assert block["reference_elev_m"] == 30.0
+    axis = block["axes"][0]
+    rel = next(r for d, r in axis["_profile"] if d == -1500)
+    assert rel is not None and abs(rel - 20.0) < 1.0, "rel считается от 30, а не от 50"
+
+
+def test_far_crossings_use_wide_water(tmp_path: Path) -> None:
+    """На ±10 км вода берётся из water25.geojson: Нил на 8 км должен найтись."""
+    from shapely.geometry import LineString, mapping
+
+    pack = make_pack(tmp_path, facing=180.0)
+    grid = make_grid(0.0, 0.0)
+    # Нил — линия север-юг в 8 км к востоку от точки (WGS84)
+    from pyproj import Transformer as Tr
+
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    lon1, lat1 = inv.transform(X0 + 8000, Y0 - 2000)
+    lon2, lat2 = inv.transform(X0 + 8000, Y0 + 2000)
+    feat = {"type": "Feature", "properties": {"kind": "river", "name": "نهر النيل", "name_en": "Nile"},
+            "geometry": mapping(LineString([(lon1, lat1), (lon2, lat2)]))}
+    (pack / "water25.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": [feat]}), encoding="utf-8")
+    block = profiles.build_block(pack, grid, halves=(2.0, 10.0))
+    far = next(a for a in block["axes"] if a["half_km"] == 10.0 and a["id"] == "dragon_tiger")
+    names = [c["name"] for c in far["crossings"]]
+    assert "Nile" in names, names
+    assert any(abs(c["dist_m"] - 8000) < 100 for c in far["crossings"])
+
+
+def test_step_and_threshold_come_from_grid(tmp_path: Path) -> None:
+    """Шаг и порог — из того рельефа, что вернул dtm.grid(), а не из пакета."""
+    pack = make_pack(tmp_path, facing=180.0, source_res=1.0)   # пакет говорит «лидар»
+    grid = make_grid(0.0, 0.0)
+    block = profiles.build_block(pack, grid, halves=(2.0,), source_res=30.0)
+    assert block["step_m"] == 15.0, "сетка 30 м → шаг 15 м, а не 1 м"
+    assert block["noise_threshold_m"] == 6.0

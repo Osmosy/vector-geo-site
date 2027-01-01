@@ -847,8 +847,12 @@ def cmd_map(args) -> int:
 
 def cmd_profile(args) -> int:
     """Профили высот по осям 坐向 и 龍虎 (блок А): profiles.json + блок в пакете."""
+    import os
+
     from . import profiles
 
+    if getattr(args, "offline", False):
+        os.environ["GEOSITE_OFFLINE"] = "1"           # кеш датасетов и локальные файлы, сеть запрещена
     block = profiles.compute(Path(args.pack))
     axes = ", ".join(f'{a["id"]} {a["half_km"]:g} км: перепад {a["relief_m"]:g} м '
                      + ("(в пределах точности)" if a["within_noise"] else "")

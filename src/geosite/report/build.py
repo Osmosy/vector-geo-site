@@ -313,10 +313,24 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if (pack.get("site") or {}).get("convergence_deg") is not None:
             parts.append('<p class="meta">Азимуты истинные; сходимость меридианов '
                          f'{_num(pack["site"]["convergence_deg"], 2)}° учтена.</p>')
+        relief_by_half: dict[float, float] = {}
+        for a in axes:
+            k = a.get("half_km") or 0.0
+            relief_by_half[k] = max(relief_by_half.get(k, 0.0), a.get("relief_m") or 0.0)
+        p_diff = None
+        if block.get("point_elev_m") is not None and block.get("reference_elev_m") is not None:
+            p_diff = abs(float(block["point_elev_m"]) - float(block["reference_elev_m"]))
+        if p_diff is not None and p_diff > float(block.get("noise_threshold_m") or 6.0):
+            parts.append('<p class="meta">Высота точки по сырому DTM '
+                         f'{_num(block["point_elev_m"])} м, опорная — {_num(block["reference_elev_m"])} м '
+                         f'(разница {_num(p_diff)} м больше порога {_num(block.get("noise_threshold_m"))} м): '
+                         'в точке возможен след сооружения; профили считаны от опорной высоты.</p>')
         for a in axes:
             title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
                      else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
-            parts.append(profiles_view.profile_widget(a, title))
+            parts.append(profiles_view.profile_widget(
+                a, title, relief=relief_by_half.get(a.get("half_km") or 0.0),
+                reference=block.get("reference_elev_m")))
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
@@ -776,8 +790,10 @@ document.querySelectorAll('input.prof-pos').forEach(function(el){
     var i = parseInt(el.value, 10);
     if (!data.length || !out) { return; }
     var d = data[i][0], r = data[i][1];
-    out.textContent = 'положение ' + Math.round(d) + ' м, высота ' + (r === null ? 'нет данных' :
-      (r > 0 ? '+' : '') + r.toFixed(1) + ' м, разница ' + (r === null ? '—' : r.toFixed(1) + ' м'));
+    var ref = el.getAttribute('data-ref');
+    out.textContent = 'положение ' + Math.round(d) + ' м, высота ' +
+      (r === null || ref === null ? 'нет данных' : (parseFloat(ref) + r).toFixed(1) + ' м') +
+      ', разница с точкой ' + (r === null ? '—' : (r > 0 ? '+' : '') + r.toFixed(1) + ' м');
   }
   el.addEventListener('input', show); show();
 });

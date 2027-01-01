@@ -285,8 +285,10 @@ def test_canal_marioutia_listed_once(tmp_path: Path) -> None:
     out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
                     figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert html.count("Mariotya Canal") == 1, "два написания одного канала — одна строка"
-    assert "1840 м" in html
+    mark = html.index("來水 → 去水")
+    table = html[html.rindex("<table", 0, mark):html.index("</table>", mark)]
+    assert table.count("Mariotya Canal") == 1, "два написания одного канала — одна строка"
+    assert "1840 м" in table
 
 
 def test_report_does_not_promise_absent_appendix(tmp_path: Path) -> None:
@@ -295,3 +297,44 @@ def test_report_does_not_promise_absent_appendix(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     for phrase in ("годовые звёзды — в приложении", "вынесен в приложение", "Словарь, файлы"):
         assert phrase.lower() not in html.lower(), f"обещание того, чего нет: {phrase}"
+
+
+# ---- правки по четвёртому заходу ревью #84
+
+def test_profile_section_shows_reference_caution(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "след сооружения" in html and "опорная — 69,1 м" in html
+
+
+def test_profile_figures_share_vertical_scale(tmp_path: Path) -> None:
+    import re
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier")
+    html = (out / "report.html").read_text(encoding="utf-8")
+    scales = re.findall(r"вертикальный масштаб ×([0-9.]+)", html)
+    assert len(scales) == 4, scales
+    assert scales[0] == scales[1], "±2 км: обе оси в одном масштабе"
+    assert scales[2] == scales[3], "±10 км: обе оси в одном масштабе"
+
+
+def test_profile_slider_shows_absolute_height(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert 'data-ref="69.1"' in html
+    assert "parseFloat(ref) + r" in html, "высота — абсолютная, не равна разнице"
+
+
+def test_profile_names_are_bidi_isolated(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert 'unicode-bidi="isolate"' in html
+
+
+def test_far_profile_has_nile(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "Нил" in html

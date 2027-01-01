@@ -52,10 +52,11 @@ def _bilinear(grid, x: float, y: float) -> float | None:
     return float(top * (1 - fr) + bottom * fr)
 
 
-def noise_threshold(pack: dict) -> tuple[float, str]:
-    """Порог погрешности рельефа для этого пакета и почему он такой."""
+def noise_threshold(pack: dict, source_res: float | None = None) -> tuple[float, str]:
+    """Порог погрешности рельефа: по источнику, который реально вернул dtm.grid()."""
     dtm = (pack.get("files") or {}).get("dtm") or {}
-    source_res = float(dtm.get("source_resolution_m") or dtm.get("resolution_m") or 30.0)
+    source_res = float(source_res or dtm.get("source_resolution_m") or dtm.get("resolution_m")
+                       or 30.0)
     if source_res <= 2.0:
         return LIDAR_NOISE_M, "лидар: рабочее значение 0,5 м"
     built = float((pack.get("land_cover") or {}).get("built") or 0.0)
@@ -106,6 +107,9 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
                x0: float, y0: float, conv: float | None) -> list[dict]:
     """Пересечения оси с водой из water.geojson: вид, имя, расстояние, сторона."""
     path = pack_dir / "water.geojson"
+    wide = pack_dir / "water25.geojson"
+    if half_km > 5.0 and wide.exists():
+        path = wide                                    # Нил на 8 км есть только в широком слое
     if not path.exists():
         return []
     try:
@@ -146,25 +150,51 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
         side = "back" if d < 0 else "front"
         if axis["id"] == "dragon_tiger":
             side = "left" if d < 0 else "right"
-        out.append({"kind": props.get("kind"), "name": props.get("name_ru") or props.get("name_en")
-                    or props.get("name") or "без названия", "dist_m": round(abs(d)),
-                    "side": side})
+        out.append({"kind": props.get("kind"),
+                    "name": props.get("name_ru") or props.get("name_en") or props.get("name")
+                    or "без названия",
+                    "dist_m": round(abs(d)), "side": side})
     out.sort(key=lambda c: c["dist_m"])
-    return out[:8]
+    # крупная вода не должна теряться за ближними каналами: Нил на 8,2 км — в списке всегда
+    major = [c for c in out if c.get("kind") in ("river", "sea", "bay")][:4]
+    rest = [c for c in out if c not in major][:4]
+    return sorted(major + rest, key=lambda c: c["dist_m"])
 
 
-def _stats(profile: list[tuple[float, float | None]]) -> dict:
+def _side_stats(profile: list[tuple[float, float | None]], sign: int,
+                min_dist_m: float = 500.0) -> tuple[tuple[float, float], tuple[float, float]] | None:
+    """Вершина и впадина одной стороны, не ближе `min_dist_m` от точки.
+
+    500 м отсекают склон под самой точкой: «1,5 м на 15 м» о тыле ничего не говорит.
+    """
+    vals = [(d, r) for d, r in profile
+            if r is not None and d * sign > 0 and abs(d) >= min_dist_m]
+    if not vals:
+        return None
+    return max(vals, key=lambda p: p[1]), min(vals, key=lambda p: p[1])
+
+
+def _stats(profile: list[tuple[float, float | None]], axis_id: str) -> dict:
     rel = [r for _, r in profile if r is not None]
     if not rel:
         return {}
-    return {"relief_m": round(max(rel) - min(rel), 1),
-            "back": (max((p for p in profile if p[0] < 0 and p[1] is not None),
-                         key=lambda p: p[1], default=None)),
-            "front": (min((p for p in profile if p[0] > 0 and p[1] is not None),
-                          key=lambda p: p[1], default=None))}
+    out: dict[str, Any] = {"relief_m": round(max(rel) - min(rel), 1)}
+    a, b = _side_stats(profile, -1), _side_stats(profile, +1)
+    if axis_id == "back_front":
+        # сзади — вершина опоры, спереди — самая низкая точка (открытость)
+        out["a"] = a[0] if a else None
+        out["b"] = b[1] if b else None
+        out["keys"] = ("back_max", "front_min")
+    else:
+        # 龍 и 虎 — обе вершины: сравнение «кто выше» не должно быть min против max
+        out["a"] = a[0] if a else None
+        out["b"] = b[0] if b else None
+        out["keys"] = ("left_max", "right_max")
+    return out
 
 
-def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None) -> dict:
+def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None,
+                source_res: float | None = None) -> dict:
     """Блок `profiles` из готовой сетки DTM (для тестов — своя синтетическая сетка)."""
     from pyproj import Transformer
 
@@ -174,14 +204,19 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     lat0, lon0 = site["lat"], site["lon"]
     transformer = Transformer.from_crs("EPSG:4326", f"EPSG:{site['utm_epsg']}", always_xy=True)
     x0, y0 = transformer.transform(lon0, lat0)
-    z0 = _bilinear(grid, x0, y0)
-    if z0 is None:
+    point_elev = _bilinear(grid, x0, y0)
+    if point_elev is None:
         raise ValueError("в точке нет высоты DTM — профиль не строится")
+    # Отсчёт — от той же опорной высоты, что у стражей (site.elev_m из сглаженной сетки):
+    # сырой DTM в точке стоит на пирамиде/соборе, и его след даёт «выступ» 15–20 м.
+    reference = site.get("elev_m")
+    z0 = float(reference) if reference is not None else float(point_elev)
 
-    threshold, threshold_reason = noise_threshold(pack)
-    src_res = float(((pack.get("files") or {}).get("dtm") or {}).get("source_resolution_m") or 30.0)
-    step_m = max(src_res / 2.0, 1.0)                   # шаг не мельче половины родной ячейки
-    lidar = src_res <= 2.0
+    grid_res = float(getattr(grid, "resolution_m", 30.0) or 30.0)
+    src_res = float(source_res or getattr(grid, "source_resolution_m", None) or grid_res)
+    threshold, threshold_reason = noise_threshold(pack, src_res)
+    step_m = max(grid_res / 2.0, 1.0)                  # шаг не мельче половины ячейки сетки
+    lidar = src_res <= 2.0 and grid_res <= 2.0
     halves = halves or ((HALF_KM_MAIN, HALF_KM_FAR, HALF_KM_NEAR) if lidar
                         else (HALF_KM_MAIN, HALF_KM_FAR))
     specs, conv = axis_specs(pack)
@@ -189,8 +224,7 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     for half_km in halves:
         for spec in specs:
             profile = sample_axis(grid, x0, y0, z0, spec["to_deg"], conv, half_km, step_m)
-            # профиль считается по оси from_deg → to_deg; знаки: назад (<0) и вперёд (>0)
-            st = _stats(profile)
+            st = _stats(profile, spec["id"])
             if not st:
                 continue
             entry: dict[str, Any] = {
@@ -201,26 +235,23 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
                 "within_noise": st["relief_m"] < threshold,
                 "crossings": _crossings(pack_dir, grid, pack, spec, half_km, x0, y0, conv),
             }
-            back, front = st["back"], st["front"]
-            if spec["id"] == "back_front":
-                entry["back_max"] = ({"rel_m": round(back[1], 1), "dist_m": round(abs(back[0]))}
-                                     if back else None)
-                entry["front_min"] = ({"rel_m": round(front[1], 1), "dist_m": round(abs(front[0]))}
-                                      if front else None)
-            else:
-                entry["left_max"] = ({"rel_m": round(back[1], 1), "dist_m": round(abs(back[0]))}
-                                     if back else None)
-                entry["right_max"] = ({"rel_m": round(front[1], 1), "dist_m": round(abs(front[0]))}
-                                      if front else None)
+            k_a, k_b = st["keys"]
+            a, b = st["a"], st["b"]
+            entry[k_a] = ({"rel_m": round(a[1], 1), "dist_m": round(abs(a[0]))} if a else None)
+            entry[k_b] = ({"rel_m": round(b[1], 1), "dist_m": round(abs(b[0]))} if b else None)
             entry["_profile"] = [(round(d), None if r is None else round(r, 2)) for d, r in profile]
             axes.append(entry)
     return {
         "algo_version": ALGO_VERSION,
-        "dem_layer": "dtm",
+        "dem_layer": getattr(grid, "kind", "dtm") or "dtm",
+        "source": getattr(grid, "source", None),
         "source_resolution_m": src_res,
+        "grid_resolution_m": grid_res,
         "step_m": step_m,
         "noise_threshold_m": threshold,
         "noise_reason": threshold_reason,
+        "point_elev_m": round(point_elev, 1),
+        "reference_elev_m": round(z0, 1),
         "axes": axes,
     }
 
@@ -236,7 +267,17 @@ def compute(pack_dir: Path) -> dict:
                           radius_km=HALF_KM_FAR + 0.5, resolution_m=30.0)
     if grid is None:
         raise SystemExit(f"нет DTM для профилей: {info.get('reason')}")
-    block = build_block(pack_dir, grid)
+    src_res = float(getattr(grid, "source_resolution_m", None) or info.get("resolution_m") or 30.0)
+    block = build_block(pack_dir, grid, halves=(HALF_KM_MAIN, HALF_KM_FAR), source_res=src_res)
+
+    if src_res <= 2.0 and getattr(grid, "resolution_m", 30.0) > 2.0:
+        # лидар есть — ближний профиль ±500 м считаем на метровке, а не на 30-метровой сетке
+        near_grid, near_info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+                                        radius_km=HALF_KM_NEAR + 0.1, resolution_m=1.0)
+        if near_grid is not None:
+            near = build_block(pack_dir, near_grid, halves=(HALF_KM_NEAR,), source_res=src_res)
+            block["axes"] = near["axes"] + block["axes"]
+
     (pack_dir / "profiles.json").write_text(
         json.dumps(block, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     pack["profiles"] = {k: v for k, v in block.items() if k != "axes"}
