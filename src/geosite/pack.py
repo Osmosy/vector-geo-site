@@ -73,7 +73,14 @@ def _dump_pack(payload: dict) -> str:
         axes = prof["axes"]
         prof["axes"] = "__AXES_PLACEHOLDER__"
         payload["profiles"] = prof
+    bf = payload.get("built_forms")
+    if isinstance(bf, dict):
+        payload["built_forms"] = "__BUILT_FORMS_PLACEHOLDER__"
     text = json.dumps(payload, ensure_ascii=False, indent=1)
+    if isinstance(bf, dict):
+        # здания — одной строкой: 12 записей by_side иначе добавляют ~200 строк (E-007)
+        text = text.replace('"__BUILT_FORMS_PLACEHOLDER__"',
+                            json.dumps(bf, ensure_ascii=False, separators=(",", ":")))
     if axes is not None:
         # оси — одной строкой: пакет не должен распухать из-за профилей (E-007, лимит строк)
         text = text.replace('"__AXES_PLACEHOLDER__"',

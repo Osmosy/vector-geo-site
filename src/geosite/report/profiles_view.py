@@ -59,6 +59,10 @@ def axis_svg(entry: dict, bounds: tuple[float, float] | None = None, *,
         return ""
     half_m = entry.get("half_km", 2.0) * 1000
     rels = [r for _, r in profile if r is not None] or [0.0]
+    bars = entry.get("buildings") or []
+    for b in bars:
+        rels.append(float(b.get("base_rel_m") or 0.0))
+        rels.append(float(b.get("top_rel_m") or 0.0))
     lo, hi = min(rels + [0.0]), max(rels + [0.0])
     if bounds is not None:
         lo, hi = min(lo, bounds[0]), max(hi, bounds[1])
@@ -78,6 +82,15 @@ def axis_svg(entry: dict, bounds: tuple[float, float] | None = None, *,
     # нулевая линия и линия земли (с разрывами)
     parts.append(f'<line x1="{PAD_L}" y1="{py(0):.1f}" x2="{WIDTH - PAD_R}" y2="{py(0):.1f}" '
                  'stroke="#c9bda8" stroke-width="1"/>')
+    # столбики домов: известная высота и не дальше 25 м от оси
+    for b in bars:
+        bx = px(float(b.get("s_m") or 0.0))
+        y_top, y_base = py(float(b.get("top_rel_m") or 0.0)), py(float(b.get("base_rel_m") or 0.0))
+        if y_base - y_top < 0.5:
+            continue
+        parts.append(f'<rect x="{bx - 3.5:.1f}" y="{y_top:.1f}" width="7" '
+                     f'height="{y_base - y_top:.1f}" fill="#c19150" fill-opacity="0.8" '
+                     f'stroke="#8a6d3b" stroke-width="0.6"/>')
     seg: list[str] = []
     for d, rel in profile:
         if rel is None:

@@ -317,6 +317,8 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         for a in axes:
             k = a.get("half_km") or 0.0
             rels = [r for _, r in a.get("_profile") or [] if r is not None] + [0.0]
+            for bar in a.get("buildings") or []:
+                rels += [float(bar.get("base_rel_m") or 0.0), float(bar.get("top_rel_m") or 0.0)]
             lo, hi = min(rels), max(rels)
             old = bounds_by_half.get(k)
             bounds_by_half[k] = (min(lo, old[0]), max(hi, old[1])) if old else (lo, hi)
@@ -342,15 +344,24 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
     if bf.get("count"):
         parts.append("<h3>3.7. Здания как 砂</h3>")
         rows = []
+        historic_seen = False
         for side_name, rows_side in (("back", "тыл 玄武"), ("front", "фасад 朱雀"),
                                      ("left", "лев 青龍"), ("right", "прав 白虎")):
             for r in (bf.get("by_side") or {}).get(side_name) or []:
+                source = {"osm_height": "тег height", "osm_levels": "оценка по этажам",
+                          "literature": "литература", "unknown": "неизвестно"}.get(
+                              str(r.get("height_source")), str(r.get("height_source")))
+                if r.get("source_ref"):
+                    source += f' ({r["source_ref"]})'
+                height_cell = _metre(r.get("height_m"))
+                if r.get("height_kind") == "historical":
+                    height_cell += " *"
+                    historic_seen = True
+                elif r.get("height_kind") == "original":
+                    height_cell += " (исходная)"
                 rows.append([_esc(rows_side),
                              _esc(r.get("name") or r.get("osm_id") or "без названия"),
-                             _num_cell(_metre(r.get("height_m"))),
-                             _esc({"osm_height": "тег height", "osm_levels": "оценка по этажам",
-                                   "literature": "литература", "unknown": "неизвестно"}.get(
-                                     str(r.get("height_source")), str(r.get("height_source")))),
+                             _num_cell(height_cell), _esc(source),
                              _num_cell(_metre(r.get("dist_m"))),
                              _num_cell(_num(r.get("angle_deg")) + "°")])
         if rows:
@@ -358,6 +369,9 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         else:
             parts.append('<p class="meta">Соседей с известной высотой и углом ≥ '
                          f'{_num(bf.get("min_angle_deg") or 5, 0)}° нет.</p>')
+        if historic_seen:
+            parts.append('<p class="meta">* у исторического объекта высота в OSM может быть '
+                         'исходной (до разрушения), а не нынешней.</p>')
         share = float(bf.get("height_known_share") or 0.0)
         parts.append(f'<p class="meta">Высота известна у {bf.get("with_height")} из '
                      f'{bf.get("count")} домов ({share * 100:.0f}%).</p>')
@@ -368,6 +382,13 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             parts.append(f'<p class="meta">Точка стоит внутри здания '
                          f'{_esc(host.get("name") or host.get("osm_id") or "без названия")} '
                          f'(высота {_metre(host.get("height_m"))}) — из 砂 исключено.</p>')
+        if any(a.get("buildings") for a in (block.get("axes") or [])):
+            parts.append('<p class="meta">Столбики на профилях — дома с известной высотой '
+                         'не дальше 25 м от оси; основание — земля вокруг контура.</p>')
+        if ((pack.get("files") or {}).get("dtm") or (pack.get("files") or {}).get("dem")
+                or {}).get("kind") != "dtm":
+            parts.append('<p class="meta">Опорная высота взята из модели поверхности (DSM), '
+                         'а земля под домами — из модели земли (DTM): разница может включать крыши.</p>')
         if bf.get("note"):
             parts.append(f'<p class="meta">{_esc(bf.get("note"))}.</p>')
     text = tb.get("form")

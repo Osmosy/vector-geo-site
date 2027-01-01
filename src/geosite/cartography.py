@@ -632,9 +632,7 @@ def _draw_buildings(frame: Frame, feats: list[dict], *, uid: str = ""
         props = f["props"]
         if props.get("kind") != "building":
             continue
-        height = props.get("height_m")
-        if height is None:
-            height = props.get("height")
+        height = props.get("height_m")          # только разобранная высота; сырой тег — нет
         fill = _height_fill(height).replace("#hatch", f"#hatch{uid}")
         for line in _lines(f["geom"]):
             if len(line) < 3 or not _in_frame(line, frame, 1.05):

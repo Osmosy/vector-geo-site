@@ -273,3 +273,28 @@ def test_long_water_name_gets_ellipsis(tmp_path: Path) -> None:
     svg = profiles_view.axis_svg(entry)
     assert "…" in svg
     assert "Очень длинное название ка" not in svg or "…" in svg
+
+
+# ── ревью #85: столбики домов на профилях (А5)
+
+
+def test_bars_drawn_and_shared_bounds(tmp_path: Path) -> None:
+    """Столбик дома рисуется, а его верх входит в общий span: ноль у két осей на одной высоте."""
+    from geosite.report import profiles_view
+
+    e1 = {"id": "back_front", "half_km": 2.0, "labels": ["тыл", "фасад"], "relief_m": 5.0,
+          "_profile": [[-2000, 0.0], [0, 0.0], [2000, 5.0]],
+          "buildings": [{"s_m": 100, "base_rel_m": 0.0, "top_rel_m": 50.0, "height_m": 50.0}]}
+    e2 = {"id": "dragon_tiger", "half_km": 2.0, "labels": ["лево", "право"], "relief_m": 5.0,
+          "_profile": [[-2000, 0.0], [0, 0.0], [2000, 5.0]], "buildings": []}
+    # общие границы так, как их считает build.py: профиль + ноль + столбики
+    bounds = (-0.0, 50.0)
+    import re
+
+    s1 = profiles_view.axis_svg(e1, bounds)
+    s2 = profiles_view.axis_svg(e2, bounds)
+    assert len(re.findall(r'<rect x="', s1)) == 1 and not re.findall(r'<rect x="', s2)
+    zero = r'y1="([0-9.]+)"[^>]*stroke="#c9bda8"'
+    assert re.search(zero, s1).group(1) == re.search(zero, s2).group(1)
+    # верх столбика в span: та же подпись масштаба у обеих осей
+    assert profiles_view._scale_for(e1, 50.0) == profiles_view._scale_for(e2, 50.0)

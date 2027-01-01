@@ -3001,64 +3001,7 @@
   "noise_reason": "GEDTM30 на открытой местности (p95 5,73 м против AHN) — порог 6 м",
   "point_elev_m": 86.9,
   "reference_elev_m": 69.1,
-  "axes": [{"id":"back_front","from_deg":180.0,"to_deg":0.0,"half_km":2.0,"labels":["тыл 坐, Ю","фасад 向, С"],"relief_m":69.5,"within_noise":false,"crossings":[{"kind":"culvert","name":"Tereet Al-Mansureya","dist_m":1195,"side":"front"}],"back_max":{"rel_m":6.4,"dist_m":1245},"front_min":{"rel_m":-50.2,"dist_m":1185}},{"id":"dragon_tiger","from_deg":270.0,"to_deg":90.0,"half_km":2.0,"labels":["Дракон 青龍, З","Тигр 白虎, В"],"relief_m":73.8,"within_noise":false,"crossings":[{"kind":"culvert","name":"Tereet Al-Mansureya","dist_m":927,"side":"right"}],"left_max":{"rel_m":19.0,"dist_m":855},"right_max":{"rel_m":-39.1,"dist_m":510}},{"id":"back_front","from_deg":180.0,"to_deg":0.0,"half_km":10.0,"labels":["тыл 坐, Ю","фасад 向, С"],"relief_m":106.3,"within_noise":false,"crossings":[{"kind":"canal","name":"Tereet El Mansureya","dist_m":1195,"side":"front"},{"kind":"river","name":"Bahr el Libeini","dist_m":3261,"side":"front"},{"kind":"lake","name":"Mariotya Canal","dist_m":3732,"side":"front"},{"kind":"canal","name":"без названия","dist_m":5857,"side":"front"},{"kind":"canal","name":"без названия","dist_m":6423,"side":"front"}],"back_max":{"rel_m":52.0,"dist_m":8055},"front_min":{"rel_m":-54.3,"dist_m":9315}},{"id":"dragon_tiger","from_deg":270.0,"to_deg":90.0,"half_km":10.0,"labels":["Дракон 青龍, З","Тигр 白虎, В"],"relief_m":130.0,"within_noise":false,"crossings":[{"kind":"canal","name":"Tereet Al-Mansureya","dist_m":927,"side":"right"},{"kind":"river","name":"Bahr el Libeini","dist_m":2404,"side":"right"},{"kind":"lake","name":"Mariotya Canal","dist_m":2485,"side":"right"},{"kind":"canal","name":"без названия","dist_m":7542,"side":"right"},{"kind":"river","name":"Нил","dist_m":8276,"side":"right"},{"kind":"river","name":"Нил","dist_m":9254,"side":"right"}],"left_max":{"rel_m":74.4,"dist_m":9165},"right_max":{"rel_m":-34.3,"dist_m":6375}}]
+  "axes": [{"id":"back_front","from_deg":180.0,"to_deg":0.0,"half_km":2.0,"labels":["тыл 坐, Ю","фасад 向, С"],"relief_m":69.5,"within_noise":false,"crossings":[{"kind":"culvert","name":"Tereet Al-Mansureya","dist_m":1195,"side":"front"}],"buildings":[{"s_m":1090,"base_rel_m":-44.8,"top_rel_m":-20.8,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":16.8},{"s_m":1121,"base_rel_m":-44.5,"top_rel_m":-29.5,"height_m":15.0,"height_source":"osm_levels","name":null,"dist_m":11.1}],"back_max":{"rel_m":6.4,"dist_m":1245},"front_min":{"rel_m":-50.2,"dist_m":1185}},{"id":"dragon_tiger","from_deg":270.0,"to_deg":90.0,"half_km":2.0,"labels":["Дракон 青龍, З","Тигр 白虎, В"],"relief_m":73.8,"within_noise":false,"crossings":[{"kind":"culvert","name":"Tereet Al-Mansureya","dist_m":927,"side":"right"}],"buildings":[{"s_m":169,"base_rel_m":-9.6,"top_rel_m":20.6,"height_m":30.2,"height_source":"osm_height","name":null,"dist_m":9.0}],"left_max":{"rel_m":19.0,"dist_m":855},"right_max":{"rel_m":-39.1,"dist_m":510}},{"id":"back_front","from_deg":180.0,"to_deg":0.0,"half_km":10.0,"labels":["тыл 坐, Ю","фасад 向, С"],"relief_m":106.3,"within_noise":false,"crossings":[{"kind":"canal","name":"Tereet El Mansureya","dist_m":1195,"side":"front"},{"kind":"river","name":"Bahr el Libeini","dist_m":3261,"side":"front"},{"kind":"lake","name":"Mariotya Canal","dist_m":3732,"side":"front"},{"kind":"canal","name":"без названия","dist_m":5857,"side":"front"},{"kind":"canal","name":"без названия","dist_m":6423,"side":"front"}],"buildings":[{"s_m":1090,"base_rel_m":-44.8,"top_rel_m":-20.8,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":16.8},{"s_m":1121,"base_rel_m":-44.5,"top_rel_m":-29.5,"height_m":15.0,"height_source":"osm_levels","name":null,"dist_m":11.1}],"back_max":{"rel_m":52.0,"dist_m":8055},"front_min":{"rel_m":-54.3,"dist_m":9315}},{"id":"dragon_tiger","from_deg":270.0,"to_deg":90.0,"half_km":10.0,"labels":["Дракон 青龍, З","Тигр 白虎, В"],"relief_m":130.0,"within_noise":false,"crossings":[{"kind":"canal","name":"Tereet Al-Mansureya","dist_m":927,"side":"right"},{"kind":"river","name":"Bahr el Libeini","dist_m":2404,"side":"right"},{"kind":"lake","name":"Mariotya Canal","dist_m":2485,"side":"right"},{"kind":"canal","name":"без названия","dist_m":7542,"side":"right"},{"kind":"river","name":"Нил","dist_m":8276,"side":"right"},{"kind":"river","name":"Нил","dist_m":9254,"side":"right"}],"buildings":[{"s_m":169,"base_rel_m":-9.6,"top_rel_m":20.6,"height_m":30.2,"height_source":"osm_height","name":null,"dist_m":9.0}],"left_max":{"rel_m":74.4,"dist_m":9165},"right_max":{"rel_m":-34.3,"dist_m":6375}}]
  },
- "built_forms": {
-  "radius_m": 2000,
-  "osm_date": null,
-  "count": 614,
-  "with_height": 9,
-  "height_known_share": 0.015,
-  "by_side": {
-   "back": [],
-   "front": [],
-   "left": [
-    {
-     "osm_id": null,
-     "name": "هرم خفرع",
-     "height_m": 136.0,
-     "height_source": "osm_height",
-     "confidence": "high",
-     "dist_m": 483,
-     "angle_deg": 18.1,
-     "rel_top_m": 157.6,
-     "mountain": "坤",
-     "side": "left"
-    }
-   ],
-   "right": [
-    {
-     "osm_id": null,
-     "name": null,
-     "height_m": 30.2,
-     "height_source": "osm_height",
-     "confidence": "high",
-     "dist_m": 192,
-     "angle_deg": 6.6,
-     "rel_top_m": 22.1,
-     "mountain": "乙",
-     "side": "right"
-    },
-    {
-     "osm_id": null,
-     "name": "Pyramid of Meritites I",
-     "height_m": 30.0,
-     "height_source": "osm_height",
-     "confidence": "high",
-     "dist_m": 208,
-     "angle_deg": 5.9,
-     "rel_top_m": 21.4,
-     "mountain": "辰",
-     "side": "right"
-    }
-   ]
-  },
-  "host_building": {
-   "osm_id": null,
-   "name": "هرم خوفو",
-   "height_m": 138.8
-  },
-  "dem_layer": "dtm",
-  "min_angle_deg": 5.0
- }
+ "built_forms": {"radius_m":2000,"osm_date":"2027-01-01","query":"[out:json][timeout:180];(way(around:2000,29.9791,31.13424)[\"building\"];relation(around:2000,29.9791,31.13424)[\"building\"];);out body geom;","count":582,"with_height":36,"height_known_share":0.062,"by_side":{"back":[],"front":[],"left":[{"osm_id":"way/4420396","name":"هرم خفرع","height_m":136.0,"height_source":"osm_height","confidence":"high","height_kind":"historical","source_ref":null,"dist_m":483,"angle_deg":16.0,"rel_top_m":138.7,"mountain":"坤","side":"left"}],"right":[{"osm_id":"way/198032492","name":null,"height_m":30.2,"height_source":"osm_height","confidence":"high","height_kind":"historical","source_ref":null,"dist_m":192,"angle_deg":6.1,"rel_top_m":20.6,"mountain":"乙","side":"right"},{"osm_id":"way/219797724","name":"Pyramid of Meritites I","height_m":30.0,"height_source":"osm_height","confidence":"high","height_kind":"historical","source_ref":null,"dist_m":208,"angle_deg":5.7,"rel_top_m":20.6,"mountain":"辰","side":"right"}]},"host_building":{"osm_id":"way/4420397","name":"هرم خوفو","height_m":138.8,"height_source":"osm_height"},"dem_layer":"dtm","min_angle_deg":5.0,"ground_rule":"медиана земли в кольце 1–3 ячейки от контура"}
 }

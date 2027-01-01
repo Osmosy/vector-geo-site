@@ -156,3 +156,110 @@ def test_rebuild_from_saved_osm_is_same_file() -> None:
     assert json.dumps(first, sort_keys=True, ensure_ascii=False) == \
         json.dumps(second, sort_keys=True, ensure_ascii=False)
     assert len(first["features"]) == 1 and first["features"][0]["properties"]["height_m"] == 12.0
+
+
+# ── ревью #85: земля вокруг контура, дворы, досье, счёт, карта
+
+
+def _building_feature(cx, cy, half, inv, **props):
+    base = {"kind": "building", "name": "Дом", "osm_id": "way/9"}
+    base.update(props)
+    return {"type": "Feature", "properties": base,
+            "geometry": {"type": "LineString", "coordinates": square(cx, cy, half, inv)}}
+
+
+def test_ground_around_ignores_bump_under_house(tmp_path: Path) -> None:
+    """Бугор под домом (след сооружения) не поднимает основание: угол как на ровном месте."""
+    from pyproj import Transformer as Tr
+
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    pack = make_pack(tmp_path)
+    feat = _building_feature(X0, Y0 + 100.0, 10.0, inv, height="30", levels=None)
+    (pack / "buildings.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "radius_m": 2000, "features": [feat]}),
+        encoding="utf-8")
+    flat = buildings.build_forms(pack, grid=make_grid())
+    grid = make_grid()
+    # бугор 20 м под центром дома: одна-две ячейки вокруг (X0, Y0+100)
+    tr = Tr.from_crs("EPSG:4326", "EPSG:32636", always_xy=True)
+    tr_fwd = grid.transform
+    for row in range(grid.data.shape[0]):
+        for col in range(grid.data.shape[1]):
+            gx, gy = tr_fwd.c + col * tr_fwd.a, tr_fwd.f + row * tr_fwd.e
+            if math.hypot(gx - X0, gy - (Y0 + 100.0)) < 25:
+                grid.data[row, col] = 70.0
+    bump = buildings.build_forms(pack, grid=grid)
+    assert flat["by_side"]["front"][0]["angle_deg"] == pytest.approx(16.7, abs=0.1)
+    assert bump["by_side"]["front"][0]["angle_deg"] == pytest.approx(16.7, abs=0.1)
+
+
+def test_holes_kept_and_duplicates_removed() -> None:
+    outer = [{"lon": LON, "lat": LAT}, {"lon": LON + 0.001, "lat": LAT},
+             {"lon": LON + 0.001, "lat": LAT + 0.001}, {"lon": LON, "lat": LAT + 0.001},
+             {"lon": LON, "lat": LAT}]
+    inner = [{"lon": LON + 0.0003, "lat": LAT + 0.0003}, {"lon": LON + 0.0006, "lat": LAT + 0.0003},
+             {"lon": LON + 0.0006, "lat": LAT + 0.0006}, {"lon": LON + 0.0003, "lat": LAT + 0.0006},
+             {"lon": LON + 0.0003, "lat": LAT + 0.0003}]
+    payload = {"elements": [
+        {"type": "way", "id": 1, "tags": {"building": "yes"}, "geometry": outer},
+        {"type": "relation", "id": 2, "tags": {"building": "yes"},
+         "members": [{"type": "way", "ref": 1, "role": "outer", "geometry": outer},
+                     {"type": "way", "ref": 3, "role": "inner", "geometry": inner}]},
+    ]}
+    geo = buildings.to_geojson(payload, osm_date="2027-01-01", query_text="q", radius_m=2000)
+    assert len(geo["features"]) == 1
+    geom = geo["features"][0]["geometry"]
+    assert geom["type"] == "Polygon" and len(geom["coordinates"]) == 2      # двор сохранён
+    assert geo["osm_date"] == "2027-01-01" and geo["query"] == "q" and geo["radius_m"] == 2000
+
+
+def test_host_counted_together_with_others(tmp_path: Path) -> None:
+    from pyproj import Transformer as Tr
+
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    pack = make_pack(tmp_path)
+    feats = [_building_feature(X0, Y0, 30.0, inv, name="Свой дом", height="40", levels=None),
+             _building_feature(X0, Y0 + 100.0, 10.0, inv, name="Сосед", height="30", levels=None)]
+    (pack / "buildings.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "radius_m": 2000, "features": feats}),
+        encoding="utf-8")
+    block = buildings.build_forms(pack, grid=make_grid())
+    assert block["host_building"]["name"] == "Свой дом"
+    assert block["with_height"] == 2 and block["height_known_share"] == 1.0
+
+
+def test_literature_height_from_dossier(tmp_path: Path) -> None:
+    from pyproj import Transformer as Tr
+
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    pack = make_pack(tmp_path)
+    feat = _building_feature(X0, Y0 + 100.0, 10.0, inv, name="Пирамида", height=None,
+                             levels=None, osm_id="way/777")
+    (pack / "buildings.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "radius_m": 2000, "features": [feat]}),
+        encoding="utf-8")
+    (pack / "dossier").mkdir()
+    (pack / "dossier" / "heights.yaml").write_text(
+        "buildings:\n  - osm_id: way/777\n    height_m: 50\n    kind: original\n"
+        "    source: Petrie 1883\n", encoding="utf-8")
+    block = buildings.build_forms(pack, grid=make_grid())
+    row = block["by_side"]["front"][0]
+    assert row["height_m"] == 50.0 and row["height_source"] == "literature"
+    assert row["height_kind"] == "original" and row["source_ref"] == "Petrie 1883"
+
+
+def test_map_uses_only_parsed_height() -> None:
+    """height=1000 без height_m — штриховка, а не «высокий» дом."""
+    import geosite.cartography as cart
+
+    frame = cart.Frame(lat0=0.0, lon0=0.0, radius_m=200.0, x=0.0, y=0.0, side=400.0)
+    ring = [[0.0002, 0.0002], [0.0006, 0.0002], [0.0006, 0.0006], [0.0002, 0.0006],
+            [0.0002, 0.0002]]
+    geom = {"type": "Polygon", "coordinates": [ring]}
+    feats = [{"props": {"kind": "building", "height": "1000", "height_m": None}, "geom": geom},
+             {"props": {"kind": "building", "height": "100", "height_m": 100.0}, "geom": geom}]
+    svg, count, _ = cart._draw_buildings(frame, feats, uid="")
+    assert count == 2
+    assert "url(#hatch" in svg[0]
+    assert "url(#hatch" not in svg[1]
+    assert cart._height_fill(None).startswith("url(#hatch")

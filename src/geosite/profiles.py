@@ -222,6 +222,94 @@ def _stats(profile: list[tuple[float, float | None]], axis_id: str) -> dict:
     return out
 
 
+BAR_RADIUS_M = 25.0
+BAR_MAX_PER_AXIS = 24
+
+
+def _bars(pack_dir: Path, pack: dict, spec: dict, half_km: float, x0: float, y0: float,
+          conv: float, z0: float, grid, res: float, tr) -> list[dict]:
+    """Столбики домов: известная высота и не дальше 25 м от оси (А5).
+
+    Основание — земля вокруг контура (как в built_forms), а не рельеф на самой оси:
+    иначе пирамида или дом стояли бы на своём следе.
+    """
+    from .buildings import _ground_around, load_dossier_heights, parse_height
+    from shapely.geometry import Point, Polygon
+
+    src = pack_dir / "buildings.geojson"
+    if not src.exists():
+        src = pack_dir / "near.geojson"
+    if not src.exists():
+        return []
+    data = json.loads(src.read_text(encoding="utf-8"))
+    dossier = load_dossier_heights(pack_dir)
+    az = math.radians(spec["to_deg"] + (conv or 0.0))
+    ux, uy = math.sin(az), math.cos(az)
+    out: list[dict] = []
+    for f in data.get("features") or []:
+        props = f.get("properties") or {}
+        if props.get("kind") != "building":
+            continue
+        info = parse_height({"height": props.get("height"), "levels": props.get("levels"),
+                             "roof:height": props.get("roof:height"),
+                             "roof:levels": props.get("roof:levels")})
+        if props.get("height_m") is not None:
+            info["height_m"] = props["height_m"]
+        source = props.get("height_source", "osm_height" if info["height_m"] else "unknown")
+        for item in dossier:
+            if ((item.get("osm_id") and item.get("osm_id") == props.get("osm_id"))
+                    or (item.get("name") and item.get("name") == props.get("name"))) \
+                    and item.get("height_m") is not None:
+                info["height_m"] = round(float(item["height_m"]), 1)
+                source = "literature"
+                break
+        if info["height_m"] is None:
+            continue
+        geom = f.get("geometry") or {}
+        if geom.get("type") == "Polygon":
+            outer = geom["coordinates"][0]
+        elif geom.get("type") == "MultiPolygon":
+            outer = geom["coordinates"][0][0]
+        elif geom.get("type") == "LineString":
+            outer = geom["coordinates"]
+        else:
+            continue
+        if len(outer) < 3:
+            continue
+        ring = outer if len(outer) >= 4 and outer[0] == outer[-1] else outer + [outer[0]]
+        site = pack.get("site") or {}
+        if site.get("lat") is not None:
+            try:                                       # host_building: точка внутри дома
+                if Polygon(ring).contains(Point(site["lon"], site["lat"])):
+                    continue
+            except Exception:                          # noqa: BLE001
+                pass
+        ring_utm = [tr.transform(x, y) for x, y in ring]
+        best = None
+        for vx, vy in ring_utm:
+            dx, dy = vx - x0, vy - y0
+            along = dx * ux + dy * uy
+            perp = abs(dx * uy - dy * ux)
+            if best is None or perp < best[1]:
+                best = (along, perp)
+        if best is None or best[1] > BAR_RADIUS_M:
+            continue
+        s_m = best[0]
+        if abs(s_m) > half_km * 1000:
+            continue
+        ground = _ground_around(grid, ring_utm, res)
+        if ground is None:
+            continue
+        out.append({"s_m": round(s_m), "base_rel_m": round(ground - z0, 1),
+                    "top_rel_m": round(ground + info["height_m"] - z0, 1),
+                    "height_m": info["height_m"], "height_source": source,
+                    "name": props.get("name"), "dist_m": round(best[1], 1)})
+    # плотная застройка: до 24 самых высоких на ось, иначе столбики закрывают линию земли
+    if len(out) > BAR_MAX_PER_AXIS:
+        out = sorted(out, key=lambda b: -b["height_m"])[:BAR_MAX_PER_AXIS]
+    return sorted(out, key=lambda b: b["s_m"])
+
+
 def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None,
                 source_res: float | None = None) -> dict:
     """Блок `profiles` из готовой сетки DTM (для тестов — своя синтетическая сетка)."""
@@ -263,6 +351,8 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
                 "relief_m": st["relief_m"],
                 "within_noise": st["relief_m"] < threshold,
                 "crossings": _crossings(pack_dir, grid, pack, spec, half_km, x0, y0, conv),
+                "buildings": _bars(pack_dir, pack, spec, half_km, x0, y0, conv, z0, grid,
+                                   grid_res, transformer),
             }
             k_a, k_b = st["keys"]
             a, b = st["a"], st["b"]

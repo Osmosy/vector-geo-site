@@ -1,0 +1,1 @@
+[out:json][timeout:180];(way(around:2000,29.9791,31.13424)["building"];relation(around:2000,29.9791,31.13424)["building"];);out body geom;

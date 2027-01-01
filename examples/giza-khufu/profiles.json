@@ -29,6 +29,26 @@
      "side": "front"
     }
    ],
+   "buildings": [
+    {
+     "s_m": 1090,
+     "base_rel_m": -44.8,
+     "top_rel_m": -20.8,
+     "height_m": 24.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 16.8
+    },
+    {
+     "s_m": 1121,
+     "base_rel_m": -44.5,
+     "top_rel_m": -29.5,
+     "height_m": 15.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 11.1
+    }
+   ],
    "back_max": {
     "rel_m": 6.4,
     "dist_m": 1245
@@ -1125,6 +1145,17 @@
      "name": "Tereet Al-Mansureya",
      "dist_m": 927,
      "side": "right"
+    }
+   ],
+   "buildings": [
+    {
+     "s_m": 169,
+     "base_rel_m": -9.6,
+     "top_rel_m": 20.6,
+     "height_m": 30.2,
+     "height_source": "osm_height",
+     "name": null,
+     "dist_m": 9.0
     }
    ],
    "left_max": {
@@ -2247,6 +2278,26 @@
      "name": "без названия",
      "dist_m": 6423,
      "side": "front"
+    }
+   ],
+   "buildings": [
+    {
+     "s_m": 1090,
+     "base_rel_m": -44.8,
+     "top_rel_m": -20.8,
+     "height_m": 24.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 16.8
+    },
+    {
+     "s_m": 1121,
+     "base_rel_m": -44.5,
+     "top_rel_m": -29.5,
+     "height_m": 15.0,
+     "height_source": "osm_levels",
+     "name": null,
+     "dist_m": 11.1
     }
    ],
    "back_max": {
@@ -7647,6 +7698,17 @@
      "name": "Нил",
      "dist_m": 9254,
      "side": "right"
+    }
+   ],
+   "buildings": [
+    {
+     "s_m": 169,
+     "base_rel_m": -9.6,
+     "top_rel_m": 20.6,
+     "height_m": 30.2,
+     "height_source": "osm_height",
+     "name": null,
+     "dist_m": 9.0
     }
    ],
    "left_max": {

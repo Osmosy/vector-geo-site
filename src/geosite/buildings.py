@@ -158,33 +158,95 @@ def _rings(el: dict) -> list[list[list[float]]]:
     return out
 
 
-def to_geojson(payload: dict, *, osm_date: str = "") -> dict:
-    """Элементы Overpass → FeatureCollection зданий с уже разобранной высотой."""
+def _outer_and_holes(el: dict) -> list[tuple[list, list]]:
+    """(внешнее кольцо, внутренние кольца) для way и relation-мультиполигона."""
+    geom = el.get("geometry")
+    if geom:
+        ring = [[pt["lon"], pt["lat"]] for pt in geom if "lon" in pt]
+        return [(ring, [])] if len(ring) >= 3 else []
+    outers: list[list] = []
+    holes: list[list] = []
+    for member in el.get("members") or []:
+        pts = [[pt["lon"], pt["lat"]] for pt in (member.get("geometry") or []) if "lon" in pt]
+        if len(pts) < 3:
+            continue
+        (holes if member.get("role") == "inner" else outers).append(pts)
+    if not outers:
+        return []
+    polys = []
+    for outer in outers:
+        my_holes = [h for h in holes if _point_in_ring(h[0], outer)]
+        polys.append((outer, my_holes))
+    return polys
+
+
+def _point_in_ring(pt: list[float], ring: list[list[float]]) -> bool:
+    x, y = pt
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if ((yi > y) != (yj > y)) and (x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi):
+            inside = not inside
+        j = i
+    return inside
+
+
+def _ring_key(ring: list[list[float]]) -> tuple:
+    return tuple((round(c[0], 6), round(c[1], 6)) for c in ring[:4])
+
+
+def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = None,
+               radius_m: int = RADIUS_M) -> dict:
+    """Элементы Overpass → FeatureCollection: дворы сохраняются, повторы убираются."""
     features: list[dict] = []
-    for el in sorted(payload.get("elements") or [], key=lambda e: (e.get("type", ""), e.get("id", 0))):
+    seen_ids: set[str] = set()
+    seen_rings: set[tuple] = set()
+    # relation раньше way: контур с двором важнее отдельной линии того же контура
+    order = sorted(payload.get("elements") or [],
+                   key=lambda e: (0 if e.get("type") == "relation" else 1, e.get("id", 0)))
+    for el in order:
         tags = el.get("tags") or {}
         cls = tags.get("building")
         if cls in EXCLUDE or not cls:
             continue
-        rings = [r for r in _rings(el) if len(r) >= 3]
-        if not rings:
+        oid = f'{el.get("type")}/{el.get("id")}'
+        if oid in seen_ids:
             continue
+        polys = [p for p in _outer_and_holes(el) if len(p[0]) >= 3]
+        if not polys:
+            continue
+        polys = [p for p in polys if _ring_key(p[0]) not in seen_rings]
+        if not polys:
+            continue
+        for outer, _ in polys:
+            seen_rings.add(_ring_key(outer))
+        seen_ids.add(oid)
         props: dict[str, Any] = {
             "kind": "building", "class": cls, "name": tags.get("name"),
             "height": tags.get("height"), "levels": tags.get("building:levels"),
             "roof:height": tags.get("roof:height"), "roof:levels": tags.get("roof:levels"),
-            "osm_id": f'{el.get("type")}/{el.get("id")}',
+            "historic": tags.get("historic"), "osm_id": oid,
         }
         props.update(parse_height({"height": tags.get("height"),
                                    "levels": tags.get("building:levels"),
                                    "roof:height": tags.get("roof:height"),
                                    "roof:levels": tags.get("roof:levels")}))
-        features.append({"type": "Feature", "properties": props,
-                         "geometry": {"type": "Polygon", "coordinates": rings[0]}}
-                        if len(rings) == 1 else
-                        {"type": "Feature", "properties": props,
-                         "geometry": {"type": "MultiPolygon", "coordinates": [[r] for r in rings]}})
-    return {"type": "FeatureCollection", "osm_date": osm_date, "features": features}
+        # историческая постройка: высота в OSM может быть исходной, а не нынешней
+        props["height_kind"] = "historical" if tags.get("historic") else "current"
+        if len(polys) == 1:
+            outer, holes = polys[0]
+            geometry = {"type": "Polygon", "coordinates": [outer] + holes}
+        else:
+            geometry = {"type": "MultiPolygon",
+                        "coordinates": [[outer] + holes for outer, holes in polys]}
+        features.append({"type": "Feature", "properties": props, "geometry": geometry})
+    out = {"type": "FeatureCollection", "osm_date": osm_date, "radius_m": int(radius_m),
+           "features": features}
+    if query_text:
+        out["query"] = query_text
+    return out
 
 
 def collect(pack_dir: Path, *, allow_network: bool = True) -> dict:
@@ -194,9 +256,11 @@ def collect(pack_dir: Path, *, allow_network: bool = True) -> dict:
     site = pack["site"]
     payload = fetch_raw(site["lat"], site["lon"], RADIUS_M, allow_network=allow_network)
     date = ((payload.get("osm3s") or {}).get("timestamp_osm_base") or "")[:10]
-    geo = to_geojson(payload, osm_date=date)
+    q = query(site["lat"], site["lon"], RADIUS_M)
+    geo = to_geojson(payload, osm_date=date, query_text=q, radius_m=RADIUS_M)
     (pack_dir / "buildings.geojson").write_text(
         json.dumps(geo, ensure_ascii=False) + "\n", encoding="utf-8")
+    (pack_dir / "buildings.osm-query.txt").write_text(q + "\n", encoding="utf-8")
     return geo
 
 
@@ -246,10 +310,71 @@ def _side(azimuth: float, facing: float | None) -> str:
     return "left"
 
 
+def _ground_around(grid, ring_utm, res: float) -> float | None:
+    """Земля вокруг контура: медиана точек в кольце 1–2 ячейки от стены.
+
+    Центр контура не годится для исторических объектов: в рельефе там сидит след
+    сооружения (пирамида на 21 м выше плато), и высота дома сложилась бы дважды.
+    """
+    from shapely.geometry import Point, Polygon
+
+    poly = Polygon(ring_utm)
+    if not poly.is_valid:
+        poly = poly.buffer(0)
+    band = poly.buffer(2.5 * res).difference(poly.buffer(0.5 * res))
+    if band.is_empty:
+        return _bilinear(grid, poly.centroid.x, poly.centroid.y)
+    minx, miny, maxx, maxy = band.bounds
+    step = max(res / 3.0, 5.0)
+    vals: list[float] = []
+    y = miny
+    while y <= maxy:
+        x = minx
+        while x <= maxx:
+            if band.contains(Point(x, y)):
+                v = _bilinear(grid, x, y)
+                if v is not None:
+                    vals.append(v)
+            x += step
+        y += step
+    if not vals:
+        return _bilinear(grid, poly.centroid.x, poly.centroid.y)
+    vals.sort()
+    return vals[len(vals) // 2]
+
+
+def load_dossier_heights(pack_dir: Path) -> list[dict]:
+    """Высоты из досье (`dossier/heights.yaml`): текст, ссылка, исходная или нынешняя."""
+    path = Path(pack_dir) / "dossier" / "heights.yaml"
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8")
+    try:
+        import yaml
+        data = yaml.safe_load(text) or {}
+        items = data.get("buildings") if isinstance(data, dict) else []
+        return list(items or [])
+    except Exception:                                  # noqa: BLE001 — простой разбор без yaml
+        out: list[dict] = []
+        cur: dict | None = None
+        for line in text.splitlines():
+            if line.strip().startswith("- "):
+                if cur:
+                    out.append(cur)
+                cur = {}
+                line = line.strip()[2:]
+            if cur is not None and ":" in line:
+                k, v = line.split(":", 1)
+                cur[k.strip()] = v.strip().strip('"')
+        if cur:
+            out.append(cur)
+        return out
+
+
 def build_forms(pack_dir: Path, *, grid=None) -> dict:
-    """Блок `built_forms`: земля под контуром + высота дома → превышение и угол."""
+    """Блок `built_forms`: земля вокруг контура + высота дома → превышение и угол."""
     from pyproj import Transformer
-    from shapely.geometry import Point, Polygon, MultiPolygon
+    from shapely.geometry import Point, Polygon
 
     pack_dir = Path(pack_dir)
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
@@ -258,17 +383,18 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
     if not src.exists():
         src = pack_dir / "near.geojson"
     data = json.loads(src.read_text(encoding="utf-8"))
+    radius = int(data.get("radius_m") or RADIUS_M)
     feats = [f for f in data.get("features") or []
-
              if (f.get("properties") or {}).get("kind") == "building"]
-    site_res = float(((pack.get("files") or {}).get("dtm") or {}).get("source_resolution_m") or 30.0)
     land_layer = getattr(grid, "kind", "dtm") if grid is not None else "dtm"
     has_land = land_layer == "dtm" and grid is not None
+    res = float(getattr(grid, "resolution_m", 30.0) or 30.0)
     z0 = site.get("elev_m")
     tr = Transformer.from_crs("EPSG:4326", f"EPSG:{site['utm_epsg']}", always_xy=True)
     x0, y0 = tr.transform(site["lon"], site["lat"])
     facing = (pack.get("orientation") or {}).get("facing_true_deg")
     sectors = pack.get("sectors") or []
+    dossier = load_dossier_heights(pack_dir)
 
     by_side: dict[str, list[dict]] = {"back": [], "front": [], "left": [], "right": []}
     host = None
@@ -278,63 +404,86 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
         info = parse_height({"height": props.get("height"), "levels": props.get("levels"),
                              "roof:height": props.get("roof:height"),
                              "roof:levels": props.get("roof:levels")})
+        kind = props.get("height_kind") or ("historical" if props.get("historic") else "current")
+        source_ref = None
         if props.get("height_m") is not None:
             info["height_m"] = props["height_m"]
             info["height_source"] = props.get("height_source", "osm_height")
+        for item in dossier:
+            same = ((item.get("osm_id") and item.get("osm_id") == props.get("osm_id"))
+                    or (item.get("name") and item.get("name") == props.get("name")))
+            if same and item.get("height_m") is not None:
+                info = {"height_m": round(float(item["height_m"]), 1),
+                        "height_source": "literature", "confidence": "high", "reason": None}
+                kind = str(item.get("kind") or kind)
+                source_ref = str(item.get("source") or "")
+                break
         geom = f.get("geometry") or {}
         if geom.get("type") == "Polygon":
             outer = geom["coordinates"][0]
         elif geom.get("type") == "MultiPolygon":
             outer = geom["coordinates"][0][0]
         elif geom.get("type") == "LineString":
-            outer = geom["coordinates"]           # кольцо контуром, как в near.geojson
+            outer = geom["coordinates"]
         else:
             continue
         if len(outer) < 3:
             continue
-        lon_c, lat_c = _centroid(outer)
-        cx, cy = tr.transform(lon_c, lat_c)
-        dist = math.hypot(cx - x0, cy - y0)
-        if dist > RADIUS_M:
-            continue
-        # точка 穴 внутри контура — это host_building, из 砂 исключается
+        ring = outer if len(outer) >= 4 and outer[0] == outer[-1] else outer + [outer[0]]
+        ring_utm = [tr.transform(x, y) for x, y in ring]
         try:
-            ring = outer if len(outer) >= 4 and outer[0] == outer[-1] else outer + [outer[0]]
+            c = Polygon(ring_utm).centroid
+            cx, cy = float(c.x), float(c.y)
+        except Exception:                              # noqa: BLE001
+            cx, cy = _centroid(outer)
+            cx, cy = tr.transform(cx, cy)
+        dist = math.hypot(cx - x0, cy - y0)
+        if dist > radius:
+            continue
+        try:
             inside = Polygon(ring).contains(Point(site["lon"], site["lat"]))
         except Exception:                              # noqa: BLE001
             inside = False
+        known = info["height_m"] is not None
+        if known:
+            with_height += 1
         if inside:
             host = {"osm_id": props.get("osm_id"), "name": props.get("name"),
-                    "height_m": info["height_m"]}
+                    "height_m": info["height_m"], "height_source": info["height_source"]}
             continue
-        if info["height_m"] is None:
+        if not known:
             continue
-        with_height += 1
         az = math.degrees(math.atan2(cx - x0, cy - y0)) % 360
-        ground = _bilinear(grid, cx, cy) if has_land else None
+        ground = _ground_around(grid, ring_utm, res) if has_land else None
         rel_top = angle = None
         if ground is not None and z0 is not None:
-            rel_top = round(ground + info["height_m"] - float(z0), 1)
-            angle = round(math.degrees(math.atan2(ground + info["height_m"] - float(z0), dist)), 1)
+            top = ground + info["height_m"]
+            rel_top = round(top - float(z0), 1)
+            angle = round(math.degrees(math.atan2(top - float(z0), dist)), 1)
         side = _side(az, facing)
         row = {"osm_id": props.get("osm_id"), "name": props.get("name"),
                "height_m": info["height_m"], "height_source": info["height_source"],
-               "confidence": info["confidence"], "dist_m": round(dist),
-               "angle_deg": angle, "rel_top_m": rel_top,
+               "confidence": info["confidence"], "height_kind": kind,
+               "source_ref": source_ref,
+               "dist_m": round(dist), "angle_deg": angle, "rel_top_m": rel_top,
                "mountain": _mountain_of(sectors, az), "side": side}
         if side in by_side and angle is not None and angle >= MIN_ANGLE_DEG:
             by_side[side].append(row)
     for side in by_side:
         by_side[side].sort(key=lambda r: -(r.get("angle_deg") or 0))
         by_side[side] = by_side[side][:TOP_PER_SIDE]
-    block = {"radius_m": RADIUS_M, "osm_date": data.get("osm_date"),
+    block = {"radius_m": radius, "osm_date": data.get("osm_date"),
+             "query": (data.get("query") or "")[:400],
              "count": len(feats), "with_height": with_height,
              "height_known_share": round(with_height / len(feats), 3) if feats else 0.0,
              "by_side": by_side, "host_building": host,
              "dem_layer": land_layer if has_land else "dsm",
-             "min_angle_deg": MIN_ANGLE_DEG}
+             "min_angle_deg": MIN_ANGLE_DEG,
+             "ground_rule": "медиана земли в кольце 1–3 ячейки от контура"}
     if not has_land:
         block["note"] = "только DSM — высота земли неизвестна, rel_top_m и angle_deg не считались"
+    ref_note = ((pack.get("quality") or {}).get("reference_note")
+                or (pack.get("site") or {}).get("elev_note"))
     pack["built_forms"] = block
     from .pack import _dump_pack
     (pack_dir / "site_pack.json").write_text(_dump_pack(pack) + "\n", encoding="utf-8")
