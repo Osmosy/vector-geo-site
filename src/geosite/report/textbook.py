@@ -23,9 +23,12 @@ def _fmt(value: Any) -> str:
     if isinstance(value, bool) or value is None:
         return "да" if value is True else "нет" if value is False else "—"
     if isinstance(value, float):
-        text = f"{value:.1f}" if abs(value) < 1000 else f"{value:.0f}"
-        return text.rstrip("0").rstrip(".").replace(".", ",")
-    return str(value)
+        # нули срезаются только в дробной части: 1730.0 → «1730», а не «173»
+        text = f"{value:.6f}"
+        if "." in text:
+            text = text.rstrip("0").rstrip(".")
+        return text.replace(".", ",").replace("-", "−")
+    return str(value).replace("-", "−") if isinstance(value, int) and value < 0 else str(value)
 
 
 def flatten(pack: dict, prefix: str = "") -> dict[str, str]:

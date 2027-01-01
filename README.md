@@ -225,7 +225,7 @@ Fleet — 404.2 м, `hidden_share 0.93`, `visible: false` (暗水), 7 куско
 ## Тесты
 
 ```bash
-python -m pytest -q -m "not network and not slow"   # быстрый прогон: 354 passed, ~1:55
+python -m pytest -q -m "not network and not slow"   # быстрый прогон: 359 passed, ~1:47
 python -m pytest -q -m "not network and slow"       # медленные (139), отдельно
 # В CI test_golden.py вынесен в задачу golden и из шага медленных тестов исключён
 # (`--ignore=tests/test_golden.py`), чтобы не прогоняться дважды.

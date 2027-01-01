@@ -19,16 +19,16 @@
   "sea_in_ring": false
  },
  "orientation": {
-  "facing_true_deg": 105.0,
+  "facing_true_deg": 0.0,
   "declination_deg": 4.766,
   "declination_year": 2026.92,
   "declination_horizontal_nt": 31182.0,
   "declination_confidence": "high",
-  "facing_mag_deg": 100.2,
-  "facing_mountain": "乙",
-  "sitting_mountain": "辛",
-  "source": "model",
-  "confidence": "low",
+  "facing_mag_deg": 355.2,
+  "facing_mountain": "子",
+  "sitting_mountain": "午",
+  "source": "user_compass",
+  "confidence": "high",
   "near_boundary": false
  },
  "chart_year": {
@@ -1650,26 +1650,26 @@
  "four_spirits": {
   "dem_layer": "dtm",
   "back": {
-   "rel_elev_m": 97.4,
-   "dist_km": 7.45,
-   "continuity": 0.96
+   "rel_elev_m": 46.9,
+   "dist_km": 7.61,
+   "continuity": 0.75
   },
   "front": {
-   "rel_elev_m": -33.5,
-   "dist_km": 2.94,
-   "continuity": 0.0
+   "rel_elev_m": 47.7,
+   "dist_km": 7.96,
+   "continuity": 0.12
   },
   "left": {
+   "rel_elev_m": 97.4,
+   "dist_km": 7.45,
+   "continuity": 1.0
+  },
+  "right": {
    "rel_elev_m": -20.4,
    "dist_km": 5.17,
    "continuity": 0.0
   },
-  "right": {
-   "rel_elev_m": 46.9,
-   "dist_km": 7.61,
-   "continuity": 0.92
-  },
-  "left_vs_right": -67.3
+  "left_vs_right": 117.8
  },
  "dragon_vein": {
   "dem_layer": "dtm",
@@ -2903,7 +2903,6 @@
   ],
   "notes": [
    "приливность не определена у 1 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)",
-   "модель: спина к 辛 (97.4 м)",
    "год постройки не указан: карта считается для текущего года",
    "рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)"
   ],
@@ -2939,7 +2938,7 @@
    "license": "CC BY 4.0",
    "resolution_m": 10.0,
    "tile": "N27E030",
-   "cached": false
+   "cached": true
   },
   "dem": {
    "source": "copernicus",

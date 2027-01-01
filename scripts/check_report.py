@@ -173,6 +173,42 @@ def cjk_missing(source: str, font: Path) -> list[str]:
     return sorted(ch for ch in used if ord(ch) not in cmap)
 
 
+FACADE_ROW = re.compile(r"<td>Фасад</td><td[^>]*>\s*([\u2212\-]?\d+(?:,\d+)?)°")
+SPIRIT_ROW = re.compile(r"<td>(тыл|фасад|лев|прав)[^<]*</td><td[^>]*>\s*([\u2212\-]?\d+(?:,\d+)?) м")
+TEXT_WORDS = {
+    "слева": "лев", "справа": "прав", "сзади": "тыл", "перед фасадом": "фасад",
+}
+
+
+def _num(text: str) -> float:
+    return float(text.replace("\u2212", "-").replace(",", "."))
+
+
+def text_table_conflicts(source: str) -> list[str]:
+    """Числа в тексте против таблиц: фасад и четыре стража (R1.2, R6.11).
+
+    Ищет в тексте «фасад N°» и «слева … подъём X м», сверяет с таблицей «Объект»
+    и «Четыре стража». Расхождение — замечание, а не молчаливый отчёт.
+    """
+    plain = re.sub(r"<[^>]+>", " ", re.sub(r"<svg\b.*?</svg>", " ", source, flags=re.S))
+    plain = re.sub(r"\s+", " ", plain)
+    out: list[str] = []
+    facade = FACADE_ROW.search(source)
+    if facade:
+        want = _num(facade.group(1))
+        for hit in re.findall(r"фасад\s+([\u2212\-]?\d+(?:,\d+)?)°", plain, flags=re.I):
+            if abs(_num(hit) - want) > 0.051:
+                out.append(f"текст: фасад {hit}°, таблица: {facade.group(1)}°")
+    rows = {name: _num(val) for name, val in SPIRIT_ROW.findall(source)}
+    for word, key in TEXT_WORDS.items():
+        if key not in rows:
+            continue
+        for m in re.finditer(word + r"[^.]{0,80}?подъём\s+([\u2212\-]?\d+(?:,\d+)?) м", plain, flags=re.I):
+            if abs(_num(m.group(1)) - rows[key]) > 0.051:
+                out.append(f"текст: {word} подъём {m.group(1)} м, таблица ({key}): {rows[key]:g} м")
+    return out
+
+
 def main(argv: list[str]) -> int:
     path = Path(argv[1] if len(argv) > 1 else "docs/etalon/index.html")
     if not path.exists():
@@ -199,6 +235,12 @@ def main(argv: list[str]) -> int:
         for t in frames[:4]:
             print(f"    ✗ {t}")
         bad += len(res["clashes"]) + len(res["outside_plot"]) + len(frames)
+
+    conflicts = text_table_conflicts(source) if path.suffix.lower() in (".html", ".htm") else []
+    print(f"  текст против таблиц: {'чисто' if not conflicts else 'РАСХОЖДЕНИЕ'}")
+    for c in conflicts[:6]:
+        print(f"    ✗ {c}")
+    bad += len(conflicts)
 
     dup = duplicate_ids(blocks)
     is_html = path.suffix.lower() in (".html", ".htm")

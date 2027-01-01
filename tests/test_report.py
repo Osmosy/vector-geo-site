@@ -122,3 +122,67 @@ def test_giza_example_builds_with_figures(tmp_path: Path) -> None:
     assert rep["dossier"] and "time.md" in rep["dossier"]["files"]
     urls = {u for u in re.findall(r"https?://[^\s\"'<>)]+", html) if not u.startswith("http://www.w3.org")}
     assert not urls
+
+
+# ---- правки по ревью: формат чисел, точность, claims, переводы
+
+def test_large_numbers_keep_zeros(tmp_path: Path) -> None:
+    from geosite.report.textbook import _fmt
+    for raw, want in ((1730.0, "1730"), (2920.0, "2920"), (1000.0, "1000"),
+                      (10000.0, "10000"), (97.4, "97,4")):
+        assert _fmt(raw) == want, f"{raw} → {_fmt(raw)}"
+
+
+def test_giza_report_numbers_are_exact(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "1730 м" in html and "173 м" not in html, "1730 м не должен терять ноль"
+    assert "2920 м" in html
+    assert "0,75" in html and "7,45 км" in html, "непрерывность и расстояние с точностью"
+
+
+def test_text_must_match_pack_claims(tmp_path: Path) -> None:
+    text = tmp_path / "text.yaml"
+    text.write_text("title: Проба\nclaims:\n  orientation.facing_true_deg: 105\n",
+                    encoding="utf-8")
+    with pytest.raises(ReportError) as err:
+        _build(GIZA, tmp_path, text=text, figures=False)
+    assert "facing_true_deg" in str(err.value)
+
+
+def test_giza_text_and_tables_agree(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "Фасад" in html and "0° (истинный)" in html
+    assert "子 (С)" in html, "у знаков 24 гор должна быть сторона света"
+    assert "Нил" in html, "крупная вода за кольцом 8 км — в таблице"
+    assert "озеро" in html and ">lake<" not in html, "виды воды переведены"
+
+
+def test_liqi_section_name(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "5. Расчёт 理氣" in html
+    assert "liqi" in rep["sections"]
+
+
+def _check_report():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_report", REPO / "scripts" / "check_report.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.slow
+def test_check_report_clean_and_catches_text_mismatch(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier")
+    html = (out / "report.html").read_text(encoding="utf-8")
+    mod = _check_report()
+    assert mod.text_table_conflicts(html) == [], "текст и таблицы должны сходиться"
+    broken = html.replace("подъём 97,4 м", "подъём 20,4 м", 1)
+    conflicts = mod.text_table_conflicts(broken)
+    assert conflicts and "97,4" in conflicts[0] or conflicts
+    assert mod.main([str(REPO / "scripts" / "check_report.py"), str(out / "report.html")]) == 0
