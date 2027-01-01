@@ -313,10 +313,13 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if (pack.get("site") or {}).get("convergence_deg") is not None:
             parts.append('<p class="meta">Азимуты истинные; сходимость меридианов '
                          f'{_num(pack["site"]["convergence_deg"], 2)}° учтена.</p>')
-        relief_by_half: dict[float, float] = {}
+        bounds_by_half: dict[float, tuple[float, float]] = {}
         for a in axes:
             k = a.get("half_km") or 0.0
-            relief_by_half[k] = max(relief_by_half.get(k, 0.0), a.get("relief_m") or 0.0)
+            rels = [r for _, r in a.get("_profile") or [] if r is not None] + [0.0]
+            lo, hi = min(rels), max(rels)
+            old = bounds_by_half.get(k)
+            bounds_by_half[k] = (min(lo, old[0]), max(hi, old[1])) if old else (lo, hi)
         p_diff = None
         if block.get("point_elev_m") is not None and block.get("reference_elev_m") is not None:
             p_diff = abs(float(block["point_elev_m"]) - float(block["reference_elev_m"]))
@@ -333,7 +336,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
                      else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
             parts.append(profiles_view.profile_widget(
-                a, title, relief=relief_by_half.get(a.get("half_km") or 0.0),
+                a, title, bounds=bounds_by_half.get(a.get("half_km") or 0.0),
                 reference=block.get("reference_elev_m"), point=block.get("point_elev_m")))
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")

@@ -174,8 +174,11 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
     merged: list[dict] = []
     for c in sorted(out, key=lambda c: c["dist_m"]):
         for m in merged:
-            if abs(m["dist_m"] - c["dist_m"]) <= 30 and m["side"] == c["side"]:
-                if (m.get("name") == "без названия" and c.get("name") != "без названия"):
+            same_place = abs(m["dist_m"] - c["dist_m"]) <= 30 and m["side"] == c["side"]
+            names_fit = (m.get("name") == c.get("name")
+                         or m.get("name") == "без названия" or c.get("name") == "без названия")
+            if same_place and names_fit:
+                if m.get("name") == "без названия":
                     m["name"] = c["name"]
                 break
         else:

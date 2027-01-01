@@ -223,3 +223,53 @@ def test_step_and_threshold_come_from_grid(tmp_path: Path) -> None:
     block = profiles.build_block(pack, grid, halves=(2.0,), source_res=30.0)
     assert block["step_m"] == 15.0, "сетка 30 м → шаг 15 м, а не 1 м"
     assert block["noise_threshold_m"] == 6.0
+
+
+# ---- правки по ревью #84 (шестой заход): первый коммит PR 3
+
+
+def test_crossings_with_different_names_are_not_merged(tmp_path: Path) -> None:
+    """Два разных объекта на одной дистанции — две строки; сливаются только совпадающие имена."""
+    from shapely.geometry import LineString, mapping
+    from pyproj import Transformer as Tr
+
+    pack = make_pack(tmp_path, facing=180.0)
+    grid = make_grid(0.0, 0.0)
+    inv = Tr.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    feats = []
+    for offset, name in ((0, "Canal A"), (5, "River B")):
+        lon1, lat1 = inv.transform(X0 + 1000 + offset, Y0 - 2000)
+        lon2, lat2 = inv.transform(X0 + 1000 + offset, Y0 + 2000)
+        feats.append({"type": "Feature", "properties": {"kind": "canal", "name": name,
+                                                         "name_en": name},
+                      "geometry": mapping(LineString([(lon1, lat1), (lon2, lat2)]))})
+    (pack / "water.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": feats}), encoding="utf-8")
+    block = profiles.build_block(pack, grid, halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "dragon_tiger")
+    names = sorted(c["name"] for c in axis["crossings"])
+    assert names == ["Canal A", "River B"], names
+
+
+def test_svg_bounds_include_zero_line(tmp_path: Path) -> None:
+    """Общие границы рисунка включают ноль: иначе ноль у осей на разной высоте."""
+    from geosite.report import profiles_view
+
+    entry = {"id": "back_front", "half_km": 2.0, "labels": ["тыл", "фасад"],
+             "relief_m": 30.0,
+             "_profile": [[-2000, 60.0], [-1000, 70.0], [0, 0.0], [1000, 40.0], [2000, 30.0]]}
+    svg = profiles_view.axis_svg(entry, bounds=(-100.0, 100.0))
+    # нулевая линия при границах (-100, 100) — середина поля: 26 + (100/200)*164 = 108
+    assert 'y1="108.0"' in svg, svg[:200]
+
+
+def test_long_water_name_gets_ellipsis(tmp_path: Path) -> None:
+    entry = {"id": "back_front", "half_km": 2.0, "labels": ["тыл", "фасад"], "relief_m": 10.0,
+             "crossings": [{"kind": "canal", "name": "Очень длинное название канала имени кого-то",
+                            "dist_m": 500, "side": "front"}],
+             "_profile": [[-1000, 0.0], [0, 0.0], [1000, 5.0]]}
+    from geosite.report import profiles_view
+
+    svg = profiles_view.axis_svg(entry)
+    assert "…" in svg
+    assert "Очень длинное название ка" not in svg or "…" in svg
