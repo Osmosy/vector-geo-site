@@ -151,6 +151,7 @@ geosite pack  "51.5138, -0.0984" --facing 180 --year 2018
 | Мир, живые прогоны | что ломается вне Европы: отношения OSM, море в кольце, пустые кольца, дно океана — [docs/calc/world_smoke.md](docs/calc/world_smoke.md) |
 | Мир | имена любой письменности, сезонная вода, приливы по берегу, разреженный OSM и HydroRIVERS — [docs/calc/world_water.md](docs/calc/world_water.md) |
 | Силуэт воды | `geosite silhouette "<место>" --radius 2|5|10|25|50 [--cell 10]` — маска воды 0/1 (шаг `--cell`, по умолчанию 30 м; < 10 м — OSM основной), SVG (вода тёмным, суша светлым, линейка и север), острова, сводка; источники WorldCover 10 м, полигоны OSM (запрос сам) и контуры моря natural=bay, правило согласия как у моря — [docs/calc/silhouette.md](docs/calc/silhouette.md) |
+| Отчёт по объекту | `geosite report --pack <каталог> --out <каталог> [--text text.yaml] [--dossier dossier/] [--pdf] [--no-view3d]` — `report.html` без внешних запросов (шаблон v1.3), `report.json` с перечнем рисунков, sha256 пакета и текста, `fonts/`; числа и рисунки из пакета, выводы из `text.yaml` (`{{ путь.в.пакете }}`), без текста — строка «толкование не подготовлено» — [docs/calc/report.md](docs/calc/report.md) |
 | Острова | суша, окружённая водой в круге 8 км: площадь, длина, вытянутость, азимут оси, `ring_of` (какие воды вокруг), роль по геометрии (`in_channel`, `at_mouth`, `offshore`) и флаг искусственного разреза 15 м; инвариант I-16 — `tests/test_islands.py` |
 | Проект QGIS | `geosite qgis site_pack.json` кладёт рядом с пакетом `site.qgz`: кольца, 24 сектора, вода, стороны, солнце, ближайшая вода по видам; GeoPackage и XML проекта пишутся своим кодом, PyQGIS не импортируется — `docs/qgis.md` |
 | Геометрия | сетка (UTM или азимутальная), поправка на сходимость меридианов, линия перемены дат, полюса — [docs/calc/geometry.md](docs/calc/geometry.md) |
@@ -224,7 +225,7 @@ Fleet — 404.2 м, `hidden_share 0.93`, `visible: false` (暗水), 7 куско
 ## Тесты
 
 ```bash
-python -m pytest -q -m "not network and not slow"   # быстрый прогон: 345 passed, ~1:45
+python -m pytest -q -m "not network and not slow"   # быстрый прогон: 354 passed, ~1:55
 python -m pytest -q -m "not network and slow"       # медленные (139), отдельно
 # В CI test_golden.py вынесен в задачу golden и из шага медленных тестов исключён
 # (`--ignore=tests/test_golden.py`), чтобы не прогоняться дважды.

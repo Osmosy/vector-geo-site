@@ -1,0 +1,509 @@
+"""Сборка отчёта по объекту из пакета: ``geosite report`` (блок О).
+
+Пакет измеряет, отчёт показывает: числа, таблицы и рисунки берутся только из
+``site_pack.json`` и файлов пакета, выводы — из ``text.yaml``. Генератор своих
+выводов не сочиняет: нет текста раздела — в разделе стоит «толкование не
+подготовлено», данные при этом выводятся.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from .textbook import ReportError, TextBook, _fmt, flatten
+
+TEMPLATE_VERSION = "v1.3"
+FONTS_ENV = "GEOSITE_REPORT_FONTS"
+SECTION_ORDER = (
+    "verdict", "object", "method", "form", "water", "qimen",
+    "time", "microclimate", "limits", "todo", "appendix",
+)
+SIDE_NAMES = {
+    "N": "С", "NE": "СВ", "E": "В", "SE": "ЮВ", "S": "Ю", "SW": "ЮЗ", "W": "З", "NW": "СЗ",
+}
+SPIRITS = {
+    "back": "тыл 玄武", "front": "фасад 朱雀", "left": "лев 青龍", "right": "прав 白虎",
+}
+# Критерии жилы (R1.6): порог «пологой» — перепад меньше 100 м на 50 км
+VEIN_FLAT_DROP_M = 100.0
+
+
+def _esc(text: Any) -> str:
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;"))
+
+
+def _num(value: Any, digits: int = 1) -> str:
+    if value is None:
+        return "—"
+    return _fmt(round(float(value), digits))
+
+
+def _metre(value: Any, digits: int = 1) -> str:
+    return "—" if value is None else f"{_num(value, digits)} м"
+
+
+def _table(headers: list[str], rows: list[list[Any]], *, cls: str = "") -> str:
+    head = "".join(f"<th>{_esc(h)}</th>" for h in headers)
+    body = []
+    for row in rows:
+        cells = []
+        for cell in row:
+            if isinstance(cell, tuple):            # (текст, css-класс)
+                cells.append(f'<td class="{cell[1]}">{cell[0]}</td>')
+            else:
+                cells.append(f"<td>{cell}</td>")
+        body.append("<tr>" + "".join(cells) + "</tr>")
+    return (f'<table{(" class=" + chr(34) + cls + chr(34)) if cls else ""}>'
+            f"<tr>{head}</tr>" + "".join(body) + "</table>")
+
+
+def _num_cell(text: str) -> tuple[str, str]:
+    return (text, "n")
+
+
+def _figure(fig_id: str, title: str, svg: str, caption: str, meta: dict) -> str:
+    body = svg if svg.lstrip().startswith("<svg") else f'<img src="{svg}" alt="{_esc(title)}">'
+    return (f'<figure class="mt-fig" id="fig-{fig_id}">{body}'
+            f"<figcaption><b>{_esc(title)}.</b> {caption}</figcaption></figure>")
+
+
+def _sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+# ---------------------------------------------------------------- разделы
+
+def _sec_verdict(tb: TextBook, _pack: dict) -> str:
+    parts = []
+    lead = tb.get("verdict.lead")
+    if lead:
+        parts.append(f'<p class="lead">{lead}</p>')
+    strong, weak = tb.get_list("verdict.strong"), tb.get_list("verdict.weak")
+    if strong or weak:
+        col_s = "".join(f"<li>{x}</li>" for x in strong) or "<li>—</li>"
+        col_w = "".join(f"<li>{x}</li>" for x in weak) or "<li>—</li>"
+        parts.append(
+            '<table><tr><th>Сильно</th><th>Слабо</th></tr>'
+            f'<tr><td><ul>{col_s}</ul></td><td><ul>{col_w}</ul></td></tr></table>')
+    caves = tb.get_list("verdict.caveat")
+    if caves:
+        items = "".join(f"<li>{x}</li>" for x in caves)
+        parts.append(f'<div class="box"><b>Главные оговорки.</b><ul>{items}</ul></div>')
+    if not parts:
+        parts.append(tb.or_missing("verdict.lead"))
+    return "".join(parts)
+
+
+def _sec_object(tb: TextBook, pack: dict) -> str:
+    site, orient = pack.get("site") or {}, pack.get("orientation") or {}
+    point, year = pack.get("point") or {}, pack.get("chart_year") or {}
+    rows: list[list[Any]] = [
+        ["Координаты точки", _num_cell(f'{_num(site.get("lat"), 6)} / {_num(site.get("lon"), 6)}')],
+        ["Высота точки", _num_cell(f'{_metre(site.get("elev_m"))}'
+                                   f'{" (" + str(point.get("dem_layer")) + ", GEDTM30/лидар)" if point.get("dem_layer") else ""}')],
+        ["Фасад", _num_cell("—" if orient.get("facing_true_deg") is None
+                            else f'{_num(orient.get("facing_true_deg"))}° (истинный)')],
+        ["Горный знак: фасад / тыл",
+         f'{_esc(orient.get("facing_mountain") or "—")} / {_esc(orient.get("sitting_mountain") or "—")}'],
+        ["Откуда фасад",
+         f'{_esc(orient.get("source") or "—")}, уверенность {_esc(orient.get("confidence") or "—")}'],
+        ["Магнитное склонение",
+         _num_cell("—" if orient.get("declination_deg") is None
+                   else f'{_num(orient.get("declination_deg"))}° ({orient.get("declination_year")}, '
+                        f'WMM, {orient.get("declination_confidence") or "—"})')],
+        ["Магнитный азимут фасада",
+         _num_cell("—" if orient.get("facing_mag_deg") is None else f'{_num(orient.get("facing_mag_deg"))}°')],
+        ["Сетка", f'EPSG:{_esc(site.get("utm_epsg"))}, {_esc(site.get("grid_crs_kind"))}'],
+        ["Год карты", f'{_esc(year.get("value") or "—")} ({_esc(year.get("source") or "—")})'],
+        ["Форма точки",
+         f'{_esc(point.get("shape") or "—")}, уклон {_num(point.get("slope_deg"))}°, '
+         f'экспозиция {_num(point.get("aspect_deg"))}°'],
+        ["Превышение над окружением 200 м", _num_cell(_metre(point.get("lift_over_200m_m")))],
+    ]
+    table = _table(["Параметр", "Значение"], rows)
+    text = tb.get("object")
+    return table + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_method(tb: TextBook, pack: dict) -> str:
+    files = pack.get("files") or {}
+    rows: list[list[Any]] = []
+    for key, label in (("dtm", "Рельеф (DTM)"), ("dem", "Рельеф (DSM)")):
+        item = files.get(key) or {}
+        if not item:
+            continue
+        rows.append([label,
+                     f'{_esc(item.get("source"))}, {item.get("kind")}, {item.get("resolution_m")} м, '
+                     f'{_esc(item.get("license") or "—")}, вертикаль {_esc(item.get("vertical_datum") or "—")}'])
+    land = files.get("land_cover") or {}
+    if land:
+        rows.append(["Покров", f'{_esc(land.get("source"))}, {land.get("resolution_m")} м, '
+                               f'{_esc(land.get("license") or "—")}'])
+    algs = pack.get("algo") or {}
+    alg_text = ", ".join(f"{k} {v}" for k, v in sorted(algs.items()))
+    table = _table(["Слой", "Источник"], rows) if rows else ""
+    alg = f'<p class="meta">Версии расчёта: {_esc(alg_text)}</p>' if algs else ""
+    attrib = "".join(f"<li>{_esc(x)}</li>" for x in (pack.get("attribution") or []))
+    attr_html = f"<ul>{attrib}</ul>" if attrib else ""
+    text = tb.get("method")
+    return table + alg + attr_html + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_form(tb: TextBook, pack: dict) -> str:
+    parts = []
+    sectors = pack.get("sectors") or []
+    if sectors:
+        rings = sectors[0].get("rings") or []
+        labels = ["–".join(_num(x, 1) for x in (r.get("r_km") or [])) + " км" for r in rings]
+        rows = []
+        for sec in sectors:
+            row: list[Any] = [_esc(sec.get("mountain")),
+                              _num_cell(f'{_num(sec.get("from_deg"))}–{_num(sec.get("to_deg"))}°')]
+            for ring in sec.get("rings") or []:
+                row.append(_num_cell(_metre(ring.get("max_rel_elev_m"))))
+            rows.append(row)
+        parts.append("<h3>3.1. Рельеф по кольцам</h3>")
+        parts.append(_table(["Гора", "Азимут"] + labels, rows))
+    spirits = pack.get("four_spirits") or {}
+    if spirits:
+        rows = []
+        for key, name in SPIRITS.items():
+            item = spirits.get(key) or {}
+            rows.append([name, _num_cell(_metre(item.get("rel_elev_m"))),
+                         _num_cell(_num(item.get("dist_km"), 2) + " км"),
+                         _num_cell(_num(item.get("continuity"), 2))])
+        parts.append("<h3>3.2. Четыре стража</h3>")
+        parts.append(_table(["Страж", "Подъём", "Расстояние", "Непрерывность"], rows))
+        if spirits.get("left_vs_right") is not None:
+            parts.append(f'<p>Дракон против тигра: <b class="n">{_metre(spirits.get("left_vs_right"), 1)}</b>.</p>')
+    vein = pack.get("dragon_vein") or {}
+    if vein:
+        alive = bool(vein.get("alive"))
+        note = ""
+        if alive and (vein.get("drop_m") or 0) < VEIN_FLAT_DROP_M:
+            note = " Пометка: жила пологая (перепад меньше 100 м на 50 км)."
+        parts.append("<h3>3.3. Жила 龍</h3>")
+        parts.append(
+            '<p>Длина <b class="n">{:}</b>, подъём <b class="n">{:}</b>, изгибов {}, сёдел {}. '
+            'Критерий: длина, перепад, непрерывность, сёдла.{}</p>'.format(
+                _num(vein.get("length_km"), 1) + " км", _metre(vein.get("drop_m")),
+                _esc(vein.get("bends", "—")), _esc(vein.get("saddles", "—")), note))
+    point = pack.get("point") or {}
+    if point:
+        parts.append("<h3>3.4. 穴 — точка</h3>")
+        parts.append(
+            f'<p>Уклон <b class="n">{_num(point.get("slope_deg"))}°</b>, экспозиция '
+            f'<b class="n">{_num(point.get("aspect_deg"))}°</b>, форма «{_esc(point.get("shape"))}».</p>')
+    land = pack.get("landforms") or {}
+    if land:
+        validated = bool(land.get("validated"))
+        mark = "" if validated else ' <span class="c cO">О</span> предварительно, не сверено'
+        parts.append("<h3>3.5. Формы рельефа</h3>")
+        parts.append(f'<p class="meta">Инструмент {_esc(land.get("tool"))} {_esc(land.get("tool_version"))}.{mark}</p>')
+    text = tb.get("form")
+    return "".join(parts) + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_water(tb: TextBook, pack: dict) -> str:
+    parts = []
+    items = pack.get("water") or []
+    if items:
+        rows = []
+        for w in items[:40]:
+            rows.append([_esc(w.get("kind")),
+                         _esc(w.get("name") or w.get("id") or "—"),
+                         _num_cell(_metre(w.get("nearest_m"))),
+                         _esc(w.get("nearest_mountain") or "—"),
+                         _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
+                         _esc("да" if w.get("tidal") else "—")])
+        parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут", "Прилив"], rows))
+    summary = pack.get("summary") or {}
+    if summary:
+        by_kind = ", ".join(f"{k} {v}" for k, v in (summary.get("by_kind") or {}).items())
+        parts.append(f'<p class="meta">Воды в пакете: {summary.get("total")} объектов, в отчёт '
+                     f'взято {summary.get("kept")}: {_esc(by_kind)}.</p>')
+    sea = pack.get("sea") or {}
+    if sea:
+        present = {True: "есть", False: "нет", None: "не знаю"}.get(sea.get("present"), "не знаю")
+        parts.append(
+            f'<p><b>Море:</b> {present}, ближайший признак {_metre(sea.get("nearest_m"))}, '
+            f'уверенность {_esc(sea.get("confidence") or "—")}.</p>')
+    gsw = pack.get("water_gsw") or {}
+    share = gsw.get("share_permanent") or gsw.get("permanent")
+    if share is not None:
+        percent = share * 100 if share <= 1 else share
+        parts.append(f'<p class="meta">Постоянная вода по снимку: {_num(percent)} %.</p>')
+    text = tb.get("water")
+    return "".join(parts) + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_qimen(tb: TextBook, pack: dict) -> str:
+    year = pack.get("chart_year") or {}
+    lead = (f'<p class="meta">Год карты: {_esc(year.get("value") or "—")} '
+            f'({_esc(year.get("source") or "—")}). Годовые звёзды — в приложении.</p>')
+    text = tb.get("qimen")
+    return lead + (f"<p>{text}</p>" if text else f'<p>{tb.or_missing("qimen")}</p>')
+
+
+def _sec_microclimate(tb: TextBook, pack: dict) -> str:
+    parts = []
+    sun = pack.get("sun") or {}
+    noons = sun.get("noons") or []
+    if noons:
+        rows = []
+        for n in noons:
+            rows.append([_esc(n.get("event")), _esc(n.get("date")),
+                         _num_cell(_num(n.get("altitude_deg")) + "°"),
+                         _num_cell(_num(n.get("azimuth_deg")) + "°"),
+                         f'{_esc(n.get("mountain"))} ({_esc(SIDE_NAMES.get(n.get("side8"), n.get("side8") or "—"))})'])
+        parts.append("<h3>Солнце в полдень</h3>")
+        parts.append(_table(["Событие", "Дата", "Высота", "Азимут", "Сектор"], rows))
+        parts.append(f'<p class="meta">Полдень на севере: {sun.get("days_noon_north")} дней, '
+                     f'на юге: {sun.get("days_noon_south")}.</p>')
+    illum = sun.get("illumination") or {}
+    hours = illum.get("hours_by_side") or {}
+    if hours:
+        rows = [[SIDE_NAMES.get(s, s), _num_cell(_num(v, 0) + " ч")] for s, v in hours.items()]
+        parts.append("<h3>Освещённость по сторонам</h3>")
+        parts.append(_table(["Сторона", "Часов"], rows))
+        parts.append(f'<p class="meta">Всего {_num(illum.get("total_hours"), 0)} ч, '
+                     f'закрыто рельефом {_num(illum.get("blocked_hours"), 0)} ч; слой {_esc(illum.get("dem_layer"))}.</p>')
+    exp = pack.get("exposure") or {}
+    if exp:
+        parts.append("<h3>Ветер</h3>")
+        parts.append(
+            f'<p>Господствующий ветер <b class="n">{_num(exp.get("wind_prevailing_deg"))}°</b> '
+            f'({_esc(exp.get("wind_prevailing_mountain") or "—")}), средняя скорость '
+            f'<b class="n">{_num(exp.get("wind_speed_ms"), 2)} м/с</b>, штиль '
+            f'{_num((exp.get("wind_calm_share") or 0) * 100)} %, дней {exp.get("wind_days")}.</p>')
+        cold = exp.get("cold_wind") or {}
+        if cold:
+            parts.append(f'<p class="meta">Холодный ветер ({_esc(cold.get("season"))}): '
+                         f'{_num(cold.get("prevailing_from_deg"))}° '
+                         f'({_esc(cold.get("prevailing_from_mountain") or "—")}), '
+                         f'{_num(cold.get("mean_speed_ms"), 2)} м/с, '
+                         f'{_num((cold.get("share_of_days") or 0) * 100)} % дней.</p>')
+    text = tb.get("microclimate")
+    return "".join(parts) + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_limits(tb: TextBook, pack: dict) -> str:
+    quality = pack.get("quality") or {}
+    parts = []
+    warns = quality.get("warnings") or []
+    if warns:
+        parts.append("<ul>" + "".join(f"<li>{_esc(w)}</li>" for w in warns) + "</ul>")
+    notes = quality.get("notes") or []
+    if notes:
+        parts.append('<p class="meta">' + _esc("; ".join(notes)) + "</p>")
+    parts.append(f'<p class="meta">Рельеф: {_esc(quality.get("dem"))}, '
+                 f'{_esc(quality.get("dem_kind"))}, шаг {quality.get("dem_resolution_m")} м, '
+                 f'уверенность {_esc(quality.get("dem_confidence"))}.</p>')
+    text = tb.get("limits")
+    return "".join(parts) + (f"<p>{text}</p>" if text else "")
+
+
+def _sec_todo(tb: TextBook, _pack: dict) -> str:
+    return f'<p>{tb.or_missing("todo")}</p>'
+
+
+def _sec_appendix(tb: TextBook, pack: dict) -> str:
+    parts = [f"<p>{tb.or_missing('appendix')}</p>"]
+    files = pack.get("files") or {}
+    rows = [[_esc(k), _esc(str(v))] for k, v in files.items() if not isinstance(v, dict)]
+    if rows:
+        parts.append(_table(["Файл", "Значение"], rows))
+    return "".join(parts)
+
+
+# ---------------------------------------------------------------- рисунки
+
+def _figures(pack_dir: Path, out_dir: Path, pack: dict, enabled: bool) -> list[dict]:
+    """Рисунки из пакета. Нет рельефа в кеше — рисунок не строится, причина в отчёт."""
+    figs: list[dict] = []
+    sectors = pack.get("sectors") or []
+    site = pack.get("site") or {}
+    svg_dir = out_dir / "figures"
+    svg_dir.mkdir(parents=True, exist_ok=True)
+
+    if not enabled:
+        return [{"id": "maps", "title": "Карты основных элементов", "built": False,
+                 "reason": "рисунки отключены ключом --no-figures"}]
+
+    # розы и горизонт строятся из пакета, сеть и кеш рельефа не нужны
+    from .. import figures as figmod
+    for fid, title, call in (
+            ("rose24", "Роза 24 гор", lambda path: figmod.rose24_svg(sectors, site, path)),
+            ("horizon", "Профиль горизонта 360°", lambda path: figmod.horizon_svg(sectors, path))):
+        path = svg_dir / f"{fid}.svg"
+        try:
+            call(path)
+            figs.append({"id": fid, "title": title, "built": True,
+                         "svg": path.read_text(encoding="utf-8")})
+        except Exception as exc:                   # noqa: BLE001 — причина нужна в отчёте
+            figs.append({"id": fid, "title": title, "built": False,
+                         "reason": f"{type(exc).__name__}: {exc}"})
+
+    try:
+        from .. import cartography
+        for fid, mode, radius, title in (("map-landscape", "landscape", None, "Карта основных элементов, 8–25 км"),
+                                         ("map-near", "near", None, "Ближняя карта, 0–500 м")):
+            path = svg_dir / f"{fid}.svg"
+            info = cartography.render(pack_dir, mode=mode, radius_km=radius, out_svg=path)
+            figs.append({"id": fid, "title": title, "built": True, "info": info,
+                         "svg": path.read_text(encoding="utf-8")})
+    except BaseException as exc:                   # noqa: BLE001 — SystemExit от dtm.grid
+        figs.append({"id": "maps", "title": "Карты основных элементов", "built": False,
+                     "reason": str(exc).strip() or type(exc).__name__})
+    return figs
+
+
+def _fonts(out_dir: Path, notes: list[str]) -> bool:
+    src = os.environ.get(FONTS_ENV)
+    candidates = [Path(src)] if src else []
+    candidates.append(Path(__file__).resolve().parents[3] / "docs" / "etalon" / "fonts")
+    for cand in candidates:
+        if cand.is_dir():
+            target = out_dir / "fonts"
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.copytree(cand, target)
+            return True
+    notes.append("шрифты не найдены: положите fonts/ в папку отчёта или задайте "
+                 f"{FONTS_ENV} (в эталоне — docs/etalon/fonts)")
+    return False
+
+
+def _pdf(out_dir: Path, html_path: Path) -> dict:
+    exe = next((shutil.which(n) for n in ("chromium", "chromium-browser", "google-chrome",
+                                          "chromium-headless-shell") if shutil.which(n)), None)
+    if not exe:
+        return {"built": False, "reason": "headless Chromium не найден: HTML собран, PDF — нет"}
+    pdf_path = out_dir / "report.pdf"
+    try:
+        subprocess.run([exe, "--headless", "--disable-gpu", f"--print-to-pdf={pdf_path}",
+                        "--no-pdf-header-footer", html_path.as_uri()],
+                       check=True, capture_output=True, timeout=180)
+    except Exception as exc:                       # noqa: BLE001
+        return {"built": False, "reason": f"Chromium не отдал PDF: {exc}"}
+    if not pdf_path.exists():
+        return {"built": False, "reason": "Chromium завершился без файла PDF"}
+    return {"built": True, "path": pdf_path.name}
+
+
+def _page(body: str) -> str:
+    return f'<section class="page">{body}</section>'
+
+
+def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None = None,
+          dossier: str | Path | None = None, pdf: bool = False,
+          view3d: bool = True, figures: bool = True) -> dict:
+    """Собрать отчёт. Возвращает содержимое report.json."""
+    pack_dir, out_dir = Path(pack_dir), Path(out_dir)
+    pack_path = pack_dir / "site_pack.json"
+    if not pack_path.exists():
+        raise ReportError(f"нет пакета: {pack_path}")
+    pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    ctx = flatten(pack)
+    tb = TextBook(None, ctx)
+    text_info: dict | None = None
+    if text:
+        text_path = Path(text)
+        if not text_path.exists():
+            raise ReportError(f"нет файла текста: {text_path}")
+        raw = yaml.safe_load(text_path.read_text(encoding="utf-8")) or {}
+        if not isinstance(raw, dict):
+            raise ReportError(f"text.yaml: ожидался словарь «ключ раздела → текст», {text_path}")
+        tb = TextBook(raw, ctx)
+        text_info = {"path": str(text_path), "sha256": _sha256(text_path)}
+
+    title = tb.get("title") or pack_dir.name
+    meta = tb.get("meta") or ""
+
+    renderers = {
+        "verdict": ("Вывод", _sec_verdict), "object": ("1. Объект", _sec_object),
+        "method": ("2. Данные и метод", _sec_method), "form": ("3. Форма 形勢", _sec_form),
+        "water": ("4. Вода 水", _sec_water), "qimen": ("5. Расчёт 理氣", _sec_qimen),
+        "microclimate": ("6. Микроклимат", _sec_microclimate),
+        "limits": ("7. Ограничения", _sec_limits), "todo": ("8. Что уточнить", _sec_todo),
+        "appendix": ("Приложения", _sec_appendix),
+    }
+    notes: list[str] = []
+    fonts_ok = _fonts(out_dir, notes)
+
+    figs = _figures(pack_dir, out_dir, pack, figures)
+    fig_html = {}
+    for f in figs:
+        if f.get("built") and f.get("svg"):
+            cap = ("Карта строится из пакета: отмывка, вода, дороги, кольца, стражи; "
+                   "север сверху, масштаб в линейке, легенда внутри рисунка.")
+            fig_html[f["id"]] = _figure(f["id"], f["title"], f["svg"], cap,
+                                        {k: v for k, v in f.items() if k != "svg"})
+
+    parts: list[str] = []
+    head = (f'<p class="meta">vector-geo-site · отчёт по объекту · шаблон {TEMPLATE_VERSION}</p>'
+            f"<h1>{_esc(title)}</h1>"
+            + (f'<p class="meta">{meta}</p>' if meta else ""))
+    parts.append(_page(head + _sec_verdict(tb, pack) + fig_html.get("map-landscape", "")))
+    for sid in SECTION_ORDER[1:]:
+        if sid == "time":
+            continue
+        label, fn = renderers[sid]
+        extra = ""
+        if sid == "form":
+            extra = fig_html.get("map-near", "") + fig_html.get("rose24", "") + fig_html.get("horizon", "")
+        parts.append(_page(f"<h2>{_esc(label)}</h2>" + fn(tb, pack) + extra))
+    missing = "".join(
+        f'<p class="meta">рисунок «{_esc(f["title"])}» не построен: {_esc(f.get("reason") or "—")}</p>'
+        for f in figs if not f.get("built"))
+    if missing:
+        parts.append(_page(f"<h2>Рисунки</h2>{missing}"))
+
+    style = (Path(__file__).with_name("style.css")).read_text(encoding="utf-8")
+    fonts_link = '<link rel="stylesheet" href="fonts/fonts.css">' if fonts_ok else ""
+    html = (
+        "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n"
+        "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+        f"<title>{_esc(title)}</title>\n{fonts_link}\n<style>\n{style}</style>\n</head>\n"
+        f"<body>\n<main id=\"doc\">\n" + "\n".join(parts) +
+        f"\n</main>\n<footer class=\"meta\">шаблон {TEMPLATE_VERSION} · vector-geo-site</footer>\n"
+        "</body>\n</html>\n")
+    html_path = out_dir / "report.html"
+    html_path.write_text(html, encoding="utf-8")
+
+    pdf_info = _pdf(out_dir, html_path) if pdf else {"built": False, "reason": "ключ --pdf не задан"}
+    v3d = ({"built": False, "reason": "3D-вид идёт отдельным PR (блок В); отчёт собран без него"}
+           if view3d else {"built": False, "reason": "отключён ключом --no-view3d"})
+    dossier_info = None
+    if dossier:
+        dpath = Path(dossier)
+        if not dpath.is_dir():
+            raise ReportError(f"нет папки досье: {dpath}")
+        dossier_info = {"path": str(dpath),
+                        "files": sorted(p.name for p in dpath.iterdir())}
+    report = {
+        "template": TEMPLATE_VERSION,
+        "pack": {"dir": str(pack_dir), "sha256": _sha256(pack_path)},
+        "text": text_info,
+        "dossier": dossier_info,
+        "sections": [s for s in SECTION_ORDER if s != "time"],
+        "figures": [{k: v for k, v in f.items() if k != "svg"} for f in figs],
+        "pdf": pdf_info, "view3d": v3d, "fonts": fonts_ok, "notes": notes,
+    }
+    (out_dir / "report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return report

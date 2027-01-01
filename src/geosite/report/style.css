@@ -1,0 +1,76 @@
+/* VOICE: спокойный инженерный отчёт, как съёмочный лист геодезиста с полями-пометками редактора
+   IDEA: печатный отчёт A4 по объекту; на полях — правила шаблона, которые генератор обязан соблюдать
+   PICTURE: схема участка — кольца, 24 горы, вода, постройки; затем стражи, профиль, звёзды, солнце
+   COLOUR and TYPE: белая бумага и чёрная тушь; вода — синий #1f5f9e; рельеф — охра #a9792b; правила — фиолетовая пометка
+   LAYOUT: страницы A4 стопкой; на экране — колонка до 860px, на печати — разрывы по страницам */
+:root{color-scheme:light dark;--bg:light-dark(#eceae5,#16181b);--paper:light-dark(#ffffff,#1f2226);--ink:light-dark(#1b1e22,#e8e6e1);--soft:light-dark(#4f555c,#aeb3b8);--line:light-dark(#d5d2cb,#3a3f45);--water:light-dark(#1f5f9e,#7fb4e8);--earth:light-dark(#a9792b,#d9b06a);--rule:light-dark(#5b3fa0,#b9a5ec);--rulebg:light-dark(#f4f0fb,#2a2536);--warn:light-dark(#8a2c1f,#f0a090);--warnbg:light-dark(#fbf1ee,#33231f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'PT Sans',Arial,sans-serif;overflow-x:clip}
+.zh{font-family:'Noto Serif SC','PT Serif',serif}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:10px max(4vw,14px)}
+.bar b{font-family:'PT Serif',Georgia,serif}
+.bar button{font:inherit;font-size:15px;min-height:40px;padding:6px 14px;border:1px solid var(--rule);color:var(--rule);background:transparent;border-radius:6px;cursor:pointer}
+.bar button:focus-visible{outline:3px solid var(--rule);outline-offset:2px}
+.bar .lg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+main{max-width:860px;margin:0 auto;padding:20px 14px 60px;display:flex;flex-direction:column;gap:22px}
+.page{background:var(--paper);padding:clamp(22px,5vw,56px);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+h1,h2,h3{font-family:'PT Serif',Georgia,serif;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,4.4vw,40px)}h2{font-size:24px;margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}h3{font-size:18px;margin:18px 0 6px}
+.page>h2:first-child{margin-top:0}
+p{margin:8px 0}
+.meta{color:var(--soft);font-size:14px;margin-top:8px}
+.lead{font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;break-inside:avoid}
+th{text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:6px 8px;font-family:'PT Serif',Georgia,serif}
+td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.c{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border-radius:3px;border:1px solid currentColor;margin-left:4px;vertical-align:1px;white-space:nowrap}
+.cI{color:#2f6b3a}.cL{color:var(--water)}.cO{color:var(--warn)}
+.rule{border:1px dashed var(--rule);background:var(--rulebg);color:var(--ink);padding:10px 14px;margin:12px 0;font-size:14px;break-inside:avoid}
+.rule::before{content:'Правило шаблона';display:block;font-weight:700;color:var(--rule);font-size:12px;margin-bottom:2px}
+.hide-rules .rule{display:none}
+.note{border-left:4px solid var(--warn);background:var(--warnbg);padding:10px 14px;margin:12px 0;break-inside:avoid}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.box{border:1px solid var(--line);padding:12px 14px;break-inside:avoid}
+.box h3{margin-top:0}
+.box ul{margin:6px 0;padding-left:18px}.box li{margin:3px 0}
+figure{margin:14px 0;break-inside:avoid}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:13px;color:var(--soft);margin-top:6px}
+.grid9{break-inside:avoid;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);max-width:520px}
+.grid9 div{border:1px solid var(--line);padding:8px;text-align:center}
+.grid9 .d{font-size:12px;color:var(--soft)}
+.grid9 .s{font-size:26px;font-family:'PT Serif',Georgia,serif;letter-spacing:.08em}
+.grid9 .s span{display:inline-block;width:1.2em}
+.grid9 .f{background:light-dark(#e8f0f9,#1e2c3b)}.grid9 .k{background:light-dark(#f6efe1,#33291a)}
+.grid9 .t{font-size:11px;color:var(--soft)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.grid9 .s{font-size:20px}}
+.f-ink{fill:var(--ink)}.s-ink{stroke:var(--ink)}
+.f-soft{fill:var(--soft)}.s-soft{stroke:var(--soft)}
+.f-water{fill:var(--water)}.s-water{stroke:var(--water)}
+.f-earth{fill:var(--earth)}.s-earth{stroke:var(--earth)}
+.f-warn{fill:var(--warn)}.s-warn{stroke:var(--warn)}
+.f-line{fill:var(--line)}.s-line{stroke:var(--line)}
+svg text{font-family:'PT Sans',Arial,sans-serif}
+@page{size:A4;margin:14mm}
+@media print{.page:first-of-type .rule{font-size:11px;padding:6px 10px;margin:6px 0}#map{width:72mm !important;height:72mm !important;margin:0 auto}figure{margin:6px 0}.lead{font-size:14px}.box{padding:6px 10px;font-size:13px}.box li{margin:1px 0}.note{font-size:13px;padding:6px 10px}h1{font-size:28px}h2{margin:12px 0 6px}body{background:#fff}.bar{display:none}main{max-width:none;padding:0;gap:0}.page{box-shadow:none;padding:0;margin-bottom:10mm}.page:first-of-type{break-after:auto}h2,h3{break-after:avoid}}
+
+.mt-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 10px;font-size:13px}
+.mt-btn{font:inherit;font-size:12px;padding:3px 9px;border:1px solid #c9bda8;background:#fffdf7;
+  border-radius:12px;cursor:pointer;color:#3b332a}
+.mt-btn.is-on{background:#efe4c9;border-color:#b8823a}
+.mt-fig{margin:10px 0 14px}
+.mt-legend{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0 12px}
+.mt-legend th,.mt-legend td{text-align:left;padding:3px 6px;border-bottom:1px solid #e2d9c8;vertical-align:top}
+.mt-legend th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#6b6154}
+.mt-legend code{font-size:11px;color:#7a6a52}
+.mt-fig svg{width:100%;height:auto;display:block}
+#layer-water,#layer-flow,#layer-spirits,#layer-vein,#layer-mingtang,#layer-mountains,
+#layer-rings,#layer-roads,#layer-paleo{transition:opacity .15s}
+.layer-off{opacity:0;pointer-events:none}
+@media print{.mt-bar{display:none}.mt-fig{break-inside:avoid}.mt-fig svg{max-height:168mm;
+  width:auto;margin:0 auto;display:block}.mt-legend{font-size:8.5pt}.mt-legend th{font-size:7.5pt}
+  /* в PDF переключателей нет: палеослой печатается всегда, иначе «тогда» теряется */
+  #layer-paleo{opacity:1!important;pointer-events:auto}}
