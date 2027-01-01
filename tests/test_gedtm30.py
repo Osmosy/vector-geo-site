@@ -150,14 +150,32 @@ def test_global_cog_address_is_opengeohub(monkeypatch):
     assert url.endswith(".tif") and "gedtm_rf_m_30m" in url
 
 
-def test_cog_window_refuses_offline(monkeypatch):
-    """Офлайн — отказ до сети, а не молчаливая попытка чтения."""
+def test_cog_window_refuses_offline(monkeypatch, tmp_path):
+    """Офлайн без кеша — отказ до сети; с кешем — читает кеш (справка «только кеш»)."""
     import rasterio
 
     monkeypatch.setenv("GEOSITE_OFFLINE", "1")
+    monkeypatch.setattr(dtm, "CACHE_DIR", tmp_path)
     monkeypatch.setattr(rasterio, "open", lambda *a, **k: pytest.fail("сеть в офлайне"))
     with pytest.raises(RuntimeError, match="offline"):
         dtm._cog_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+
+
+def test_cog_window_offline_reads_cache(monkeypatch, tmp_path):
+    """Кеш GEDTM30 читается и в офлайне — сеть не нужна."""
+    import rasterio
+    import numpy as np
+
+    monkeypatch.setenv("GEOSITE_OFFLINE", "1")
+    monkeypatch.setattr(dtm, "CACHE_DIR", tmp_path)
+    monkeypatch.setattr(rasterio, "open", lambda *a, **k: pytest.fail("сеть в офлайне"))
+    south, north, west, east = dtm._cog_bbox(51.5138, -0.0984, 8.0, float(SOURCE.get("window_factor") or 1.45))
+    cache = tmp_path / f"gedtm30cog_{south}_{north}_{west}_{east}.npz"
+    np.savez_compressed(cache, array=np.full((3, 3), 12.5, dtype="float32"),
+                        transform=np.array([1, 0, west, 0, -1, north], dtype="float32"),
+                        crs=np.array("EPSG:4326"))
+    window = dtm._cog_window(SOURCE, 51.5138, -0.0984, 8.0, 30.0)
+    assert window is not None and window["array"].shape == (3, 3)
 
 
 def test_cog_window_reads_only_the_needed_window_and_caches(monkeypatch, tmp_path):

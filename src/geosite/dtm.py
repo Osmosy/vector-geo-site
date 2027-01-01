@@ -277,8 +277,6 @@ def _ot_window(source: dict, lat: float, lon: float, radius_km: float,
 
     from rasterio.io import MemoryFile
 
-    if offline():
-        raise RuntimeError("offline: сеть запрещена")
     if radius_km > 32.0:
         raise RuntimeError(f"gedtm30: радиус {radius_km:.0f} км больше предела 32 км — "
                            "рельеф ближнего кольца, не региональный")
@@ -297,6 +295,8 @@ def _ot_window(source: dict, lat: float, lon: float, radius_km: float,
     cache = CACHE_DIR / f"gedtm30_{south}_{north}_{west}_{east}.tif"
     if cache.exists():
         payload = cache.read_bytes()
+    elif offline():
+        raise RuntimeError("offline: сеть запрещена, а кеша GEDTM30 нет")
     else:
         query = urllib.parse.urlencode({"demtype": source.get("demtype") or "GEDTM30",
                                         "south": south, "north": north,
@@ -408,8 +408,6 @@ def _cog_window(source: dict, lat: float, lon: float, radius_km: float,
     import rasterio
     from rasterio.windows import from_bounds
 
-    if offline():
-        raise RuntimeError("offline: сеть запрещена")
     if radius_km > 32.0:
         raise RuntimeError(f"gedtm30: радиус {radius_km:.0f} км больше предела 32 км — "
                            "рельеф ближнего кольца, не региональный")
@@ -422,6 +420,8 @@ def _cog_window(source: dict, lat: float, lon: float, radius_km: float,
             transform = tuple(float(v) for v in data["transform"])
             crs = str(data["crs"])
     else:
+        if offline():
+            raise RuntimeError("offline: сеть запрещена, а кеша GEDTM30 нет")
         with rasterio.Env(GDAL_HTTP_TIMEOUT=timeout, GDAL_HTTP_MAX_RETRY=2,
                           GDAL_VSIL_CURL_USE_HEAD="NO"):
             with rasterio.open(f"/vsicurl/{cog_url()}") as ds:

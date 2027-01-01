@@ -2881,7 +2881,8 @@
   "gsw": "1.0.0",
   "hydro": "1.0.0",
   "landforms": "2.1.0",
-  "pack": "2.20.0"
+  "pack": "2.20.0",
+  "profiles": "1.0.0"
  },
  "files": {
   "water_geojson": "water.geojson",
@@ -2940,5 +2941,18 @@
   "© OpenStreetMap contributors",
   "produced using Copernicus WorldDEM-30 © DLR e.V.",
   "ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)"
- ]
+ ],
+ "profiles": {
+  "algo_version": "1.0.0",
+  "dem_layer": "dtm",
+  "source": "gedtm30",
+  "source_resolution_m": 30.0,
+  "grid_resolution_m": 30.0,
+  "step_m": 15.0,
+  "noise_threshold_m": 8.0,
+  "noise_reason": "GEDTM30 в застройке ≥ 30 % (p95 7,99 м против EA LIDAR) — порог 8 м",
+  "point_elev_m": 39.2,
+  "reference_elev_m": 26.3,
+  "axes": [{"id":"back_front","from_deg":315.0,"to_deg":135.0,"half_km":2.0,"labels":["тыл 坐, СЗ","фасад 向, ЮВ"],"relief_m":39.5,"within_noise":false,"crossings":[{"kind":"culvert","name":"Walbrook","dist_m":601,"side":"front"},{"kind":"lake","name":"River Thames","dist_m":664,"side":"front"},{"kind":"culvert","name":"River Fleet","dist_m":699,"side":"back"},{"kind":"river","name":"River Thames","dist_m":859,"side":"front"}],"back_max":{"rel_m":2.3,"dist_m":1080},"front_min":{"rel_m":-25.1,"dist_m":1035}},{"id":"dragon_tiger","from_deg":45.0,"to_deg":225.0,"half_km":2.0,"labels":["Дракон 青龍, СВ","Тигр 白虎, ЮЗ"],"relief_m":46.5,"within_noise":false,"crossings":[{"kind":"lake","name":"River Thames","dist_m":484,"side":"right"},{"kind":"culvert","name":"River Fleet","dist_m":562,"side":"right"},{"kind":"river","name":"River Thames","dist_m":644,"side":"right"}],"left_max":{"rel_m":21.5,"dist_m":870},"right_max":{"rel_m":-7.8,"dist_m":1335}},{"id":"back_front","from_deg":315.0,"to_deg":135.0,"half_km":10.0,"labels":["тыл 坐, СЗ","фасад 向, ЮВ"],"relief_m":131.9,"within_noise":false,"crossings":[{"kind":"culvert","name":"Walbrook","dist_m":601,"side":"front"},{"kind":"lake","name":"River Thames","dist_m":664,"side":"front"},{"kind":"culvert","name":"River Fleet","dist_m":699,"side":"back"},{"kind":"river","name":"River Thames","dist_m":859,"side":"front"},{"kind":"culvert","name":"River Neckinger","dist_m":2283,"side":"front"}],"back_max":{"rel_m":106.8,"dist_m":7995},"front_min":{"rel_m":-25.1,"dist_m":1035}},{"id":"dragon_tiger","from_deg":45.0,"to_deg":225.0,"half_km":10.0,"labels":["Дракон 青龍, СВ","Тигр 白虎, ЮЗ"],"relief_m":46.5,"within_noise":false,"crossings":[{"kind":"lake","name":"River Thames","dist_m":484,"side":"right"},{"kind":"culvert","name":"River Fleet","dist_m":562,"side":"right"},{"kind":"river","name":"River Thames","dist_m":644,"side":"right"},{"kind":"lake","name":"без названия","dist_m":2930,"side":"right"},{"kind":"lake","name":"Regents Canal","dist_m":3484,"side":"left"},{"kind":"river","name":"River Lea","dist_m":6946,"side":"left"}],"left_max":{"rel_m":21.5,"dist_m":870},"right_max":{"rel_m":-1.4,"dist_m":9900}}]
+ }
 }

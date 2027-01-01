@@ -279,6 +279,62 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         mark = "" if validated else ' <span class="c cO">О</span> предварительно, не сверено'
         parts.append("<h3>3.5. Формы рельефа</h3>")
         parts.append(f'<p class="meta">Инструмент {_esc(land.get("tool"))} {_esc(land.get("tool_version"))}.{mark}</p>')
+    block = pack.get("_profiles") or {}
+    axes = block.get("axes") or []
+    if axes:
+        from . import profiles_view
+        rows = []
+        for a in axes:
+            if a.get("half_km") != 2.0 and a.get("half_km") != 10.0:
+                continue
+            far = a["half_km"] > 5
+            mark = "в пределах точности" if a.get("within_noise") else "—"
+            if a.get("id") == "back_front":
+                sides = (f'тыл {_metre((a.get("back_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("back_max") or {}).get("dist_m"), 0)} м; низшая точка фасада '
+                         f'{_metre((a.get("front_min") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("front_min") or {}).get("dist_m"), 0)} м')
+            else:
+                sides = (f'Дракон {_metre((a.get("left_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("left_max") or {}).get("dist_m"), 0)} м; Тигр '
+                         f'{_metre((a.get("right_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("right_max") or {}).get("dist_m"), 0)} м')
+            rows.append([_esc("тыл — фасад" if a.get("id") == "back_front" else "Дракон — Тигр")
+                         + (" (10 км)" if far else " (2 км)"),
+                         _num_cell(_metre(a.get("relief_m"))), _num_cell(mark), _esc(sides)])
+        parts.append("<h3>3.6. Профили по осям 坐向 и 龍虎</h3>")
+        parts.append(_table(["Ось", "Перепад", "Точность", "Стороны"], rows))
+        parts.append(f'<p class="meta">Шаг {block.get("step_m"):g} м при источнике '
+                     f'{block.get("source_resolution_m"):g} м; порог погрешности '
+                     f'{block.get("noise_threshold_m"):g} м — {_esc(block.get("noise_reason"))}.</p>')
+        orient = pack.get("orientation") or {}
+        if orient.get("confidence") == "low":
+            parts.append('<p class="meta">Фасад определён по модели, уверенность низкая.</p>')
+        if (pack.get("site") or {}).get("convergence_deg") is not None:
+            parts.append('<p class="meta">Азимуты истинные; сходимость меридианов '
+                         f'{_num(pack["site"]["convergence_deg"], 2)}° учтена.</p>')
+        relief_by_half: dict[float, float] = {}
+        for a in axes:
+            k = a.get("half_km") or 0.0
+            relief_by_half[k] = max(relief_by_half.get(k, 0.0), a.get("relief_m") or 0.0)
+        p_diff = None
+        if block.get("point_elev_m") is not None and block.get("reference_elev_m") is not None:
+            p_diff = abs(float(block["point_elev_m"]) - float(block["reference_elev_m"]))
+        if p_diff is not None and p_diff > float(block.get("noise_threshold_m") or 6.0):
+            parts.append('<p class="meta">Высота точки по сырому DTM '
+                         f'{_num(block["point_elev_m"])} м, опорная — {_num(block["reference_elev_m"])} м '
+                         f'(разница {_num(p_diff)} м больше порога {_num(block.get("noise_threshold_m"))} м): '
+                         'в точке возможен след сооружения; профили считаны от опорной высоты.</p>')
+        if ((pack.get("files") or {}).get("dtm") or (pack.get("files") or {}).get("dem")
+                or {}).get("kind") != "dtm":
+            parts.append('<p class="meta">Опорная высота взята из модели поверхности (DSM), '
+                         'а профиль — из модели земли (DTM): разница может включать крыши.</p>')
+        for a in axes:
+            title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
+                     else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
+            parts.append(profiles_view.profile_widget(
+                a, title, relief=relief_by_half.get(a.get("half_km") or 0.0),
+                reference=block.get("reference_elev_m"), point=block.get("point_elev_m")))
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
@@ -295,7 +351,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
                     if inc and out else '<span class="meta">не определено</span>')
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or w.get("id") or "—"),
+                         _esc(w.get("name") or "без названия"),
                          _num_cell(_metre(w.get("nearest_m"))),
                          f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
                          _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
@@ -303,11 +359,11 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
                          _esc("да" if w.get("tidal") else "—")])
         for w in wide:
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "—") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
+                         _esc(w.get("name") or "без названия") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
                          _num_cell(_metre(w.get("m"))),
                          _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
                          _num_cell(_num(w.get("azimuth")) + "°"),
-                         "—"])
+                         '<span class="meta">не определено</span>', "—"])
         parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут",
                              "來水 → 去水", "Прилив"], rows))
     summary = pack.get("summary") or {}
@@ -333,8 +389,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
 def _sec_liqi(tb: TextBook, pack: dict) -> str:
     year = pack.get("chart_year") or {}
     lead = (f'<p class="meta">Год карты: {_esc(year.get("value") or "—")} '
-            f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}). '
-            'Годовые звёзды — в приложении.</p>')
+            f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}).</p>')
     text = tb.get("liqi")
     return lead + (f"<p>{text}</p>" if text else f'<p>{tb.or_missing("liqi")}</p>')
 
@@ -567,12 +622,13 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
         kind = str(props.get("kind") or "")
         if kind not in ("river", "sea", "bay", "canal", "lake"):
             continue
-        raw_name = props.get("name_ru") or props.get("name_en") or props.get("name")
+        raw_name = props.get("name")                     # исходное имя OSM, до русского и английского
         if not raw_name:
             continue
         name = NAME_ALIASES.get(str(raw_name), str(raw_name))
-        if name in shown or str(raw_name) in shown:
+        if str(raw_name) in shown or name in shown:
             continue
+        display = props.get("name_ru") or props.get("name_en") or name
         geom = feat.get("geometry") or {}
         coords: list[list[float]] = []
         if geom.get("type") == "LineString":
@@ -594,12 +650,12 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
                 near, near_pt = d, (lat, lon)
         if near is None:
             continue
-        key = f"{kind}:{name}"
+        key = name                                       # вид в ключ не входит: озеро и канал одного имени — один объект
         if key in best and best[key]["m"] <= near:
             continue
         dlat, dlon = near_pt[0] - lat0, near_pt[1] - lon0
         az = degrees(atan2(dlon * cos(radians(lat0)), dlat)) % 360
-        best[key] = {"kind": kind, "name": name, "m": round(near), "azimuth": round(az),
+        best[key] = {"kind": kind, "name": display, "m": round(near), "azimuth": round(az),
                      "mountain": _mountain_of(pack.get("sectors") or [], az)}
     out = sorted(best.values(), key=lambda x: x["m"])
     major = [x for x in out if x["kind"] in ("river", "sea", "bay")][:2]
@@ -633,6 +689,16 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
 
     # крупная вода за кольцом 8 км (Нил) — из water25.geojson, если он есть
     pack["wide_water"] = wide_water(pack_dir, pack)
+
+    # профили по осям (блок А): полные данные с линией — из profiles.json, если посчитаны
+    prof_path = pack_dir / "profiles.json"
+    if prof_path.exists():
+        try:
+            pack["_profiles"] = json.loads(prof_path.read_text(encoding="utf-8"))
+        except Exception:                                  # noqa: BLE001
+            pack["_profiles"] = pack.get("profiles")
+    elif pack.get("profiles"):
+        pack["_profiles"] = pack["profiles"]
 
     # досье: файлы перечисляются в report.json, текст попадает в приложения
     dossier_info = None
@@ -720,12 +786,29 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
 
     style = (Path(__file__).with_name("style.css")).read_text(encoding="utf-8")
     fonts_link = '<link rel="stylesheet" href="fonts/fonts.css">' if fonts_ok else ""
+    slider_js = """<script>
+document.querySelectorAll('input.prof-pos').forEach(function(el){
+  var data = JSON.parse(el.getAttribute('data-profile') || '[]');
+  var out = document.getElementById(el.getAttribute('data-target'));
+  function show(){
+    var i = parseInt(el.value, 10);
+    if (!data.length || !out) { return; }
+    var d = data[i][0], r = data[i][1];
+    var ref = el.getAttribute('data-ref');
+    out.textContent = 'положение ' + Math.round(d) + ' м, высота ' +
+      (r === null || ref === null ? 'нет данных' : (parseFloat(ref) + r).toFixed(1) + ' м') +
+      ', разница с точкой ' + (r === null ? '—' : (r > 0 ? '+' : '') + r.toFixed(1) + ' м');
+  }
+  el.addEventListener('input', show); show();
+});
+</script>
+"""
     html = (
         "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         f"<title>{_esc(title)}</title>\n{fonts_link}\n<style>\n{style}</style>\n</head>\n"
         f"<body>\n<main id=\"doc\">\n" + "\n".join(parts) +
-        f"\n</main>\n<footer class=\"meta\">шаблон {TEMPLATE_VERSION} · vector-geo-site</footer>\n"
+        f"\n</main>\n{slider_js}<footer class=\"meta\">шаблон {TEMPLATE_VERSION} · vector-geo-site</footer>\n"
         "</body>\n</html>\n")
     html_path = out_dir / "report.html"
     html_path.write_text(html, encoding="utf-8")
