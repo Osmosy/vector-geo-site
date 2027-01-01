@@ -237,3 +237,61 @@ def test_dossier_rendered_without_markdown_noise(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     assert "Досье: time.md" in html and "Время объекта (H1–H7)" in html
     assert "# Время" not in html and "отдельным PR" not in html
+
+
+# ---- правки по третьему заходу ревью #82 (первый коммит PR 2)
+
+def test_water_names_have_no_osm_codes(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    mark = html.index("來水 → 去水")
+    table = html[html.rindex("<table", 0, mark):html.index("</table>", mark)]
+    assert "osm-#" not in table, "вместо кода объекта — «без названия»"
+    assert "без названия" in table
+
+
+def test_wide_water_rows_have_seven_cells(tmp_path: Path) -> None:
+    from html.parser import HTMLParser
+
+    class Rows(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.rows, self._cells, self._in = [], 0, False
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "tr":
+                self._cells = 0
+            elif tag == "td":
+                self._cells += 1
+
+        def handle_endtag(self, tag):
+            if tag == "tr":
+                self.rows.append(self._cells)
+
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    mark = html.index("來水 → 去水")
+    table = html[html.rindex("<table", 0, mark):html.index("</table>", mark)]
+    parser = Rows()
+    parser.feed(table)
+    body = [n for n in parser.rows if n]
+    assert body and set(body) == {7}, f"в таблице воды строки разной ширины: {sorted(set(body))}"
+    assert "не определено" in table
+
+
+def test_canal_marioutia_listed_once(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert html.count("Mariotya Canal") == 1, "два написания одного канала — одна строка"
+    assert "1840 м" in html
+
+
+def test_report_does_not_promise_absent_appendix(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    for phrase in ("годовые звёзды — в приложении", "вынесен в приложение", "Словарь, файлы"):
+        assert phrase.lower() not in html.lower(), f"обещание того, чего нет: {phrase}"

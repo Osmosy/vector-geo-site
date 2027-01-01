@@ -295,7 +295,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
                     if inc and out else '<span class="meta">не определено</span>')
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or w.get("id") or "—"),
+                         _esc(w.get("name") or "без названия"),
                          _num_cell(_metre(w.get("nearest_m"))),
                          f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
                          _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
@@ -303,11 +303,11 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
                          _esc("да" if w.get("tidal") else "—")])
         for w in wide:
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "—") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
+                         _esc(w.get("name") or "без названия") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
                          _num_cell(_metre(w.get("m"))),
                          _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
                          _num_cell(_num(w.get("azimuth")) + "°"),
-                         "—"])
+                         '<span class="meta">не определено</span>', "—"])
         parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут",
                              "來水 → 去水", "Прилив"], rows))
     summary = pack.get("summary") or {}
@@ -333,8 +333,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
 def _sec_liqi(tb: TextBook, pack: dict) -> str:
     year = pack.get("chart_year") or {}
     lead = (f'<p class="meta">Год карты: {_esc(year.get("value") or "—")} '
-            f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}). '
-            'Годовые звёзды — в приложении.</p>')
+            f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}).</p>')
     text = tb.get("liqi")
     return lead + (f"<p>{text}</p>" if text else f'<p>{tb.or_missing("liqi")}</p>')
 
@@ -567,12 +566,13 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
         kind = str(props.get("kind") or "")
         if kind not in ("river", "sea", "bay", "canal", "lake"):
             continue
-        raw_name = props.get("name_ru") or props.get("name_en") or props.get("name")
+        raw_name = props.get("name")                     # исходное имя OSM, до русского и английского
         if not raw_name:
             continue
         name = NAME_ALIASES.get(str(raw_name), str(raw_name))
-        if name in shown or str(raw_name) in shown:
+        if str(raw_name) in shown or name in shown:
             continue
+        display = props.get("name_ru") or props.get("name_en") or name
         geom = feat.get("geometry") or {}
         coords: list[list[float]] = []
         if geom.get("type") == "LineString":
@@ -594,12 +594,12 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
                 near, near_pt = d, (lat, lon)
         if near is None:
             continue
-        key = f"{kind}:{name}"
+        key = name                                       # вид в ключ не входит: озеро и канал одного имени — один объект
         if key in best and best[key]["m"] <= near:
             continue
         dlat, dlon = near_pt[0] - lat0, near_pt[1] - lon0
         az = degrees(atan2(dlon * cos(radians(lat0)), dlat)) % 360
-        best[key] = {"kind": kind, "name": name, "m": round(near), "azimuth": round(az),
+        best[key] = {"kind": kind, "name": display, "m": round(near), "azimuth": round(az),
                      "mountain": _mountain_of(pack.get("sectors") or [], az)}
     out = sorted(best.values(), key=lambda x: x["m"])
     major = [x for x in out if x["kind"] in ("river", "sea", "bay")][:2]
