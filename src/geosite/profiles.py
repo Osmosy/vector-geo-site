@@ -241,6 +241,7 @@ def compute(pack_dir: Path) -> dict:
         json.dumps(block, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     pack["profiles"] = {k: v for k, v in block.items() if k != "axes"}
     pack["profiles"]["axes"] = [{k: v for k, v in a.items() if k != "_profile"} for a in block["axes"]]
-    (pack_dir / "site_pack.json").write_text(
-        json.dumps(pack, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    from .pack import _dump_pack
+
+    (pack_dir / "site_pack.json").write_text(_dump_pack(pack) + "\n", encoding="utf-8")
     return block

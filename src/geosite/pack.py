@@ -8,7 +8,7 @@ from pathlib import Path
 import hashlib
 
 from . import (calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands, landcover,
-               landforms, sea, sun)
+               landforms, sea, sun, profiles)
 from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
@@ -35,6 +35,7 @@ ALGO = {
     "gsw": gsw.ALGO_VERSION,
     "hydro": hydro.ALGO_VERSION,
     "landforms": landforms.ALGO_VERSION,
+    "profiles": profiles.ALGO_VERSION,
     "pack": ALGO_VERSION,
 }
 
@@ -64,7 +65,18 @@ def _dump_pack(payload: dict) -> str:
     water = payload.get("water") or []
     payload = dict(payload)
     payload["water"] = "__WATER_PLACEHOLDER__"
+    axes = None
+    prof = payload.get("profiles")
+    if isinstance(prof, dict) and isinstance(prof.get("axes"), list):
+        prof = dict(prof)
+        axes = prof["axes"]
+        prof["axes"] = "__AXES_PLACEHOLDER__"
+        payload["profiles"] = prof
     text = json.dumps(payload, ensure_ascii=False, indent=1)
+    if axes is not None:
+        # оси — одной строкой: пакет не должен распухать из-за профилей (E-007, лимит строк)
+        text = text.replace('"__AXES_PLACEHOLDER__"',
+                            json.dumps(axes, ensure_ascii=False, separators=(",", ":")))
     if water:
         rows = ",\n".join("   " + json.dumps(item, ensure_ascii=False, separators=(",", ":"))
                           for item in water)

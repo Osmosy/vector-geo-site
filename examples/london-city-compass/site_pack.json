@@ -2880,7 +2880,8 @@
   "gsw": "1.0.0",
   "hydro": "1.0.0",
   "landforms": "2.1.0",
-  "pack": "2.20.0"
+  "pack": "2.20.0",
+  "profiles": "1.0.0"
  },
  "files": {
   "water_geojson": "water.geojson",
