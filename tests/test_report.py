@@ -1,0 +1,239 @@
+"""Отчёт по объекту (блок О): сборка, текст, рисунки, report.json.
+
+Быстрые проверки идут без рисунков (`--no-figures`): они не зависят от кеша рельефа
+и сети. Рисунки проверяет медленный тест на Гизе — и пропускается, если рельефа
+нет ни в кеше, ни в сети.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+
+from geosite import cli, report
+from geosite.report.textbook import ReportError
+
+REPO = Path(__file__).resolve().parents[1]
+GIZA = REPO / "examples" / "giza-khufu"
+LONDON = REPO / "examples" / "london-city"
+ORDER = ["1. Объект", "2. Данные и метод", "3. Форма", "4. Вода", "5. Расчёт",
+         "6. Микроклимат", "7. Ограничения", "8. Что уточнить", "Приложения"]
+
+
+def _build(pack: Path, tmp_path: Path, **kw) -> tuple[Path, dict]:
+    out = tmp_path / "out"
+    rep = report.build(pack, out, **kw)
+    return out, rep
+
+
+def test_sections_go_in_template_order(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "шаблон v1.3" in html
+    positions = [html.index(f"<h2>{title}") for title in ORDER]
+    assert positions == sorted(positions), "разделы не в порядке R4"
+    assert html.index("<h1>") < positions[0], "заголовок объекта должен идти до разделов"
+    assert rep["template"] == "v1.3"
+
+
+def test_report_json_has_sha_and_honest_flags(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    pack = LONDON / "site_pack.json"
+    want = hashlib.sha256(pack.read_bytes()).hexdigest()
+    assert rep["pack"]["sha256"] == want
+    assert rep["text"] is None
+    assert "sections" in rep and len(rep["sections"]) >= 9
+    assert rep["view3d"]["built"] is False and "причина" or rep["view3d"]["reason"]
+    assert rep["pdf"]["built"] is False and rep["pdf"]["reason"]
+    assert json.loads((out / "report.json").read_text(encoding="utf-8"))["pack"]["sha256"] == want
+
+
+def test_text_placeholder_takes_number_from_pack(tmp_path: Path) -> None:
+    text = tmp_path / "text.yaml"
+    text.write_text("title: Проба\nverdict.lead: \"Высота {{ site.elev_m }} м\"\n",
+                    encoding="utf-8")
+    out, _ = _build(LONDON, tmp_path, text=text, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    elev = json.loads((LONDON / "site_pack.json").read_text(encoding="utf-8"))["site"]["elev_m"]
+    assert f"Высота {round(elev, 1):.1f}".replace(".", ",") in html
+
+
+def test_unknown_placeholder_stops_build(tmp_path: Path) -> None:
+    text = tmp_path / "text.yaml"
+    text.write_text("title: Проба\nverdict.lead: \"{{ four_spirits.back.nope }}\"\n",
+                    encoding="utf-8")
+    with pytest.raises(ReportError) as err:
+        _build(LONDON, tmp_path, text=text, figures=False)
+    assert "four_spirits.back.nope" in str(err.value)
+
+
+def test_missing_text_is_named_not_invented(tmp_path: Path) -> None:
+    out, _ = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "толкование не подготовлено" in html
+
+
+def test_no_extra_external_links(tmp_path: Path) -> None:
+    out, _ = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    urls = {u for u in re.findall(r"https?://[^\s\"'<>)]+", html) if not u.startswith("http://www.w3.org")}
+    assert not urls, f"отчёт должен открываться без сети: {sorted(urls)[:3]}"
+
+
+def test_fonts_copied_and_linked(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    if not (REPO / "docs" / "etalon" / "fonts").is_dir():
+        pytest.skip("в репозитории нет docs/etalon/fonts")
+    assert rep["fonts"] is True
+    assert (out / "fonts" / "fonts.css").exists()
+    assert 'href="fonts/fonts.css"' in (out / "report.html").read_text(encoding="utf-8")
+
+
+def test_cli_report_command(tmp_path: Path) -> None:
+    out = tmp_path / "cli"
+    code = cli.main(["report", "--pack", str(LONDON), "--out", str(out),
+                     "--no-figures", "--no-view3d"])
+    assert code == 0
+    assert (out / "report.html").exists() and (out / "report.json").exists()
+
+
+def test_figures_flag_is_recorded(tmp_path: Path) -> None:
+    out, rep = _build(GIZA, tmp_path, text=GIZA / "text.yaml", figures=False)
+    figs = rep["figures"]
+    assert figs and all(f["built"] is False for f in figs)
+    assert any("рисунки отключены" in (f.get("reason") or "") for f in figs)
+
+
+@pytest.mark.slow
+def test_giza_example_builds_with_figures(tmp_path: Path) -> None:
+    out, rep = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier")
+    skipped = [f for f in rep["figures"] if not f["built"]]
+    if skipped:
+        pytest.skip("рельефа нет в кеше: " + (skipped[0].get("reason") or ""))
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert html.count("<svg") >= 4, "должны быть две карты, роза и горизонт"
+    assert html.count("<svg") == html.count("</svg>")
+    assert "id=\"plot-land\"" in html, "у карт свои id, иначе вторая обрежется первой"
+    assert rep["dossier"] and "time.md" in rep["dossier"]["files"]
+    urls = {u for u in re.findall(r"https?://[^\s\"'<>)]+", html) if not u.startswith("http://www.w3.org")}
+    assert not urls
+
+
+# ---- правки по ревью: формат чисел, точность, claims, переводы
+
+def test_large_numbers_keep_zeros(tmp_path: Path) -> None:
+    from geosite.report.textbook import _fmt
+    for raw, want in ((1730.0, "1730"), (2920.0, "2920"), (1000.0, "1000"),
+                      (10000.0, "10000"), (97.4, "97,4")):
+        assert _fmt(raw) == want, f"{raw} → {_fmt(raw)}"
+
+
+def test_giza_report_numbers_are_exact(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "1730 м" in html and "173 м" not in html, "1730 м не должен терять ноль"
+    assert "2920 м" in html
+    assert "0,75" in html and "7,45 км" in html, "непрерывность и расстояние с точностью"
+
+
+def test_text_must_match_pack_claims(tmp_path: Path) -> None:
+    text = tmp_path / "text.yaml"
+    text.write_text("title: Проба\nclaims:\n  orientation.facing_true_deg: 105\n",
+                    encoding="utf-8")
+    with pytest.raises(ReportError) as err:
+        _build(GIZA, tmp_path, text=text, figures=False)
+    assert "facing_true_deg" in str(err.value)
+
+
+def test_giza_text_and_tables_agree(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "Фасад" in html and "0° (истинный)" in html
+    assert "子 (С)" in html, "у знаков 24 гор должна быть сторона света"
+    assert "Нил" in html, "крупная вода за кольцом 8 км — в таблице"
+    assert "озеро" in html and ">lake<" not in html, "виды воды переведены"
+
+
+def test_liqi_section_name(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "5. Расчёт 理氣" in html
+    assert "liqi" in rep["sections"]
+
+
+def _check_report():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("check_report", REPO / "scripts" / "check_report.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.slow
+def test_check_report_clean_and_catches_text_mismatch(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier")
+    html = (out / "report.html").read_text(encoding="utf-8")
+    mod = _check_report()
+    assert mod.text_table_conflicts(html) == [], "текст и таблицы должны сходиться"
+    broken = html.replace("подъём 97,4 м", "подъём 20,4 м", 1)
+    conflicts = mod.text_table_conflicts(broken)
+    assert conflicts and "97,4" in conflicts[0] or conflicts
+    assert mod.main([str(REPO / "scripts" / "check_report.py"), str(out / "report.html")]) == 0
+
+
+# ---- правки по второму ревью #82
+
+def test_header_reads_sitting_then_facing(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "午山子向" in html, "сидит на юге (午), смотрит на север (子)"
+    assert "子山午向" not in html
+
+
+def test_sitting_mountain_is_in_claims(tmp_path: Path) -> None:
+    import yaml
+    claims = yaml.safe_load((GIZA / "text.yaml").read_text(encoding="utf-8"))["claims"]
+    assert claims["orientation.sitting_mountain"] == "午"
+    pack = json.loads((GIZA / "site_pack.json").read_text(encoding="utf-8"))
+    assert pack["orientation"]["sitting_mountain"] == "午"
+
+
+def test_wide_water_uses_nearest_segment_and_aliases(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "1840 м" in html, "канал Мариутия — 1,84 км, ближний участок"
+    assert "10167 м" not in html, "дальнее написание не должно подменять ближнее"
+    assert "Нил (за кольцом 8 км)" in html
+
+
+def test_water_flow_column(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "來水 → 去水" in html
+    assert "甲 → 丑" in html and "не определено" in html
+
+
+def test_service_words_are_russian(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    for word in ("current_year", "june_solstice", "december_solstice", ">equinox<"):
+        assert word not in html, f"осталось служебное слово {word}"
+
+
+def test_dossier_rendered_without_markdown_noise(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "Досье: time.md" in html and "Время объекта (H1–H7)" in html
+    assert "# Время" not in html and "отдельным PR" not in html

@@ -845,6 +845,30 @@ def cmd_map(args) -> int:
     return 0
 
 
+def cmd_report(args) -> int:
+    """Отчёт по объекту (блок О): HTML из пакета, рисунки, текст, report.json."""
+    from .report import ReportError, build
+
+    try:
+        report = build(args.pack, args.out, text=args.text, dossier=args.dossier,
+                       pdf=args.pdf, view3d=not args.no_view3d,
+                       figures=not args.no_figures)
+    except ReportError as exc:
+        print(f"отчёт: {exc}", file=sys.stderr)
+        return 2
+    built = [f["id"] for f in report["figures"] if f.get("built")]
+    skipped = [f'{f["id"]}: {f.get("reason") or "—"}' for f in report["figures"] if not f.get("built")]
+    print(f'отчёт: {Path(args.out) / "report.html"} (шаблон {report["template"]}, '
+          f'рисунков {len(built)}' + (f", не построено {len(skipped)}" if skipped else "") + ")")
+    for line in skipped:
+        print(f"  рисунок не построен — {line}")
+    if report["pdf"].get("built"):
+        print(f'PDF: {Path(args.out) / report["pdf"]["path"]}')
+    else:
+        print(f'PDF не собран: {report["pdf"].get("reason")}')
+    return 0
+
+
 def cmd_schema(args) -> int:
     _print(json_schema())
     return 0
@@ -1035,6 +1059,16 @@ def main(argv: list[str] | None = None) -> int:
     p_map.add_argument("--epoch", choices=("now", "then"), default="now", help="эпоха: сейчас / тогда (H3)")
     p_map.add_argument("--no-legend", action="store_true", help="без встроенной легенды")
     p_map.set_defaults(func=cmd_map)
+
+    p_rep = sub.add_parser("report", help="отчёт по объекту из пакета (блок О)")
+    p_rep.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
+    p_rep.add_argument("--out", required=True, help="куда писать report.html, report.json, fonts/")
+    p_rep.add_argument("--text", default=None, help="text.yaml: ключ раздела → текст")
+    p_rep.add_argument("--dossier", default=None, help="папка досье объекта (H1–H7)")
+    p_rep.add_argument("--pdf", action="store_true", help="собрать report.pdf через headless Chromium")
+    p_rep.add_argument("--no-view3d", action="store_true", help="без 3D-вида")
+    p_rep.add_argument("--no-figures", action="store_true", help="без рисунков (быстрый прогон)")
+    p_rep.set_defaults(func=cmd_report)
 
     p_schema = sub.add_parser("schema", help="JSON Schema пакета")
     p_schema.set_defaults(func=cmd_schema)
