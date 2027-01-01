@@ -176,8 +176,9 @@ class Labeler:
             halo: float = 3.0, leader: bool = True, cadence: float | None = None) -> None:
         step = cadence if cadence is not None else size * 1.25
         candidates: list[tuple[float, float]] = [(0.0, 0.0)]
-        for ring in (1, 2, 3, 4):
-            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+        for ring in (1, 2, 3, 4, 5, 6, 7, 8):
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1),
+                           (0, -2), (0, 2), (-2, 0), (2, 0)):
                 candidates.append((dx * ring * step * 1.6, dy * ring * step))
         chosen = None
         for dx, dy in candidates:
@@ -243,8 +244,9 @@ class Labeler:
         top_off = size * 0.78
         bottom_off = step * (len(lines) - 1) + size * 0.22
         candidates: list[tuple[float, float]] = [(0.0, 0.0)]
-        for ring in (1, 2, 3, 4):
-            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1)):
+        for ring in (1, 2, 3, 4, 5, 6, 7, 8):
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0), (-1, -1), (1, -1), (-1, 1), (1, 1),
+                           (0, -2), (0, 2), (-2, 0), (2, 0)):
                 candidates.append((dx * ring * step * 1.6, dy * ring * step))
         chosen = None
         for dx, dy in candidates:

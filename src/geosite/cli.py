@@ -845,6 +845,19 @@ def cmd_map(args) -> int:
     return 0
 
 
+def cmd_profile(args) -> int:
+    """Профили высот по осям 坐向 и 龍虎 (блок А): profiles.json + блок в пакете."""
+    from . import profiles
+
+    block = profiles.compute(Path(args.pack))
+    axes = ", ".join(f'{a["id"]} {a["half_km"]:g} км: перепад {a["relief_m"]:g} м '
+                     + ("(в пределах точности)" if a["within_noise"] else "")
+                     for a in block["axes"])
+    print(f'профили: {Path(args.pack) / "profiles.json"} — {axes}')
+    print(f'порог: {block["noise_threshold_m"]:g} м ({block["noise_reason"]})')
+    return 0
+
+
 def cmd_report(args) -> int:
     """Отчёт по объекту (блок О): HTML из пакета, рисунки, текст, report.json."""
     from .report import ReportError, build
@@ -1059,6 +1072,11 @@ def main(argv: list[str] | None = None) -> int:
     p_map.add_argument("--epoch", choices=("now", "then"), default="now", help="эпоха: сейчас / тогда (H3)")
     p_map.add_argument("--no-legend", action="store_true", help="без встроенной легенды")
     p_map.set_defaults(func=cmd_map)
+
+    p_prof = sub.add_parser("profile", help="профили высот по осям 坐向 и 龍虎 (блок А)")
+    p_prof.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
+    p_prof.add_argument("--offline", action="store_true", help="без сети (только кеш)")
+    p_prof.set_defaults(func=cmd_profile)
 
     p_rep = sub.add_parser("report", help="отчёт по объекту из пакета (блок О)")
     p_rep.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")

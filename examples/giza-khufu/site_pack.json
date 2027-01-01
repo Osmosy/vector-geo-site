@@ -1680,25 +1680,455 @@
   "alive": true
  },
  "water": [
-   {"dem_layer":"dtm","id":"osm-#1379866132-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":476.1,"tidal":null,"geom":"area","nearest_azimuth_deg":57.2,"nearest_mountain":"寅","area_m2":865.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1379866131-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":588.0,"tidal":null,"geom":"area","nearest_azimuth_deg":51.0,"nearest_mountain":"艮","area_m2":2445.8,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1379866130-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":645.7,"tidal":null,"geom":"area","nearest_azimuth_deg":40.2,"nearest_mountain":"艮","area_m2":1189.4,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209087-dock","hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":677.6,"tidal":null,"geom":"area","nearest_azimuth_deg":355.4,"nearest_mountain":"子","area_m2":614.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1379866129-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":678.5,"tidal":null,"geom":"area","nearest_azimuth_deg":36.3,"nearest_mountain":"丑","area_m2":669.7,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209092-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":680.5,"tidal":null,"geom":"area","nearest_azimuth_deg":354.4,"nearest_mountain":"子","area_m2":8.6,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209091-dock","hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":686.7,"tidal":null,"geom":"area","nearest_azimuth_deg":354.4,"nearest_mountain":"子","area_m2":78.9,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209090-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":691.9,"tidal":null,"geom":"area","nearest_azimuth_deg":352.7,"nearest_mountain":"子","area_m2":64.0,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209088-dock","hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":695.2,"tidal":null,"geom":"area","nearest_azimuth_deg":355.5,"nearest_mountain":"子","area_m2":78.9,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209089-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":700.7,"tidal":null,"geom":"area","nearest_azimuth_deg":354.0,"nearest_mountain":"子","area_m2":63.9,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#1560209094-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":871.1,"tidal":null,"geom":"area","nearest_azimuth_deg":343.9,"nearest_mountain":"壬","area_m2":176.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-ترعة المنصورية-canal","name":"ترعة المنصورية","names":["ترعة المنصورية","Tereet Al-Mansureya","Tereet El Mansureya"],"pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"巽","out_mountain":"壬","nearest_m":908.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-bahr el libeini-river","dist_m":6434.6,"mountain":"巽"}],"geom":"line","nearest_azimuth_deg":80.7,"nearest_mountain":"甲","water_mouth":{"dem_layer":"dtm","mountain":"亥","closure_index":0.071,"closure_reason":null,"closure_confidence":"low","enclosure":0.076,"width_m":3450.0,"left_hill_m":131.4,"width_capped":true,"capped_sides":1},"outflow_visible":null,"curvature_radius_m":4379.7,"bend_kind":"bend","between_branches":true,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":161.8,"length_2km_m":4285.7,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-bahr el libeini-river","name":"Bahr el Libeini","names":["Bahr el Libeini"],"pieces":4,"hidden_share":0.69,"visible":true,"kind":"river","in_mountain":"甲","out_mountain":"丑","nearest_m":1730.0,"bend":"outer","straight_at_site":false,"tidal":null,"tidal_reason":"no_tag_no_limit_record","confluences":[{"with":"osm-ترعة المنصورية-canal","dist_m":6434.6,"mountain":"巽"}],"geom":"line","nearest_azimuth_deg":59.1,"nearest_mountain":"寅","water_mouth":{"dem_layer":"dtm","mountain":"子","closure_index":null,"closure_reason":"flat_valley","closure_confidence":"low","width_m":6000.0,"left_hill_m":4.0,"right_hill_m":2.7,"width_capped":true,"capped_sides":2},"outflow_visible":null,"curvature_radius_m":85.2,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":48.9,"length_2km_m":1726.6,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#246189129-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"乙","out_mountain":"巽","nearest_m":2053.7,"bend":"inner","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":108.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":221.9,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":25.6,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_chosen":"downstream_toward_end","flow_rule":3,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#223184771-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2733.0,"bend":"inner","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":152.0,"nearest_mountain":"巳","outflow_visible":null,"curvature_radius_m":1019.1,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#723954994-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2757.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#361905834-stream","dist_m":2920.0,"mountain":"卯"}],"geom":"line","nearest_azimuth_deg":86.5,"nearest_mountain":"卯","outflow_visible":null,"curvature_radius_m":1615.8,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":3.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#99190255-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2874.3,"bend":"outer","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":99.5,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":1873.6,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":2.4,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#361905834-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"卯","out_mountain":"卯","nearest_m":2920.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#723954994-stream","dist_m":2920.0,"mountain":"卯"}],"geom":"line","nearest_azimuth_deg":85.7,"nearest_mountain":"卯","outflow_visible":null,"curvature_radius_m":360.7,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":5.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"}
-  ],
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1379866132-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 476.1,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 57.2,
+   "nearest_mountain": "寅",
+   "area_m2": 865.2,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1379866131-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 588.0,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 51.0,
+   "nearest_mountain": "艮",
+   "area_m2": 2445.8,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1379866130-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 645.7,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 40.2,
+   "nearest_mountain": "艮",
+   "area_m2": 1189.4,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209087-dock",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "dock",
+   "nearest_m": 677.6,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 355.4,
+   "nearest_mountain": "子",
+   "area_m2": 614.2,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1379866129-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 678.5,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 36.3,
+   "nearest_mountain": "丑",
+   "area_m2": 669.7,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209092-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 680.5,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 354.4,
+   "nearest_mountain": "子",
+   "area_m2": 8.6,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209091-dock",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "dock",
+   "nearest_m": 686.7,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 354.4,
+   "nearest_mountain": "子",
+   "area_m2": 78.9,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209090-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 691.9,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 352.7,
+   "nearest_mountain": "子",
+   "area_m2": 64.0,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209088-dock",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "dock",
+   "nearest_m": 695.2,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 355.5,
+   "nearest_mountain": "子",
+   "area_m2": 78.9,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209089-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 700.7,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 354.0,
+   "nearest_mountain": "子",
+   "area_m2": 63.9,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1560209094-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 871.1,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 343.9,
+   "nearest_mountain": "壬",
+   "area_m2": 176.2,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-ترعة المنصورية-canal",
+   "name": "ترعة المنصورية",
+   "names": [
+    "ترعة المنصورية",
+    "Tereet Al-Mansureya",
+    "Tereet El Mansureya"
+   ],
+   "pieces": 1,
+   "hidden_share": 1.0,
+   "visible": false,
+   "kind": "culvert",
+   "in_mountain": "巽",
+   "out_mountain": "壬",
+   "nearest_m": 908.9,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-bahr el libeini-river",
+     "dist_m": 6434.6,
+     "mountain": "巽"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 80.7,
+   "nearest_mountain": "甲",
+   "water_mouth": {
+    "dem_layer": "dtm",
+    "mountain": "亥",
+    "closure_index": 0.071,
+    "closure_reason": null,
+    "closure_confidence": "low",
+    "enclosure": 0.076,
+    "width_m": 3450.0,
+    "left_hill_m": 131.4,
+    "width_capped": true,
+    "capped_sides": 1
+   },
+   "outflow_visible": null,
+   "curvature_radius_m": 4379.7,
+   "bend_kind": "bend",
+   "between_branches": true,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 2,
+   "crossing_angle_deg": 161.8,
+   "length_2km_m": 4285.7,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_rule": 0,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-bahr el libeini-river",
+   "name": "Bahr el Libeini",
+   "names": [
+    "Bahr el Libeini"
+   ],
+   "pieces": 4,
+   "hidden_share": 0.69,
+   "visible": true,
+   "kind": "river",
+   "in_mountain": "甲",
+   "out_mountain": "丑",
+   "nearest_m": 1730.0,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "tidal_reason": "no_tag_no_limit_record",
+   "confluences": [
+    {
+     "with": "osm-ترعة المنصورية-canal",
+     "dist_m": 6434.6,
+     "mountain": "巽"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 59.1,
+   "nearest_mountain": "寅",
+   "water_mouth": {
+    "dem_layer": "dtm",
+    "mountain": "子",
+    "closure_index": null,
+    "closure_reason": "flat_valley",
+    "closure_confidence": "low",
+    "width_m": 6000.0,
+    "left_hill_m": 4.0,
+    "right_hill_m": 2.7,
+    "width_capped": true,
+    "capped_sides": 2
+   },
+   "outflow_visible": null,
+   "curvature_radius_m": 85.2,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 2,
+   "crossing_angle_deg": 48.9,
+   "length_2km_m": 1726.6,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 5,
+   "flow_confidence": "medium",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#246189129-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "乙",
+   "out_mountain": "巽",
+   "nearest_m": 2053.7,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 108.3,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "curvature_radius_m": 221.9,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 25.6,
+   "length_2km_m": 0.0,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#223184771-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2733.0,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 152.0,
+   "nearest_mountain": "巳",
+   "outflow_visible": null,
+   "curvature_radius_m": 1019.1,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.2,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#723954994-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2757.0,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#361905834-stream",
+     "dist_m": 2920.0,
+     "mountain": "卯"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 86.5,
+   "nearest_mountain": "卯",
+   "outflow_visible": null,
+   "curvature_radius_m": 1615.8,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 3.2,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#99190255-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2874.3,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 99.5,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "curvature_radius_m": 1873.6,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 2.4,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#361905834-stream",
+   "pieces": 1,
+   "hidden_share": 1.0,
+   "visible": false,
+   "kind": "culvert",
+   "in_mountain": "卯",
+   "out_mountain": "卯",
+   "nearest_m": 2920.0,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#723954994-stream",
+     "dist_m": 2920.0,
+     "mountain": "卯"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 85.7,
+   "nearest_mountain": "卯",
+   "outflow_visible": null,
+   "curvature_radius_m": 360.7,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.09,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 5.7,
+   "length_2km_m": 0.0,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 0,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  }
+ ],
  "sun": {
   "source": "NOAA Solar Calculator (формула, без сети)",
   "latitude_abs": 29.979,
@@ -2987,5 +3417,187 @@
   "© OpenStreetMap contributors",
   "produced using Copernicus WorldDEM-30 © DLR e.V.",
   "ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)"
- ]
+ ],
+ "profiles": {
+  "algo_version": "1.0.0",
+  "dem_layer": "dtm",
+  "source_resolution_m": 30.0,
+  "step_m": 15.0,
+  "noise_threshold_m": 6.0,
+  "noise_reason": "GEDTM30 на открытой местности (p95 5,73 м против AHN) — порог 6 м",
+  "axes": [
+   {
+    "id": "back_front",
+    "from_deg": 180.0,
+    "to_deg": 0.0,
+    "half_km": 2.0,
+    "labels": [
+     "тыл 坐, Ю",
+     "фасад 向, С"
+    ],
+    "relief_m": 69.5,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "culvert",
+      "name": "ترعة المنصورية",
+      "dist_m": 1195,
+      "side": "front"
+     }
+    ],
+    "back_max": {
+     "rel_m": 1.5,
+     "dist_m": 15
+    },
+    "front_min": {
+     "rel_m": -68.1,
+     "dist_m": 1185
+    }
+   },
+   {
+    "id": "dragon_tiger",
+    "from_deg": 270.0,
+    "to_deg": 90.0,
+    "half_km": 2.0,
+    "labels": [
+     "Дракон 青龍, З",
+     "Тигр 白虎, В"
+    ],
+    "relief_m": 73.8,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "culvert",
+      "name": "ترعة المنصورية",
+      "dist_m": 927,
+      "side": "right"
+     }
+    ],
+    "left_max": {
+     "rel_m": 1.1,
+     "dist_m": 855
+    },
+    "right_max": {
+     "rel_m": -70.9,
+     "dist_m": 1995
+    }
+   },
+   {
+    "id": "back_front",
+    "from_deg": 180.0,
+    "to_deg": 0.0,
+    "half_km": 10.0,
+    "labels": [
+     "тыл 坐, Ю",
+     "фасад 向, С"
+    ],
+    "relief_m": 106.3,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "culvert",
+      "name": "ترعة المنصورية",
+      "dist_m": 1195,
+      "side": "front"
+     },
+     {
+      "kind": "river",
+      "name": "Bahr el Libeini",
+      "dist_m": 3261,
+      "side": "front"
+     },
+     {
+      "kind": "lake",
+      "name": "ترعة المريوطية",
+      "dist_m": 3732,
+      "side": "front"
+     },
+     {
+      "kind": "canal",
+      "name": "без названия",
+      "dist_m": 5857,
+      "side": "front"
+     },
+     {
+      "kind": "canal",
+      "name": "без названия",
+      "dist_m": 6423,
+      "side": "front"
+     },
+     {
+      "kind": "canal",
+      "name": "без названия",
+      "dist_m": 6789,
+      "side": "front"
+     },
+     {
+      "kind": "culvert",
+      "name": "без названия",
+      "dist_m": 8131,
+      "side": "front"
+     }
+    ],
+    "back_max": {
+     "rel_m": 34.2,
+     "dist_m": 8055
+    },
+    "front_min": {
+     "rel_m": -72.1,
+     "dist_m": 9315
+    }
+   },
+   {
+    "id": "dragon_tiger",
+    "from_deg": 270.0,
+    "to_deg": 90.0,
+    "half_km": 10.0,
+    "labels": [
+     "Дракон 青龍, З",
+     "Тигр 白虎, В"
+    ],
+    "relief_m": 130.0,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "culvert",
+      "name": "ترعة المنصورية",
+      "dist_m": 927,
+      "side": "right"
+     },
+     {
+      "kind": "river",
+      "name": "Bahr el Libeini",
+      "dist_m": 2404,
+      "side": "right"
+     },
+     {
+      "kind": "lake",
+      "name": "ترعة المريوطية",
+      "dist_m": 2485,
+      "side": "right"
+     },
+     {
+      "kind": "culvert",
+      "name": "без названия",
+      "dist_m": 3048,
+      "side": "right"
+     },
+     {
+      "kind": "culvert",
+      "name": "без названия",
+      "dist_m": 7542,
+      "side": "right"
+     }
+    ],
+    "left_max": {
+     "rel_m": 56.6,
+     "dist_m": 9165
+    },
+    "right_max": {
+     "rel_m": -73.4,
+     "dist_m": 8235
+    }
+   }
+  ]
+ }
 }

@@ -279,6 +279,44 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         mark = "" if validated else ' <span class="c cO">О</span> предварительно, не сверено'
         parts.append("<h3>3.5. Формы рельефа</h3>")
         parts.append(f'<p class="meta">Инструмент {_esc(land.get("tool"))} {_esc(land.get("tool_version"))}.{mark}</p>')
+    block = pack.get("_profiles") or {}
+    axes = block.get("axes") or []
+    if axes:
+        from . import profiles_view
+        rows = []
+        for a in axes:
+            if a.get("half_km") != 2.0 and a.get("half_km") != 10.0:
+                continue
+            far = a["half_km"] > 5
+            mark = "в пределах точности" if a.get("within_noise") else "—"
+            if a.get("id") == "back_front":
+                sides = (f'тыл {_metre((a.get("back_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("back_max") or {}).get("dist_m"), 0)} м; фасад '
+                         f'{_metre((a.get("front_min") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("front_min") or {}).get("dist_m"), 0)} м')
+            else:
+                sides = (f'Дракон {_metre((a.get("left_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("left_max") or {}).get("dist_m"), 0)} м; Тигр '
+                         f'{_metre((a.get("right_max") or {}).get("rel_m"))} на '
+                         f'{_num((a.get("right_max") or {}).get("dist_m"), 0)} м')
+            rows.append([_esc("тыл — фасад" if a.get("id") == "back_front" else "Дракон — Тигр")
+                         + (" (10 км)" if far else " (2 км)"),
+                         _num_cell(_metre(a.get("relief_m"))), _num_cell(mark), _esc(sides)])
+        parts.append("<h3>3.6. Профили по осям 坐向 и 龍虎</h3>")
+        parts.append(_table(["Ось", "Перепад", "Точность", "Стороны"], rows))
+        parts.append(f'<p class="meta">Шаг {block.get("step_m"):g} м при источнике '
+                     f'{block.get("source_resolution_m"):g} м; порог погрешности '
+                     f'{block.get("noise_threshold_m"):g} м — {_esc(block.get("noise_reason"))}.</p>')
+        orient = pack.get("orientation") or {}
+        if orient.get("confidence") == "low":
+            parts.append('<p class="meta">Фасад определён по модели, уверенность низкая.</p>')
+        if (pack.get("site") or {}).get("convergence_deg") is not None:
+            parts.append('<p class="meta">Азимуты истинные; сходимость меридианов '
+                         f'{_num(pack["site"]["convergence_deg"], 2)}° учтена.</p>')
+        for a in axes:
+            title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
+                     else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
+            parts.append(profiles_view.profile_widget(a, title))
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
@@ -634,6 +672,16 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     # крупная вода за кольцом 8 км (Нил) — из water25.geojson, если он есть
     pack["wide_water"] = wide_water(pack_dir, pack)
 
+    # профили по осям (блок А): полные данные с линией — из profiles.json, если посчитаны
+    prof_path = pack_dir / "profiles.json"
+    if prof_path.exists():
+        try:
+            pack["_profiles"] = json.loads(prof_path.read_text(encoding="utf-8"))
+        except Exception:                                  # noqa: BLE001
+            pack["_profiles"] = pack.get("profiles")
+    elif pack.get("profiles"):
+        pack["_profiles"] = pack["profiles"]
+
     # досье: файлы перечисляются в report.json, текст попадает в приложения
     dossier_info = None
     if dossier:
@@ -720,12 +768,27 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
 
     style = (Path(__file__).with_name("style.css")).read_text(encoding="utf-8")
     fonts_link = '<link rel="stylesheet" href="fonts/fonts.css">' if fonts_ok else ""
+    slider_js = """<script>
+document.querySelectorAll('input.prof-pos').forEach(function(el){
+  var data = JSON.parse(el.getAttribute('data-profile') || '[]');
+  var out = document.getElementById(el.getAttribute('data-target'));
+  function show(){
+    var i = parseInt(el.value, 10);
+    if (!data.length || !out) { return; }
+    var d = data[i][0], r = data[i][1];
+    out.textContent = 'положение ' + Math.round(d) + ' м, высота ' + (r === null ? 'нет данных' :
+      (r > 0 ? '+' : '') + r.toFixed(1) + ' м, разница ' + (r === null ? '—' : r.toFixed(1) + ' м'));
+  }
+  el.addEventListener('input', show); show();
+});
+</script>
+"""
     html = (
         "<!DOCTYPE html>\n<html lang=\"ru\">\n<head>\n<meta charset=\"utf-8\">\n"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
         f"<title>{_esc(title)}</title>\n{fonts_link}\n<style>\n{style}</style>\n</head>\n"
         f"<body>\n<main id=\"doc\">\n" + "\n".join(parts) +
-        f"\n</main>\n<footer class=\"meta\">шаблон {TEMPLATE_VERSION} · vector-geo-site</footer>\n"
+        f"\n</main>\n{slider_js}<footer class=\"meta\">шаблон {TEMPLATE_VERSION} · vector-geo-site</footer>\n"
         "</body>\n</html>\n")
     html_path = out_dir / "report.html"
     html_path.write_text(html, encoding="utf-8")
