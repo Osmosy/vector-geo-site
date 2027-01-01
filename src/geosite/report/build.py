@@ -338,6 +338,38 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             parts.append(profiles_view.profile_widget(
                 a, title, bounds=bounds_by_half.get(a.get("half_km") or 0.0),
                 reference=block.get("reference_elev_m"), point=block.get("point_elev_m")))
+    bf = pack.get("built_forms") or {}
+    if bf.get("count"):
+        parts.append("<h3>3.7. Здания как 砂</h3>")
+        rows = []
+        for side_name, rows_side in (("back", "тыл 玄武"), ("front", "фасад 朱雀"),
+                                     ("left", "лев 青龍"), ("right", "прав 白虎")):
+            for r in (bf.get("by_side") or {}).get(side_name) or []:
+                rows.append([_esc(rows_side),
+                             _esc(r.get("name") or r.get("osm_id") or "без названия"),
+                             _num_cell(_metre(r.get("height_m"))),
+                             _esc({"osm_height": "тег height", "osm_levels": "оценка по этажам",
+                                   "literature": "литература", "unknown": "неизвестно"}.get(
+                                     str(r.get("height_source")), str(r.get("height_source")))),
+                             _num_cell(_metre(r.get("dist_m"))),
+                             _num_cell(_num(r.get("angle_deg")) + "°")])
+        if rows:
+            parts.append(_table(["Сторона", "Дом", "Высота", "Откуда", "Расстояние", "Угол"], rows))
+        else:
+            parts.append('<p class="meta">Соседей с известной высотой и углом ≥ '
+                         f'{_num(bf.get("min_angle_deg") or 5, 0)}° нет.</p>')
+        share = float(bf.get("height_known_share") or 0.0)
+        parts.append(f'<p class="meta">Высота известна у {bf.get("with_height")} из '
+                     f'{bf.get("count")} домов ({share * 100:.0f}%).</p>')
+        if share < 0.5:
+            parts.append('<p class="meta">Список высоких соседей может быть неполным.</p>')
+        if bf.get("host_building"):
+            host = bf["host_building"]
+            parts.append(f'<p class="meta">Точка стоит внутри здания '
+                         f'{_esc(host.get("name") or host.get("osm_id") or "без названия")} '
+                         f'(высота {_metre(host.get("height_m"))}) — из 砂 исключено.</p>')
+        if bf.get("note"):
+            parts.append(f'<p class="meta">{_esc(bf.get("note"))}.</p>')
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import hashlib
 
-from . import (calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands, landcover,
-               landforms, sea, sun, profiles)
+from . import (buildings, calibrate, climate, dem, dtm, figures, geo, geocode, gsw, hydro, islands,
+               landcover, landforms, sea, sun, profiles)
 from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
@@ -36,6 +36,7 @@ ALGO = {
     "hydro": hydro.ALGO_VERSION,
     "landforms": landforms.ALGO_VERSION,
     "profiles": profiles.ALGO_VERSION,
+    "buildings": buildings.ALGO_VERSION,
     "pack": ALGO_VERSION,
 }
 
