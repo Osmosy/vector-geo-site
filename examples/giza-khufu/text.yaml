@@ -1,11 +1,12 @@
 # Тексты отчёта по Гизе (шаблон v1.3). Числа пакета — ссылкой: {{ путь.в.пакете }}.
 # claims — то, под какой объект написан текст: если пакет разойдётся с ними, сборка остановится.
 title: "Пирамида Хуфу, плато Гизе"
-meta: "{{ site.lat }} / {{ site.lon }} · Египет · исторический объект, IV династия · фасад {{ orientation.facing_true_deg }}° ({{ orientation.facing_mountain }}山{{ orientation.sitting_mountain }}向)"
+meta: "{{ site.lat }} / {{ site.lon }} · Египет · исторический объект, IV династия · фасад {{ orientation.facing_true_deg }}° ({{ orientation.sitting_mountain }}山{{ orientation.facing_mountain }}向)"
 
 claims:
   orientation.facing_true_deg: 0
   orientation.facing_mountain: 子
+  orientation.sitting_mountain: 午
   four_spirits.left.rel_elev_m: 97.4
   four_spirits.right.rel_elev_m: -20.4
   sectors.0.rings.2.max_rel_elev_m: -41.1
@@ -18,7 +19,7 @@ verdict.lead: >
 
 verdict.strong:
   - "Слева (запад) подъём {{ four_spirits.left.rel_elev_m }} м, справа (восток) {{ four_spirits.right.rel_elev_m }} м: «дракон сильнее тигра» <span class=\"c cI\">И</span>"
-  - "Перед фасадом (сектор {{ sectors.0.mountain }}, С) земля к 2–8 км падает на {{ sectors.0.rings.2.max_rel_elev_m }} м — открытый 明堂 («светлый зал») <span class=\"c cI\">И</span>"
+  - "Перед фасадом (сектор {{ sectors.0.mountain }}, С) перепад земли к 2–8 км — {{ sectors.0.rings.2.max_rel_elev_m }} м: открытый 明堂 («светлый зал») <span class=\"c cI\">И</span>"
   - "Грани выставлены по сторонам света с отклонением ≈ 3′38″ <span class=\"c cL\">Л</span>"
   - "В эпоху постройки — судоходный рукав Хуфу у плато <span class=\"c cL\">Л</span>"
 
@@ -38,8 +39,9 @@ object: >
   ≈ 3′38″ — из литературы (Petrie 1883).
 
 method: >
-  Рельеф — {{ files.dtm.source }} ({{ files.dtm.resolution_m }} м), вода и дороги — OSM,
-  покров — ESA WorldCover. Числа пакета — измерение; внешние числа помечены литературой.
+  Рельеф — {{ files.dtm.source }}: источник {{ quality.dem_resolution_m }} м, расчёт на сетке
+  {{ files.dtm.resolution_m }} м; вода и дороги — OSM, покров — ESA WorldCover.
+  Числа пакета — измерение; внешние числа помечены литературой.
 
 form: >
   Сектор {{ sectors.0.mountain }} (С) в 15° даёт {{ sectors.0.rings.2.max_rel_elev_m }} м,
@@ -55,15 +57,15 @@ liqi: >
   Расчёт 玄空 — современная оптика: школа сложилась намного позже постройки.
 
 microclimate: >
-  Господствующий ветер — северо-запад ({{ exposure.wind_prevailing_mountain }});
+  Господствующий ветер — {{ exposure.wind_prevailing_deg }}° ({{ exposure.wind_prevailing_mountain }});
   рельеф плато ветер не гасит.
 
 limits: >
   В рельефе 30 м пирамид нет. Отсутствие воды у фасада — про сегодняшний день.
 
 todo: >
-  Перемерить расстояние до русла Нила по линии waterway=river; обновить пакет
-  лидаром, если появится покрытие Египта.
+  Обновить пакет лидаром, если появится покрытие Египта; уточнить высоту пирамиды
+  по первоисточнику там, где сейчас стоит вторичная ссылка.
 
 appendix: >
   Словарь, файлы пакета и досье объекта.

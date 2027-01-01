@@ -186,3 +186,54 @@ def test_check_report_clean_and_catches_text_mismatch(tmp_path: Path) -> None:
     conflicts = mod.text_table_conflicts(broken)
     assert conflicts and "97,4" in conflicts[0] or conflicts
     assert mod.main([str(REPO / "scripts" / "check_report.py"), str(out / "report.html")]) == 0
+
+
+# ---- правки по второму ревью #82
+
+def test_header_reads_sitting_then_facing(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "午山子向" in html, "сидит на юге (午), смотрит на север (子)"
+    assert "子山午向" not in html
+
+
+def test_sitting_mountain_is_in_claims(tmp_path: Path) -> None:
+    import yaml
+    claims = yaml.safe_load((GIZA / "text.yaml").read_text(encoding="utf-8"))["claims"]
+    assert claims["orientation.sitting_mountain"] == "午"
+    pack = json.loads((GIZA / "site_pack.json").read_text(encoding="utf-8"))
+    assert pack["orientation"]["sitting_mountain"] == "午"
+
+
+def test_wide_water_uses_nearest_segment_and_aliases(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "1840 м" in html, "канал Мариутия — 1,84 км, ближний участок"
+    assert "10167 м" not in html, "дальнее написание не должно подменять ближнее"
+    assert "Нил (за кольцом 8 км)" in html
+
+
+def test_water_flow_column(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "來水 → 去水" in html
+    assert "甲 → 丑" in html and "не определено" in html
+
+
+def test_service_words_are_russian(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    for word in ("current_year", "june_solstice", "december_solstice", ">equinox<"):
+        assert word not in html, f"осталось служебное слово {word}"
+
+
+def test_dossier_rendered_without_markdown_noise(tmp_path: Path) -> None:
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "Досье: time.md" in html and "Время объекта (H1–H7)" in html
+    assert "# Время" not in html and "отдельным PR" not in html

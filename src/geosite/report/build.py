@@ -55,8 +55,17 @@ SOURCES_RU = {
 }
 CONF_RU = {"low": "низкая", "medium": "средняя", "high": "высокая"}
 YEARS_RU = {"current_year": "текущий год", "user": "задан пользователем", "ask": "спрошен у пользователя"}
+EVENTS_RU = {"june_solstice": "июньское солнцестояние", "december_solstice": "декабрьское солнцестояние",
+             "equinox": "равноденствие", "march_equinox": "весеннее равноденствие"}
+# написания одного водного объекта, которые OSM даёт по-разному
+NAME_ALIASES = {"ترعة الماريوطية": "ترعة المريوطية"}
 SIDE8 = ("С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ")
 RING_WIDE_KM = 25.0
+
+
+def _mark(conf: Any) -> str:
+    """Класс метки уверенности: И — измерено, О — с оговоркой."""
+    return "I" if str(conf) == "high" else "O"
 
 
 def _kind_ru(kind: Any) -> str:
@@ -281,20 +290,26 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
     if items or wide:
         rows = []
         for w in items[:40]:
+            inc, out = w.get("in_mountain"), w.get("out_mountain")
+            mark = _mark(w.get("flow_confidence"))
+            flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
+                    if inc and out else '<span class="meta">не определено</span>')
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "—"),
+                         _esc(w.get("name") or w.get("id") or "—"),
                          _num_cell(_metre(w.get("nearest_m"))),
                          f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
                          _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
+                         flow,
                          _esc("да" if w.get("tidal") else "—")])
         for w in wide:
             rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "—") + " (за кольцом 8 км)",
+                         _esc(w.get("name") or "—") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
                          _num_cell(_metre(w.get("m"))),
                          _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
                          _num_cell(_num(w.get("azimuth")) + "°"),
                          "—"])
-        parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут", "Прилив"], rows))
+        parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут",
+                             "來水 → 去水", "Прилив"], rows))
     summary = pack.get("summary") or {}
     if summary:
         by_kind = ", ".join(f"{_kind_ru(k)} {v}" for k, v in (summary.get("by_kind") or {}).items())
@@ -305,7 +320,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
         present = {True: "есть", False: "нет", None: "не знаю"}.get(sea.get("present"), "не знаю")
         parts.append(
             f'<p><b>Море:</b> {present}, ближайший признак {_metre(sea.get("nearest_m"))}, '
-            f'уверенность {_esc(sea.get("confidence") or "—")}.</p>')
+            f'уверенность {_esc(_conf_ru(sea.get("confidence")))}.</p>')
     gsw = pack.get("water_gsw") or {}
     share = gsw.get("share_permanent") or gsw.get("permanent")
     if share is not None:
@@ -318,7 +333,8 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
 def _sec_liqi(tb: TextBook, pack: dict) -> str:
     year = pack.get("chart_year") or {}
     lead = (f'<p class="meta">Год карты: {_esc(year.get("value") or "—")} '
-            f'({_esc(year.get("source") or "—")}). Годовые звёзды — в приложении.</p>')
+            f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}). '
+            'Годовые звёзды — в приложении.</p>')
     text = tb.get("liqi")
     return lead + (f"<p>{text}</p>" if text else f'<p>{tb.or_missing("liqi")}</p>')
 
@@ -330,7 +346,7 @@ def _sec_microclimate(tb: TextBook, pack: dict) -> str:
     if noons:
         rows = []
         for n in noons:
-            rows.append([_esc(n.get("event")), _esc(n.get("date")),
+            rows.append([_esc(EVENTS_RU.get(str(n.get("event")), n.get("event"))), _esc(n.get("date")),
                          _num_cell(_num(n.get("altitude_deg")) + "°"),
                          _num_cell(_num(n.get("azimuth_deg")) + "°"),
                          f'{_esc(n.get("mountain"))} ({_esc(SIDE_NAMES.get(n.get("side8"), n.get("side8") or "—"))})'])
@@ -385,11 +401,38 @@ def _sec_todo(tb: TextBook, _pack: dict) -> str:
     return f'<p>{tb.or_missing("todo")}</p>'
 
 
+def _md_lite(text: str) -> str:
+    """Совсем немного markdown: заголовки, списки, абзацы. Без «#» и звёздочек на странице."""
+    out: list[str] = []
+    items: list[str] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line:
+            if items:
+                out.append("<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>")
+                items = []
+            continue
+        if line.startswith("# "):
+            if items:
+                out.append("<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>")
+                items = []
+            out.append(f"<p><b>{_esc(line[2:])}</b></p>")
+        elif line.startswith(("- ", "* ")):
+            items.append(_esc(line[2:].replace("**", "")))
+        else:
+            if items:
+                out.append("<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>")
+                items = []
+            out.append(f"<p>{_esc(line.replace('**', ''))}</p>")
+    if items:
+        out.append("<ul>" + "".join(f"<li>{x}</li>" for x in items) + "</ul>")
+    return "".join(out)
+
+
 def _sec_appendix(tb: TextBook, pack: dict) -> str:
     parts = [f"<p>{tb.or_missing('appendix')}</p>"]
     for name, text in pack.get("_dossier") or []:
-        body = "".join(f"<p>{_esc(par.strip())}</p>" for par in text.split("\n\n") if par.strip())
-        parts.append(f'<div class="box"><b>Досье: {_esc(name)}</b>{body}</div>')
+        parts.append(f'<div class="box"><b>Досье: {_esc(name)}</b>{_md_lite(text)}</div>')
     files = pack.get("files") or {}
     rows = [[_esc(k), _esc(str(v))] for k, v in files.items() if not isinstance(v, dict)]
     if rows:
@@ -493,7 +536,13 @@ def _mountain_of(sectors: list[dict], azimuth: float) -> str:
 
 
 def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
-    """Крупная вода за кольцом 8 км из water25.geojson: Нил, каналы, озёра."""
+    """Крупная вода вне таблицы пакета из water25.geojson: Нил, каналы, озёра.
+
+    Имена одного объекта OSM пишет по-разному (два написания канала Мариутия) — сводятся
+    через NAME_ALIASES. Ближайшая точка ищется среди ВСЕХ участков имени, и только потом
+    проверяется, за кольцом ли она: иначе ближний участок отбрасывался и в отчёт попадал
+    дальний (10 167 м вместо 1,84 км).
+    """
     path = pack_dir / "water25.geojson"
     if not path.exists():
         return []
@@ -501,19 +550,31 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
     lat0, lon0 = site.get("lat"), site.get("lon")
     if lat0 is None or lon0 is None:
         return []
-    from math import atan2, degrees
+    from math import atan2, cos, degrees, radians
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:                                  # noqa: BLE001
         return []
-    skip_names = {str(w.get("name")) for w in (pack.get("water") or []) if w.get("name")}
+    shown = set()
+    for w in pack.get("water") or []:
+        for key in ("name", "name_ru", "name_en"):
+            if w.get(key):
+                shown.add(str(w[key]))
+        shown |= {str(x) for x in (w.get("names") or [])}
     best: dict[str, dict] = {}
     for feat in data.get("features") or []:
-        kind = str((feat.get("properties") or {}).get("kind") or "")
+        props = feat.get("properties") or {}
+        kind = str(props.get("kind") or "")
         if kind not in ("river", "sea", "bay", "canal", "lake"):
             continue
-        coords: list[list[float]] = []
+        raw_name = props.get("name_ru") or props.get("name_en") or props.get("name")
+        if not raw_name:
+            continue
+        name = NAME_ALIASES.get(str(raw_name), str(raw_name))
+        if name in shown or str(raw_name) in shown:
+            continue
         geom = feat.get("geometry") or {}
+        coords: list[list[float]] = []
         if geom.get("type") == "LineString":
             coords = geom.get("coordinates") or []
         elif geom.get("type") == "MultiLineString":
@@ -531,23 +592,19 @@ def wide_water(pack_dir: Path, pack: dict) -> list[dict]:
             d = _haversine_m(lat0, lon0, lat, lon)
             if near is None or d < near:
                 near, near_pt = d, (lat, lon)
-        if near is None or near <= 8000:
-            continue
-        props = feat.get("properties") or {}
-        name = props.get("name_ru") or props.get("name_en") or props.get("name")
-        if not name or name in skip_names:
+        if near is None:
             continue
         key = f"{kind}:{name}"
         if key in best and best[key]["m"] <= near:
             continue
         dlat, dlon = near_pt[0] - lat0, near_pt[1] - lon0
-        az = degrees(atan2(dlon * abs(__import__("math").cos(__import__("math").radians(lat0))), dlat)) % 360
+        az = degrees(atan2(dlon * cos(radians(lat0)), dlat)) % 360
         best[key] = {"kind": kind, "name": name, "m": round(near), "azimuth": round(az),
                      "mountain": _mountain_of(pack.get("sectors") or [], az)}
     out = sorted(best.values(), key=lambda x: x["m"])
-    rivers = [x for x in out if x["kind"] in ("river", "sea", "bay")][:2]
-    others = [x for x in out if x not in rivers][:1]
-    return rivers + others
+    major = [x for x in out if x["kind"] in ("river", "sea", "bay")][:2]
+    other = [x for x in out if x not in major][:1]
+    return sorted(major + other, key=lambda x: x["m"])
 
 
 def _claims_match(got: str, want: Any) -> bool:
