@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -20,11 +21,11 @@ import yaml
 
 from .textbook import ReportError, TextBook, _fmt, flatten
 
-TEMPLATE_VERSION = "v1.3"
+TEMPLATE_VERSION = "v1.4"
 FONTS_ENV = "GEOSITE_REPORT_FONTS"
 SECTION_ORDER = (
-    "verdict", "object", "method", "form", "water", "liqi",
-    "time", "microclimate", "limits", "todo", "appendix",
+    "verdict", "object", "method", "form", "water", "time", "liqi",
+    "microclimate", "recommendations", "limits", "todo", "appendix",
 )
 SIDE_NAMES = {
     "N": "С", "NE": "СВ", "E": "В", "SE": "ЮВ", "S": "Ю", "SW": "ЮЗ", "W": "З", "NW": "СЗ",
@@ -38,6 +39,16 @@ CAPTIONS = {
                "Север сверху (луч 子), масштаб — общее максимальное превышение."),
     "horizon": ("Профиль горизонта 360°: угол по кольцу 2–8 км, север слева направо по кругу. "
                 "Масштаб по вертикали — общий максимум горизонта."),
+    "rings": ("Схема участка: кольца 0,5 / 2 / 8 км, 24 горы, короткие синие черты — превышение "
+              "секторов в кольце 2–8 км, точки — четыре стража на их измеренных азимутах, "
+              "красный пунктир — ось фасада."),
+    "guards": ("Четыре стража: стрелка идёт от участка к самой высокой точке сектора 90° по "
+               "azimuth_deg из пакета; длина стрелки — расстояние; в подписи — подъём, расстояние, "
+               "непрерывность и пометка «у края сектора», если азимут дальше 40° от оси."),
+    "sun": ("Солнце над горизонтом по сезонам: высота в градусах по азимуту от севера; дуги по "
+            "датам из пакета (sun.noons), полдень каждой даты подписан."),
+    "wind": ("Роза ветров и ось фасада: стрелки показывают, откуда дует ветер (год, зима, лето) "
+             "из exposure; красный пунктир — ось фасада."),
 }
 SPIRITS = {
     "back": "тыл 玄武", "front": "фасад 朱雀", "left": "лев 青龍", "right": "прав 白虎",
@@ -59,6 +70,46 @@ EVENTS_RU = {"june_solstice": "июньское солнцестояние", "de
              "equinox": "равноденствие", "march_equinox": "весеннее равноденствие"}
 # написания одного водного объекта, которые OSM даёт по-разному
 NAME_ALIASES = {"ترعة الماريوطية": "ترعة المريوطية"}
+WATER_NAMES_RU = {
+    "ترعة المنصورية": "Теръат-эль-Мансурия",
+    "Mariotya Canal": "канал Мариутия",
+    "ترعة المريوطية": "Теръат-эль-Мариутия",
+    "Bahr el Libeini": "Бахр-эль-Либини",
+    "ترعة الاسماعلية": "Теръат-эль-Исмаилия",
+    "Tereet Al-Sharqaweya": "Теръат-эш-Шаркавия",
+    "ترعة الشرقاوية": "Теръат-эш-Шаркавия",
+    "سور مجرى العيون": "Акведук Маджра-эль-Уюн",
+    "قناة الإسماعيلية": "канал Исмаилия",
+    "ترعة بحر شبين": "Теръат-Бахр-Шебин",
+    "بحيرة الفسطاط": "озеро Фустат",
+    "نهر النيل": "Нил",
+    "فرع رشيد": "рукав Рашид",
+    "فرع دمياط": "рукав Думьят",
+    "قنات": "канал",
+}
+
+
+ROAD_CLASSES_RU = {
+    "primary": "главная улица", "secondary": "второстепенная улица",
+    "tertiary": "улица районного значения", "trunk": "магистраль",
+    "residential": "жилая улица", "unclassified": "местная дорога",
+    "living_street": "жилая зона", "service": "служебный проезд",
+    "track": "грунтовая дорога", "path": "тропа", "footway": "пешеходная дорожка",
+    "steps": "лестница", "pedestrian": "пешеходная зона", "cycleway": "велодорожка",
+    "corridor": "служебный проход", "construction": "строящаяся дорога",
+    "motorway": "автомагистраль", "motorway_link": "съезд магистрали",
+}
+
+
+def _road_class_ru(cls: str) -> str:
+    return ROAD_CLASSES_RU.get(cls, cls or "дорога")
+
+
+def _water_name(name: Any) -> str:
+    """Русское имя водного объекта, если оно известно (иначе — как в OSM)."""
+    if not name:
+        return "без названия"
+    return WATER_NAMES_RU.get(str(name), str(name))
 SIDE8 = ("С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ")
 RING_WIDE_KM = 25.0
 
@@ -262,7 +313,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                          _num_cell(_num(item.get("dist_km"), 2) + " км"),
                          _num_cell(_num(item.get("continuity"), 2)),
                          az_txt])
-        parts.append("<h3>3.2. Четыре стража</h3>")
+        parts.append("<h3>3.2. Четыре стража 四神</h3>")
         parts.append(_table(["Страж", "Подъём", "Расстояние", "Непрерывность", "Азимут"], rows))
         if spirits.get("left_vs_right") is not None:
             parts.append(f'<p>Дракон против тигра: <b class="n">{_metre(spirits.get("left_vs_right"), 1)}</b>.</p>')
@@ -428,6 +479,18 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                          'а земля под домами — из модели земли (DTM): разница может включать крыши.</p>')
         if bf.get("note"):
             parts.append(f'<p class="meta">{_esc(bf.get("note"))}.</p>')
+    artificial = pack.get("_artificial") or []
+    artificial_text = tb.get("artificial")
+    if artificial and artificial_text:
+        parts.append("<h3>3.8. Искусственные формы рядом</h3>")
+        arows = []
+        for r in artificial:
+            side = r.get("side") or "—"
+            height = _metre(r.get("height_m"))
+            arows.append([_esc(r.get("name") or "без названия"), _esc(side),
+                          _num_cell(_metre(r.get("m"))), _num_cell(height)])
+        parts.append(_table(["Постройка", "Сторона", "Расст.", "Высота"], arows))
+        parts.append(f'<p>{artificial_text}</p>')
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
@@ -437,7 +500,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
     items = pack.get("water") or []
     wide = pack.get("wide_water") or []          # считается в build() из water25.geojson
     if items or wide:
-        rows = []
+        scaled: list[tuple[float, list[Any]]] = []
         for w in items[:40]:
             inc, out = w.get("in_mountain"), w.get("out_mountain")
             mark = _mark(w.get("flow_confidence"))
@@ -446,20 +509,24 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
                         and (w.get("length_2km_m") or 0) > 0)
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
                     if measured else '<span class="meta">не определено</span>')
-            rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "без названия"),
-                         _num_cell(_metre(w.get("nearest_m"))),
-                         f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
-                         _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
-                         flow,
-                         _esc("да" if w.get("tidal") else "—")])
+            row = [_esc(_kind_ru(w.get("kind"))),
+                   _esc(_water_name(w.get("name"))),
+                   _num_cell(_metre(w.get("nearest_m"))),
+                   f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
+                   _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
+                   flow,
+                   _esc("да" if w.get("tidal") else "—")]
+            scaled.append((float(w.get("nearest_m") or 1e12), row))
         for w in wide:
-            rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "без названия") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
-                         _num_cell(_metre(w.get("m"))),
-                         _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
-                         _num_cell(_num(w.get("azimuth")) + "°"),
-                         '<span class="meta">не определено</span>', "—"])
+            row = [_esc(_kind_ru(w.get("kind"))),
+                   _esc(_water_name(w.get("name"))) + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
+                   _num_cell(_metre(w.get("m"))),
+                   _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
+                   _num_cell(_num(w.get("azimuth")) + "°"),
+                   '<span class="meta">не определено</span>', "—"]
+            scaled.append((float(w.get("m") or 1e12), row))
+        scaled.sort(key=lambda pair: pair[0])          # по расстоянию, а не по порядку пакета
+        rows = [row for _, row in scaled]
         parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут",
                              "來水 → 去水", "Прилив"], rows))
     summary = pack.get("summary") or {}
@@ -478,16 +545,38 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
     if share is not None:
         percent = share * 100 if share <= 1 else share
         parts.append(f'<p class="meta">Постоянная вода по снимку: {_num(percent)} %.</p>')
+    road_rows = pack.get("_roads") or []
+    roads_text = tb.get("roads")
+    if roads_text:
+        parts.append("<h3>4.1. Дороги — 虛水 («мнимая вода»)</h3>")
+        rr = []
+        for r in road_rows:
+            rr.append([_esc(r.get("kind") or "дорога"),
+                       _esc(r.get("name") or "без названия"),
+                       _num_cell(_metre(r.get("m"))),
+                       f'{_esc(SIDE8[int(((float(r.get("rel_azimuth") or 0) + 22.5) % 360.0) // 45.0)])} '
+                       f'({_esc(_side8(r.get("rel_azimuth")))})',
+                       _num_cell(_num(r.get("rel_azimuth")) + "°")])
+        if rr:
+            parts.append(_table(["Класс", "Улица", "Расстояние", "Сторона фасада", "Угол от фасада"], rr))
+            total = int(pack.get("_roads_total") or len(road_rows))
+            parts.append(f'<p class="meta">В 500 м — {total} участков дорог (near.geojson); '
+                         f'показана ближайшая дорога каждого класса.</p>')
+        else:
+            parts.append('<p class="meta">В 500 м от участка дорог нет (near.geojson).</p>')
+        parts.append(f'<p>{roads_text}</p>')
     text = tb.get("water")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
 
 def _sec_liqi(tb: TextBook, pack: dict) -> str:
+    text = tb.get("liqi")
+    if not text:
+        return ""                     # нет текста — раздела нет, строка уйдёт в «Что уточнить»
     year = pack.get("chart_year") or {}
     lead = (f'<p class="meta">Год карты: {_esc(year.get("value") or "—")} '
             f'({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))}).</p>')
-    text = tb.get("liqi")
-    return lead + (f"<p>{text}</p>" if text else f'<p>{tb.or_missing("liqi")}</p>')
+    return lead + f"<p>{text}</p>"
 
 
 def _sec_microclimate(tb: TextBook, pack: dict) -> str:
@@ -509,10 +598,12 @@ def _sec_microclimate(tb: TextBook, pack: dict) -> str:
     hours = illum.get("hours_by_side") or {}
     if hours:
         rows = [[SIDE_NAMES.get(s, s), _num_cell(_num(v, 0) + " ч")] for s, v in hours.items()]
-        parts.append("<h3>Освещённость по сторонам</h3>")
-        parts.append(_table(["Сторона", "Часов"], rows))
-        parts.append(f'<p class="meta">Всего {_num(illum.get("total_hours"), 0)} ч, '
-                     f'закрыто рельефом {_num(illum.get("blocked_hours"), 0)} ч; слой {_esc(illum.get("dem_layer"))}.</p>')
+        parts.append("<h3>Откуда светит солнце (часы за год)</h3>")
+        parts.append(_table(["Сектор солнца", "Часов"], rows))
+        parts.append(f'<p class="meta">Часы, когда солнце выше горизонта и не закрыто рельефом: '
+                     f'всего {_num(illum.get("total_hours"), 0)} ч, закрыто {_num(illum.get("blocked_hours"), 0)} ч '
+                     f'(слой {_esc(illum.get("dem_layer"))}). Это направление на солнце, а не освещённость '
+                     'фасада; высота точки и горизонта берётся из одной модели.</p>')
     exp = pack.get("exposure") or {}
     if exp:
         parts.append("<h3>Ветер</h3>")
@@ -537,7 +628,9 @@ def _sec_limits(tb: TextBook, pack: dict) -> str:
     parts = []
     warns = quality.get("warnings") or []
     if warns:
-        parts.append("<ul>" + "".join(f"<li>{_esc(w)}</li>" for w in warns) + "</ul>")
+        import re as _re
+        clean = [_re.sub(r"osm-#\d+(?:-[a-z]+)?", "объект OSM", w) for w in warns]
+        parts.append("<ul>" + "".join(f"<li>{_esc(w)}</li>" for w in clean) + "</ul>")
     notes = quality.get("notes") or []
     if notes:
         parts.append('<p class="meta">' + _esc("; ".join(notes)) + "</p>")
@@ -548,8 +641,17 @@ def _sec_limits(tb: TextBook, pack: dict) -> str:
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 
 
-def _sec_todo(tb: TextBook, _pack: dict) -> str:
-    return f'<p>{tb.or_missing("todo")}</p>'
+def _sec_todo(tb: TextBook, _pack: dict, missing_notes: list[str] | None = None) -> str:
+    parts: list[str] = []
+    text = tb.get("todo")
+    if text:
+        parts.append(f"<p>{text}</p>")
+    if missing_notes:
+        parts.append("<p><b>Не заполнено в text.yaml:</b></p><ul>" +
+                     "".join(f"<li>{_esc(x)}</li>" for x in missing_notes) + "</ul>")
+    if not parts:
+        return ""
+    return "".join(parts)
 
 
 def _md_lite(text: str) -> str:
@@ -596,7 +698,10 @@ def _grid_label(site: dict) -> str:
 
 
 def _sec_appendix(tb: TextBook, pack: dict) -> str:
-    parts = [f"<p>{tb.or_missing('appendix')}</p>"]
+    parts: list[str] = []
+    appendix_text = tb.get("appendix")
+    if appendix_text:
+        parts.append(f"<p>{appendix_text}</p>")
     for name, text in pack.get("_dossier") or []:
         parts.append(f'<div class="box"><b>Досье: {_esc(name)}</b>{_md_lite(text)}</div>')
     files = pack.get("files") or {}
@@ -626,6 +731,14 @@ def _figures(pack_dir: Path, out_dir: Path, pack: dict, enabled: bool) -> list[d
     # розы и горизонт строятся из пакета, сеть и кеш рельефа не нужны
     from .. import figures as figmod
     for fid, title, call in (
+            ("rings", "Схема участка: кольца 0,5 / 2 / 8 км",
+             lambda path: figmod.site_scheme_svg(pack, path)),
+            ("guards", "Четыре стража стрелками",
+             lambda path: figmod.guards_svg(pack, path)),
+            ("sun", "Солнце над горизонтом по сезонам",
+             lambda path: figmod.sun_svg(pack, path)),
+            ("wind", "Роза ветров и ось фасада",
+             lambda path: figmod.wind_svg(pack, path)),
             ("rose24", "Роза 24 гор", lambda path: figmod.rose24_svg(sectors, site, path)),
             ("horizon", "Профиль горизонта 360°", lambda path: figmod.horizon_svg(sectors, path))):
         path = svg_dir / f"{fid}.svg"
@@ -790,6 +903,154 @@ def _page(body: str) -> str:
     return f'<section class="page">{body}</section>'
 
 
+GLOSSARY = (
+    ("形勢 · 理氣", "синши · лици", "«форма и положение» · «принцип и ци» — две школы"),
+    ("穴 · 明堂", "сюэ · минтан", "«место силы» · «светлый зал», открытое место перед ним"),
+    ("龍 · 砂", "лун · ша", "«дракон», горная жила · «песок», холмы-стражи вокруг"),
+    ("四神", "сышэнь", "четыре стража: 玄武 черепаха, 朱雀 птица, 青龍 дракон, 白虎 тигр"),
+    ("暗水", "аньшуй", "«скрытая вода» — в трубах и под землёй"),
+    ("玄空飛星", "сюанькун фэйсин", "«летящие звёзды сокровенного пространства» — расчётная школа"),
+    ("虛水", "сюйшуй", "«мнимая вода» — дороги и искусственные водотоки"),
+    ("坐 · 向", "цзо · сян", "«сидение» (тыл) · «обращение» (фасад)"),
+    ("水", "шуй", "вода"),
+)
+
+
+def _visible_text(html: str) -> str:
+    """Текст страницы без тегов и скриптов — для словаря «только встречающиеся знаки»."""
+    import re as _re
+
+    clean = _re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=_re.S)
+    clean = _re.sub(r"<[^>]+>", " ", clean)
+    return _re.sub(r"\s+", " ", clean)
+
+
+def _road_rows(pack_dir: Path, pack: dict) -> dict:
+    """Ближние дороги из near.geojson в 500 м: класс, расстояние, сторона, азимут."""
+    path = pack_dir / "near.geojson"
+    if not path.exists():
+        return {"rows": [], "total": 0}
+    site, orient = pack.get("site") or {}, pack.get("orientation") or {}
+    lat0, lon0 = float(site.get("lat") or 0.0), float(site.get("lon") or 0.0)
+    facing = float(orient.get("facing_true_deg") or 0.0)
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:                                       # noqa: BLE001
+        return {"rows": [], "total": 0}
+    rows: list[dict] = []
+    for f in data.get("features") or []:
+        props = f.get("properties") or {}
+        if props.get("kind") != "road":
+            continue
+        cls = str(props.get("class") or "дорога")
+        # ревью #96: лаз/проход внутри здания — не дорога (Robbers' Tunnel — corridor)
+        if cls == "corridor" or props.get("indoor") == "yes":
+            continue
+        if props.get("tunnel") and cls in {"footway", "path", "steps", "pedestrian", "corridor"}:
+            continue
+        geom = f.get("geometry") or {}
+        lines: list[list[list[float]]] = []
+        if geom.get("type") == "LineString":
+            lines = [geom.get("coordinates") or []]
+        elif geom.get("type") == "MultiLineString":
+            lines = geom.get("coordinates") or []
+        for line in lines:
+            best: tuple[float, float] | None = None
+            for lon, lat in line:
+                d = _haversine_m(lat0, lon0, lat, lon)
+                if best is None or d < best[0]:
+                    best = (d, lon)
+            if not best or best[0] > 500.0:
+                continue
+            lon = best[1]
+            # азимут ближайшей точки
+            lat_near = min(line, key=lambda pt: _haversine_m(lat0, lon0, pt[1], pt[0]))[1]
+            az = (math.degrees(math.atan2(
+                math.sin(math.radians(lon - lon0)) * math.cos(math.radians(lat_near)),
+                math.cos(math.radians(lat0)) * math.sin(math.radians(lat_near))
+                - math.sin(math.radians(lat0)) * math.cos(math.radians(lat_near))
+                * math.cos(math.radians(lon - lon0)))) + 360.0) % 360.0
+            rows.append({"kind": _road_class_ru(cls),
+                         "name": props.get("name"), "m": round(best[0], 1),
+                         "azimuth": round(az, 1), "rel_azimuth": round((az - facing) % 360.0, 1)})
+    total = len(rows)
+    rows.sort(key=lambda r: r["m"])
+    seen: set[str] = set()
+    out: list[dict] = []
+    for r in rows:
+        if r["kind"] in seen:
+            continue
+        seen.add(r["kind"])
+        out.append(r)
+    return {"rows": out[:12], "total": total}
+
+
+def _artificial_rows(pack: dict, *, radius_m: float = 2000.0) -> list[dict]:
+    """Искусственные формы рядом — из built_forms (те же расстояния, что в 3.7)."""
+    bf = pack.get("built_forms") or {}
+    orient = pack.get("orientation") or {}
+    facing = float(orient.get("facing_true_deg") or 0.0)
+    out: list[dict] = []
+    for side_name, rows in (bf.get("by_side") or {}).items():
+        for r in rows or []:
+            if r.get("height_m") is None or (r.get("dist_m") or 0) > radius_m:
+                continue
+            az = r.get("azimuth_deg")
+            if az is None:
+                az = (facing + {"back": 180.0, "front": 0.0, "left": -90.0, "right": 90.0}.get(side_name, 0.0)) % 360.0
+            side = SIDE8[int(((float(az) % 360.0 + 22.5) % 360.0) // 45.0)]
+            out.append({"name": r.get("name_ru") or r.get("name"),
+                        "m": float(r.get("dist_m")), "height_m": float(r.get("height_m")),
+                        "side": side, "azimuth": float(az)})
+    out.sort(key=lambda r: r["m"])
+    return out[:12]
+
+
+def _sec_time(tb: TextBook, _pack: dict) -> str:
+    then, now = tb.get_list("time.then"), tb.get_list("time.now")
+    parts: list[str] = []
+    if then or now:
+        rows = []
+        for i in range(max(len(then), len(now))):
+            rows.append([then[i] if i < len(then) else "—", now[i] if i < len(now) else "—"])
+        parts.append(_table(["Эпоха постройки", "Сейчас"], rows))
+    for key, title in (("time.water_epoch", "Вода по ландшафту эпохи"),
+                       ("time.water_now", "Вода сегодня"),
+                       ("time.applicability", "Применимость метода")):
+        text = tb.get(key)
+        if text:
+            parts.append(f"<h3>{_esc(title)}</h3><p>{text}</p>")
+    lead = tb.get("time.lead")
+    if lead:
+        parts.insert(0, f'<p class="lead">{lead}</p>')
+    return "".join(parts)
+
+
+def _sec_recommendations(tb: TextBook, _pack: dict) -> str:
+    parts: list[str] = []
+    zone = tb.get("zoning")
+    if zone:
+        parts.append(f"<h3>Зонирование</h3><p>{zone}</p>")
+    reco = tb.get("recommendations")
+    if reco:
+        parts.append(f"<h3>Рекомендации</h3><p>{reco}</p>")
+    note = tb.get("recommendations.note")
+    if note:
+        parts.append(f'<p class="meta">{note}</p>')
+    return "".join(parts)
+
+
+def _sec_dictionary(visible: str) -> str:
+    rows = []
+    for term, reading, meaning in GLOSSARY:
+        keys = [k.strip() for k in term.split("·")]
+        if any(k and k in visible for k in keys):
+            rows.append([f'<span class="zh">{_esc(term)}</span>', _esc(reading), _esc(meaning)])
+    if not rows:
+        return ""
+    return _table(["Знак", "Чтение", "Перевод"], rows)
+
+
 def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None = None,
           dossier: str | Path | None = None, pdf: bool = False,
           view3d: bool = False, figures: bool = True) -> dict:
@@ -803,6 +1064,11 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
 
     # крупная вода за кольцом 8 км (Нил) — из water25.geojson, если он есть
     pack["wide_water"] = wide_water(pack_dir, pack)
+    # ближние дороги (虛水) — из near.geojson; искусственные формы — из built_forms
+    road_info = _road_rows(pack_dir, pack)
+    pack["_roads"] = road_info["rows"]
+    pack["_roads_total"] = road_info["total"]
+    pack["_artificial"] = _artificial_rows(pack)
 
     # профили по осям (блок А): полные данные с линией — из profiles.json, если посчитаны
     prof_path = pack_dir / "profiles.json"
@@ -861,11 +1127,14 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     meta = tb.get("meta") or ""
 
     renderers = {
-        "verdict": ("Вывод", _sec_verdict), "object": ("1. Объект", _sec_object),
-        "method": ("2. Данные и метод", _sec_method), "form": ("3. Форма 形勢", _sec_form),
-        "water": ("4. Вода 水", _sec_water), "liqi": ("5. Расчёт 理氣", _sec_liqi),
-        "microclimate": ("6. Микроклимат", _sec_microclimate),
-        "limits": ("7. Ограничения", _sec_limits), "todo": ("8. Что уточнить", _sec_todo),
+        "verdict": ("Вывод", _sec_verdict), "object": ("Объект", _sec_object),
+        "method": ("Данные и метод", _sec_method), "form": ("Форма 形勢", _sec_form),
+        "water": ("Вода 水", _sec_water),
+        "time": ("Время: ландшафт тогда и сейчас", _sec_time),
+        "liqi": ("Расчёт 理氣", _sec_liqi),
+        "microclimate": ("Микроклимат", _sec_microclimate),
+        "recommendations": ("Для эксплуатируемых объектов: зонирование и рекомендации", _sec_recommendations),
+        "limits": ("Ограничения", _sec_limits), "todo": ("Что уточнить", _sec_todo),
         "appendix": ("Приложения", _sec_appendix),
     }
     notes: list[str] = []
@@ -897,20 +1166,62 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     head = (f'<p class="meta">vector-geo-site · отчёт по объекту · шаблон {TEMPLATE_VERSION}</p>'
             f"<h1>{_esc(title)}</h1>"
             + (f'<p class="meta">{meta}</p>' if meta else "") + link_3d)
-    parts.append(_page(head + _sec_verdict(tb, pack) + fig_html.get("map-landscape", "")))
+
+    has_verdict = any(str(k).startswith("verdict") for k in tb.data)
+    has_time = any(str(k).startswith("time.") for k in tb.data)
+    has_reco = bool(tb.get("zoning") or tb.get("recommendations"))
+    historical = bool(pack.get("_dossier")) or has_time
+    missing_notes: list[str] = []
+    if not has_verdict:
+        missing_notes.append("Вывод: сильные и слабые стороны — текст в text.yaml не заполнен")
+    if historical and not has_time:
+        missing_notes.append("Время: ландшафт тогда и сейчас — текст в text.yaml не заполнен")
+    if not has_reco:
+        missing_notes.append("Рекомендации и зонирование — текст в text.yaml не заполнен")
+    if not tb.get("liqi"):
+        missing_notes.append("Расчёт 理氣 — текст в text.yaml не заполнен")
+    if pack.get("_roads") and not tb.get("roads"):
+        missing_notes.append("Дороги (虛水) — текст в text.yaml не заполнен")
+    if pack.get("_artificial") and not tb.get("artificial"):
+        missing_notes.append("Искусственные формы рядом — текст в text.yaml не заполнен")
+    if tb.empty:
+        missing_notes.insert(0, "Тексты выводов не заданы (text.yaml не передан): в отчёте только измерения")
+
+    verdict_html = _sec_verdict(tb, pack) if has_verdict else ""
+    parts.append(_page(head + (f"<h2>Вывод</h2>{verdict_html}" if verdict_html else "")
+                       + fig_html.get("map-landscape", "")))
+    rendered_sections: list[str] = ["verdict"] if has_verdict else []
+    number = 0
     for sid in SECTION_ORDER[1:]:
-        if sid == "time":
-            continue
         label, fn = renderers[sid]
+        if sid == "time" and not has_time:
+            continue
+        if sid == "recommendations" and not has_reco:
+            continue
         extra = ""
         if sid == "form":
-            extra = fig_html.get("map-near", "") + fig_html.get("rose24", "") + fig_html.get("horizon", "")
-        parts.append(_page(f"<h2>{_esc(label)}</h2>" + fn(tb, pack) + extra))
+            extra = (fig_html.get("rings", "") + fig_html.get("guards", "")
+                     + fig_html.get("map-near", "") + fig_html.get("rose24", "") + fig_html.get("horizon", ""))
+        if sid == "microclimate":
+            extra = fig_html.get("sun", "") + fig_html.get("wind", "")
+        content = fn(tb, pack, missing_notes) if sid == "todo" else fn(tb, pack)
+        if not content:
+            continue
+        if sid == "appendix":
+            heading = label
+        else:
+            number += 1
+            heading = f"{number}. {label}"
+        parts.append(_page(f"<h2>{_esc(heading)}</h2>" + content + extra))
+        rendered_sections.append(sid)
     missing = "".join(
         f'<p class="meta">рисунок «{_esc(f["title"])}» не построен: {_esc(f.get("reason") or "—")}</p>'
         for f in figs if not f.get("built"))
     if missing:
         parts.append(_page(f"<h2>Рисунки</h2>{missing}"))
+    if dict_html := _sec_dictionary(_visible_text("".join(parts))):
+        parts.append(_page(f"<h2>Приложение Г. Словарь</h2>{dict_html}"))
+        rendered_sections.append("dictionary")
 
     style = (Path(__file__).with_name("style.css")).read_text(encoding="utf-8")
     fonts_link = '<link rel="stylesheet" href="fonts/fonts.css">' if fonts_ok else ""
@@ -947,7 +1258,7 @@ document.querySelectorAll('input.prof-pos').forEach(function(el){
         "pack": {"dir": str(pack_dir), "sha256": _sha256(pack_path)},
         "text": text_info,
         "dossier": dossier_info,
-        "sections": [s for s in SECTION_ORDER if s != "time"],
+        "sections": rendered_sections,
         "figures": [{k: v for k, v in f.items() if k != "svg"} for f in figs],
         "pdf": pdf_info, "view3d": v3d, "fonts": fonts_ok, "notes": notes,
     }

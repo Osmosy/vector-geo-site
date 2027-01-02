@@ -21,8 +21,9 @@ from geosite.report.textbook import ReportError
 REPO = Path(__file__).resolve().parents[1]
 GIZA = REPO / "examples" / "giza-khufu"
 LONDON = REPO / "examples" / "london-city"
-ORDER = ["1. Объект", "2. Данные и метод", "3. Форма", "4. Вода", "5. Расчёт",
-         "6. Микроклимат", "7. Ограничения", "8. Что уточнить", "Приложения"]
+ORDER = ["1. Объект", "2. Данные и метод", "3. Форма", "4. Вода",
+         "5. Микроклимат", "6. Ограничения", "7. Что уточнить", "Приложения",
+         "Приложение Г. Словарь"]
 
 
 def _build(pack: Path, tmp_path: Path, **kw) -> tuple[Path, dict]:
@@ -34,11 +35,11 @@ def _build(pack: Path, tmp_path: Path, **kw) -> tuple[Path, dict]:
 def test_sections_go_in_template_order(tmp_path: Path) -> None:
     out, rep = _build(LONDON, tmp_path, figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert "шаблон v1.3" in html
+    assert "шаблон v1.4" in html
     positions = [html.index(f"<h2>{title}") for title in ORDER]
     assert positions == sorted(positions), "разделы не в порядке R4"
     assert html.index("<h1>") < positions[0], "заголовок объекта должен идти до разделов"
-    assert rep["template"] == "v1.3"
+    assert rep["template"] == "v1.4"
 
 
 def test_report_json_has_sha_and_honest_flags(tmp_path: Path) -> None:
@@ -75,7 +76,10 @@ def test_unknown_placeholder_stops_build(tmp_path: Path) -> None:
 def test_missing_text_is_named_not_invented(tmp_path: Path) -> None:
     out, _ = _build(LONDON, tmp_path, figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert "толкование не подготовлено" in html
+    # ревью #94: незаполненный раздел не выводится, строка уходит в «Что уточнить»
+    assert "толкование не подготовлено" not in html
+    assert "Не заполнено в text.yaml" in html
+    assert "Вывод: сильные и слабые стороны" in html
 
 
 def test_no_extra_external_links(tmp_path: Path) -> None:
@@ -162,10 +166,12 @@ def test_giza_text_and_tables_agree(tmp_path: Path) -> None:
 
 
 def test_liqi_section_name(tmp_path: Path) -> None:
+    """Без text.yaml раздел 5 не выводится (нет толкования), строка — в «Что уточнить»."""
     out, rep = _build(LONDON, tmp_path, figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert "5. Расчёт 理氣" in html
-    assert "liqi" in rep["sections"]
+    assert "5. Расчёт 理氣" not in html
+    assert "liqi" not in rep["sections"]
+    assert "Расчёт 理氣 — текст в text.yaml не заполнен" in html
 
 
 def _check_report():
@@ -287,7 +293,9 @@ def test_canal_marioutia_listed_once(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     mark = html.index("來水 → 去水")
     table = html[html.rindex("<table", 0, mark):html.index("</table>", mark)]
-    assert table.count("Mariotya Canal") == 1, "два написания одного канала — одна строка"
+    # ревью #96: имя канала по-русски, два написания — одна строка
+    assert table.count("канал Мариутия") == 1
+    assert "Mariotya Canal" not in table
     assert "1840 м" in table
 
 
@@ -396,3 +404,70 @@ def test_london_dsm_reference_note(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     assert "Высота точки по сырому DTM" in html
     assert "след сооружения" in html
+
+
+def test_report_83_sections_and_dictionary_from_text(tmp_path: Path) -> None:
+    """#83: Гиза с text.yaml — все разделы, словарь только из встречающихся знаков."""
+    out, rep = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                      figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    for title in ("Вывод", "Время: ландшафт тогда и сейчас", "Вода по ландшафту эпохи",
+                  "Вода сегодня", "Применимость метода", "4.1. Дороги — 虛水",
+                  "3.8. Искусственные формы рядом",
+                  "Для эксплуатируемых объектов: зонирование и рекомендации",
+                  "Приложение Г. Словарь"):
+        assert title in html, title
+    assert "verdict" in rep["sections"] and "time" in rep["sections"]
+    assert "recommendations" in rep["sections"] and "dictionary" in rep["sections"]
+    assert "у края сектора" in html          # 朱雀 315,9°, а не ось
+    assert "315,9" in html
+    # словарь: 虛水 встречается (дороги); 暗水 бывает только в легенде карты (здесь no-figures)
+    dict_part = html[html.index("Приложение Г. Словарь"):]
+    assert "虛水" in dict_part and "坐 · 向" in dict_part
+    assert "暗水" not in dict_part
+    # без текста незаполненные разделы исчезают, а не пустуют
+    assert "Не заполнено в text.yaml" not in html
+
+
+def test_report_83_london_without_text_has_no_empty_sections(tmp_path: Path) -> None:
+    out, rep = _build(LONDON, tmp_path, figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert "толкование не подготовлено" not in html
+    for title in ("Время", "Для эксплуатируемых объектов", "4.1. Дороги", "Вывод</h2>"):
+        assert title not in html, title
+    assert "Не заполнено в text.yaml" in html
+    assert "Приложение Г. Словарь" in html
+    dict_part = html[html.index("Приложение Г. Словарь"):]
+    assert "形勢" in dict_part and "玄空飛星" not in dict_part   # второй школы в отчёте без текста нет
+
+
+def test_report_96_fixes(tmp_path: Path) -> None:
+    """Ревью #96: дороги из near.geojson, вода по расстоянию, формы из built_forms, без служебного."""
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    # дороги: 143 участка в 500 м, ближайший 114,6 м (лаз коридора исключён)
+    assert "143 участков дорог" in html and "114,6 м" in html
+    assert "Robbers" not in html and "пешеходная дорожка" in html
+    assert "В 500 м от участка дорог нет" not in html
+    # вода: Мариутия (1840 м) раньше 2920 м
+    assert html.index("канал Мариутия") < html.index("2920 м")
+    # искусственные формы: то же расстояние, что в 3.7 (483 м), а не 508
+    assert "508 м" not in html and html.count("483 м") >= 2
+    # служебные тексты убраны
+    assert "Правило H4" not in html and "подраздел обязателен" not in html
+    assert "osm-#" not in html
+    # «Откуда светит солнце» вместо ложной «освещённости по сторонам»
+    assert "Откуда светит солнце" in html and "Освещённость по сторонам" not in html
+    # нумерация сквозная: Время — 5, Расчёт — 6, Микроклимат — 7
+    for title in ("5. Время:", "6. Расчёт", "7. Микроклимат", "8. Для эксплуатируемых",
+                  "9. Ограничения", "10. Что уточнить"):
+        assert title in html, title
+
+
+def test_sun_hours_after_same_model_fix():
+    """Ревью #96: у Гизы СВ и СЗ больше не нули (31 и 29 ч)."""
+    pack = __import__("json").loads((GIZA / "site_pack.json").read_text(encoding="utf-8"))
+    hours = pack["sun"]["illumination"]["hours_by_side"]
+    assert hours["NE"] > 20 and hours["NW"] > 20, hours
+    assert pack["sun"]["illumination"]["blocked_hours"] < 40

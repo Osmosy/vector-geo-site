@@ -37,4 +37,4 @@
 
 - `tests/test_maps_grid.py` (4): aeqd + охваты, QGIS-CRS, вычитание сходимости, стороны гор.
 - `tests/test_cartography.py::test_side_covers_all_24_mountains`.
-- Карта эталона пересобрана `scripts/etalon_maps.py`.
+- Карта эталона — из `geosite report` (рисунки `cartography.render`); отдельный `scripts/etalon_maps.py` удалён.
