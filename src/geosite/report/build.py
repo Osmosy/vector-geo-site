@@ -262,11 +262,13 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if alive and (vein.get("drop_m") or 0) < VEIN_FLAT_DROP_M:
             note = " Пометка: жила пологая (перепад меньше 100 м на 50 км)."
         parts.append("<h3>3.3. Жила 龍</h3>")
+        saddles = vein.get("saddles")
+        saddles_txt = "сёдел не измеряется" if saddles is None else f"сёдел {saddles}"
         parts.append(
-            '<p>Длина <b class="n">{:}</b>, подъём <b class="n">{:}</b>, изгибов {}, сёдел {}. '
-            'Критерий: длина, перепад, непрерывность, сёдла.{}</p>'.format(
+            '<p>Длина <b class="n">{:}</b>, подъём <b class="n">{:}</b>, изгибов {}, {}. '
+            'Критерий: длина, перепад, непрерывность, изгибы.{}</p>'.format(
                 _num(vein.get("length_km"), 1) + " км", _metre(vein.get("drop_m")),
-                _esc(vein.get("bends", "—")), _esc(vein.get("saddles", "—")), note))
+                _esc(vein.get("bends", "—")), saddles_txt, note))
     point = pack.get("point") or {}
     if point:
         parts.append("<h3>3.4. 穴 — точка</h3>")
@@ -363,7 +365,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                 if r.get("side_boundary"):
                     side_cell += f' (у границы: {r["side_boundary"]})'
                 rows.append([_esc(side_cell),
-                             _esc(r.get("name") or "без названия"),
+                             _esc(r.get("name_ru") or r.get("name") or "без названия"),
                              _num_cell(height_cell), _esc(source),
                              _num_cell(_metre(r.get("dist_m"))),
                              _num_cell(_num(r.get("angle_deg")) + "°")])
@@ -386,7 +388,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             if host.get("source_ref"):
                 host_src = f' — {_esc(str(host.get("source_ref")))}'
             parts.append(f'<p class="meta">Точка стоит внутри здания '
-                         f'{_esc(host.get("name") or "без названия")} '
+                         f'{_esc(host.get("name_ru") or host.get("name") or "без названия")} '
                          f'(высота {_metre(host.get("height_m"))}{host_src}) — из 砂 исключено.</p>')
         axes_b = block.get("axes") or []
         if any(a.get("buildings") for a in axes_b):
@@ -428,8 +430,11 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
         for w in items[:40]:
             inc, out = w.get("in_mountain"), w.get("out_mountain")
             mark = _mark(w.get("flow_confidence"))
+            # труба/канал (flow_chosen нет, правило 0) и русло вне круга 2 км течения не имеют
+            measured = (inc and out and w.get("flow_chosen")
+                        and (w.get("length_2km_m") or 0) > 0)
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
-                    if inc and out else '<span class="meta">не определено</span>')
+                    if measured else '<span class="meta">не определено</span>')
             rows.append([_esc(_kind_ru(w.get("kind"))),
                          _esc(w.get("name") or "без названия"),
                          _num_cell(_metre(w.get("nearest_m"))),

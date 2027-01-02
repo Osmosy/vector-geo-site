@@ -151,7 +151,8 @@ class DragonVein(BaseModel):
     length_km: float
     drop_m: float
     bends: int
-    saddles: int
+    saddles: int | None
+    path: list[list[float]] | None = None      # [[lon, lat], ...] — сохранённый путь жилы
     alive: bool | None = None
 
 

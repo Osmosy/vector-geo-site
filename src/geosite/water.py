@@ -23,7 +23,7 @@ import numpy as np
 from . import geo, hydronym, tides, worldnames
 
 CACHE_DIR = Path(os.environ.get("GEOSITE_CACHE", Path.home() / ".cache" / "vector-geo-site")) / "osm"
-ALGO_VERSION = "8.9.0"
+ALGO_VERSION = "8.10.0"
 
 USER_AGENT = "vector-geo-site/0.1 (fengshui landform measurement; https://github.com/Osmosy/vector-geo-site)"
 
@@ -1508,6 +1508,18 @@ def measure_feature(feature, *, site_xy: np.ndarray, lat: float, lon: float, crs
             in_m = out_m = None
             flow_conf = None
             flow_chosen = None
+    # русло, не зашедшее в круг 2 км, не приносит и не уносит воду: пару 來水/去水 не пишем
+    if 0.0 < length_2km < 500.0 and in_m and in_m == out_m:
+        # обрывок в круге короче 500 м с одинаковыми горами — течение не измерено
+        in_m = out_m = None
+        flow_conf = None
+        flow_chosen = None
+    if length_2km <= 0.0 and kind in ("river", "stream", "canal", "culvert"):
+        in_m = out_m = None
+        flow_conf = None
+        flow_chosen = None
+        if same_reason is None:
+            same_reason = "вне круга выборки"
 
     return WaterMetrics(
         id=getattr(feature, "key", None) or f"osm-{feature.osm_type}-{feature.osm_id}",
@@ -2310,10 +2322,33 @@ def _coverage_m(coords: list[tuple[float, float]] | None, site_xy: np.ndarray, c
         return 0.0
     pts = to_utm(coords, crs) - site_xy
     total = 0.0
+    r2 = float(radius_m) ** 2
     for a, b in zip(pts[:-1], pts[1:]):
-        mid = (a + b) / 2.0
-        if float(np.hypot(*mid)) <= radius_m:
-            total += float(np.hypot(*(b - a)))
+        a = np.asarray(a, dtype=float)
+        b = np.asarray(b, dtype=float)
+        d = b - a
+        aa = float(d @ d)
+        if aa <= 0.0:
+            continue
+        # точное пересечение отрезка с кругом: |a + t d|² = R²; берём длину внутри круга,
+        # а не «весь отрезок по середине» (отрезок 17 км через центр давал 17 км вместо 4)
+        bb = 2.0 * float(a @ d)
+        cc = float(a @ a) - r2
+        ts = [0.0, 1.0]
+        disc = bb * bb - 4.0 * aa * cc
+        if disc > 0.0:
+            root = math.sqrt(disc)
+            for t0 in ((-bb - root) / (2.0 * aa), (-bb + root) / (2.0 * aa)):
+                if 0.0 < t0 < 1.0:
+                    ts.append(t0)
+        ts.sort()
+        seg_len = math.sqrt(aa)
+        for t0, t1 in zip(ts[:-1], ts[1:]):
+            if t1 - t0 <= 0.0:
+                continue
+            mid = a + d * ((t0 + t1) / 2.0)
+            if float(np.hypot(*mid)) <= radius_m:
+                total += (t1 - t0) * seg_len
     return total
 
 

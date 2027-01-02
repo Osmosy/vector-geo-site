@@ -283,7 +283,8 @@ def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = No
             seen_rings.add(_ring_key(outer))
         seen_ids.add(oid)
         props: dict[str, Any] = {"kind": "building", "class": cls, "osm_id": oid}
-        for key, val in (("name", tags.get("name")), ("height", tags.get("height")),
+        for key, val in (("name", tags.get("name")), ("name_ru", tags.get("name:ru")),
+                         ("height", tags.get("height")),
                          ("levels", tags.get("building:levels")),
                          ("roof:height", tags.get("roof:height")),
                          ("roof:levels", tags.get("roof:levels")),
@@ -537,6 +538,7 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
             with_height += 1
         if inside:
             host = {"osm_id": props.get("osm_id"), "name": props.get("name"),
+                    "name_ru": props.get("name_ru"),
                     "height_m": info["height_m"], "height_source": info["height_source"],
                     "source_ref": source_ref}
             continue
@@ -553,6 +555,7 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
         side = _side(az, facing)
         boundary = _side_boundary(az, facing)
         row = {"osm_id": props.get("osm_id"), "name": props.get("name"),
+               "name_ru": props.get("name_ru"),
                "azimuth_deg": round(az, 1), "side_boundary": boundary,
                "height_m": info["height_m"], "height_source": info["height_source"],
                "confidence": info["confidence"], "height_kind": kind,

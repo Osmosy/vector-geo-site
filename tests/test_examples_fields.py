@@ -123,3 +123,11 @@ def test_example_pack_is_one_water_object_per_line() -> None:
         for line in water_lines[:5]:
             # в файле объекты идут через запятую — для проверки строки она снимается
             assert isinstance(json.loads(line.strip().rstrip(",")), dict)
+
+
+def test_example_vein_saddles_not_measured() -> None:
+    """E-056: путь жилы идёт только вверх — седло не пройти, поэтому `saddles: null`."""
+    for name in ("giza-khufu", "london-city", "london-city-compass"):
+        vein = _pack(name)["dragon_vein"]
+        assert vein["saddles"] is None, name
+        assert vein["alive"] is False, name

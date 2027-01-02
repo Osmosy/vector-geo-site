@@ -865,9 +865,10 @@ def test_dock_channel_links_to_area_and_gets_low():
     line = next(m for m in metrics if m.geom == "line")
     assert area.kind == "dock"
     assert line.dock_channel_of == area.id, (line.dock_channel_of, area.id)
-    assert line.in_mountain == line.out_mountain
+    # ревью #90: в круге меньше 500 м и обе горы совпали — течение не определено, а не «низкая»
+    assert line.in_mountain is None and line.out_mountain is None
+    assert line.flow_confidence is None and line.flow_chosen is None
     assert line.same_mountain_reason, line.same_mountain_reason
-    assert line.flow_confidence == "low", line.flow_confidence
 
 
 def test_far_course_has_no_entry_and_exit_mountains():
@@ -1144,3 +1145,18 @@ def test_confluence_kind_reaches_the_object():
     metric.confluences = links[river.key]
     assert [c["kind"] for c in metric.confluences] == ["canal_junction"]
     assert [c.kind for c in to_objects([metric])[0].confluences] == ["canal_junction"]
+
+
+def test_coverage_counts_exact_chord_inside_circle() -> None:
+    """Ревью: длина русла в круге 2 км — точное пересечение: отрезок 17 км через центр даёт 4 км."""
+    import numpy as np
+    from pyproj import Transformer
+
+    from geosite import water
+
+    to_ll = Transformer.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    x0, y0 = 500_000.0, 3_300_000.0
+    a = to_ll.transform(x0, y0 - 8500.0)           # юг 8,5 км
+    b = to_ll.transform(x0, y0 + 8500.0)           # север 8,5 км
+    got = water._coverage_m([a, b], np.asarray([x0, y0]), "EPSG:32636", 2000.0)
+    assert abs(got - 4000.0) < 2.0, got

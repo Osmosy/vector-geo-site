@@ -13,7 +13,7 @@ from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
 
-ALGO_VERSION = "2.21.0"      # версия сборки пакета
+ALGO_VERSION = "2.22.0"      # версия сборки пакета
 
 # P0: единственный источник версий — константы модулей. Ручные строки здесь разъезжались с
 # кодом: ALGO_VERSION стоял 1.6.0, а в ALGO было "pack": "1.9.0".
@@ -54,7 +54,8 @@ WATERBODY_KEEP_M = 2000.0   # док и бассейн: именованная �
 # `present` — ответ моря (W2/E-041): null значит «не смотрели или не знаю», и выбрасывать его
 # из файла значит выдать отсутствие ключа за «моря нет» (П1)
 KEEP_NULL = {"closure_index", "closure_reason", "tidal", "dem_reason", "flow_dem_dir",
-             "water_share", "outflow_visible", "confidence", "source", "exit", "present"}
+             "water_share", "outflow_visible", "confidence", "source", "exit", "present",
+             "saddles"}                  # E-056: сёдла не измеряются — null, а не пропуск поля
 
 
 def _dump_pack(payload: dict) -> str:

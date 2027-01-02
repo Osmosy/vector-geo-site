@@ -340,6 +340,9 @@ def warnings(pack: dict) -> list[str]:
         reason = water.get("same_mountain_reason")
         if not reason or water.get("geom", "line") != "line":
             continue
+        # предупреждение — про пару 來水/去水: если горы не пишутся (обрывок <500 м и т. п.), нет и пары
+        if not water.get("in_mountain") or water.get("in_mountain") != water.get("out_mountain"):
+            continue
         if reason == "вне круга выборки":
             # Это не исключение, а граница замера: русла в круге 2 км нет вовсе. Пишем в
             # объекте, но в предупреждения не тащим — иначе десяток далёких каналов
