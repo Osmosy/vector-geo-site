@@ -81,10 +81,10 @@ def _conf_ru(conf: Any) -> str:
 
 
 def _side8(azimuth: float | None) -> str:
-    """Сторона света по азимуту: 0° — север, по часовой."""
-    if azimuth is None:
-        return "—"
-    return SIDE8[int(round((azimuth % 360) / 45.0)) % 8]
+    """Сторона света по азимуту — из geo.side8 (одна функция для карт и отчёта)."""
+    from .. import geo
+
+    return geo.side8(azimuth)
 
 
 def _sector_side(sector: dict) -> str:

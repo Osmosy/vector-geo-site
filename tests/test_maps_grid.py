@@ -1,19 +1,20 @@
-"""Карты и QGIS — в той же сетке, что рельеф (issue #86): aeqd у Лондона."""
+"""Карты и QGIS: местная сетка aeqd, охват растра, поправка сходимости (issue #86, ревью #88)."""
 
 from __future__ import annotations
 
 import json
+import math
 
 import pytest
 
-from geosite import cartography, gridframe, qgis_project
+from geosite import cartography, geo, gridframe, qgis_project
 
 
-def _london_like(tmp_path):
-    aeqd = ("+proj=aeqd +lat_0=51.5138 +lon_0=-0.0984 +datum=WGS84 +units=m +no_defs")
+def _pack(tmp_path, *, lat=51.5138, lon=-0.0984, utm=32630, kind="aeqd", crs=None):
+    crs = crs or "+proj=aeqd +lat_0=51.5138 +lon_0=-0.0984 +datum=WGS84 +units=m +no_defs"
     pack = {"schema": "site_pack/2",
-            "site": {"lat": 51.5138, "lon": -0.0984, "elev_m": 26.3, "utm_epsg": 32630,
-                     "grid_crs": aeqd, "grid_crs_kind": "aeqd"},
+            "site": {"lat": lat, "lon": lon, "elev_m": 26.3, "utm_epsg": utm,
+                     "grid_crs": crs, "grid_crs_kind": kind},
             "orientation": {"facing_true_deg": 135.0},
             "files": {"dtm": {"source": "test", "kind": "dtm", "resolution_m": 90.0,
                               "source_resolution_m": 30.0}},
@@ -24,26 +25,56 @@ def _london_like(tmp_path):
     return pack
 
 
-def test_map_builds_relief_in_grid_crs_not_utm(tmp_path, monkeypatch) -> None:
-    """Карта: рельеф и векторы в aeqd, а не в utm_epsg — иначе сектора повёрнуты."""
-    pack = _london_like(tmp_path)
-    seen = {}
+def test_map_relief_is_aeqd_and_cropped_to_frame(tmp_path, monkeypatch) -> None:
+    """Ревью #88: карта всегда в aeqd (иначе Гиза повёрнута на 0,93°), и растр основной
+    карты — ровно ±9 км, а не 25 км, сжатые в рамку 9 км; врезка — 25 км."""
+    _pack(tmp_path, lat=29.979098, lon=31.134238, utm=32636, kind="utm", crs="EPSG:32636")
+    calls = []
 
     def fake_grid(lat, lon, *, crs, radius_km, resolution_m=30.0):
-        seen["crs"] = str(crs)
-        return None, {"reason": "тест"}
+        import numpy as np
+        from affine import Affine
+
+        from geosite.dem import DemGrid
+
+        calls.append((str(crs), float(radius_km)))
+        n = int(round(2 * radius_km * 1000 / resolution_m))
+        data = np.zeros((n, n), dtype="float32")
+        g = DemGrid(data, Affine(resolution_m, 0, -radius_km * 1000, 0, -resolution_m, radius_km * 1000),
+                    str(crs), resolution_m)
+        g.kind = "dtm"
+        return g, {"source": "тест", "name": "тест", "kind": "dtm", "resolution_m": resolution_m}
 
     monkeypatch.setattr("geosite.dtm.grid", fake_grid)
-    with pytest.raises(SystemExit):
-        cartography.render(tmp_path, mode="landscape")
-    assert seen["crs"] == pack["site"]["grid_crs"]
-    assert gridframe.is_utm(seen["crs"]) is False
+    try:
+        cartography.render(tmp_path, mode="landscape", out_svg=tmp_path / "m.svg")
+    except SystemExit:
+        pass
+    assert calls and all(c.startswith("+proj=aeqd") for c, _ in calls)
+    assert calls[0][1] == pytest.approx(9.0)          # основная карта — свой охват
+    assert calls[1][1] == pytest.approx(25.0)         # врезка — 25 км
 
 
 def test_qgis_crs_is_grid_crs(tmp_path) -> None:
-    pack = _london_like(tmp_path)
+    pack = _pack(tmp_path)
     crs = qgis_project._crs_of(pack)
     assert "aeqd" in crs.to_proj4()
     crs_giza = qgis_project._crs_of({"site": {"utm_epsg": 32636, "grid_crs": "EPSG:32636",
                                                "lat": 30.0, "lon": 31.0}})
     assert crs_giza.to_epsg() == 32636
+
+
+def test_qgis_azimuth_point_subtracts_convergence() -> None:
+    """Ревью #88, п. 3: в UTM истинный азимут 0° — это −γ в сетке (Гиза: γ ≈ −0,93°)."""
+    conv = gridframe.convergence_deg(29.979098, 31.134238, "EPSG:32636")
+    assert conv < -0.5
+    x, y = qgis_project._azimuth_point(0.0, 0.0, 0.0, 1000.0, conv=conv)
+    assert x == pytest.approx(-1000.0 * math.sin(math.radians(conv)), abs=1e-6)
+    assert y == pytest.approx(1000.0 * math.cos(math.radians(conv)), abs=1e-6)
+
+
+def test_sector_sides_follow_center_azimuth() -> None:
+    """Ревью #88, п. 4: 丑 (30°) — СВ, а не С; 甲 (75°) — В; 壬 (345°) — С."""
+    for name, side in (("丑", "СВ"), ("甲", "В"), ("辰", "ЮВ"), ("丙", "Ю"),
+                       ("未", "ЮЗ"), ("庚", "З"), ("戌", "СЗ"), ("壬", "С")):
+        assert geo.side8(geo.mountain_center(name)) == side, name

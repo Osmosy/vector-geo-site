@@ -28,13 +28,6 @@ import numpy as np
 
 from . import dtm, geo, terrain
 
-SIDE = {
-    "子": "С", "癸": "С", "丑": "С", "艮": "СВ", "寅": "СВ", "甲": "СВ",
-    "卯": "В", "乙": "В", "辰": "В", "巽": "ЮВ", "巳": "ЮВ", "丙": "ЮВ",
-    "午": "Ю", "丁": "Ю", "未": "Ю", "坤": "ЮЗ", "申": "ЮЗ", "庚": "ЮЗ",
-    "酉": "З", "辛": "З", "戌": "З", "乾": "СЗ", "亥": "СЗ", "壬": "СЗ",
-}
-
 # Транслитерация: name:ru и name:en в OSM есть не у всех арабских названий
 TRANSLIT = {
     "نهر النيل": "Нил",
@@ -488,7 +481,7 @@ def _draw_mountains(frame: Frame, *, font: float, labels: Labeler) -> list[str]:
         lr = frame.R * (0.975 if i % 2 == 0 else 0.93)
         x, y = cx + math.cos(a) * lr * sc, cy - math.sin(a) * lr * sc
         anchor = "end" if math.cos(a) < -0.45 else "start" if math.cos(a) > 0.45 else "middle"
-        labels.add(f"{name} ({SIDE[name]})", x, y, size=font, colour="#7a6a52", anchor=anchor,
+        labels.add(f"{name} ({geo.side8(bearing)})", x, y, size=font, colour="#7a6a52", anchor=anchor,
                    cadence=font * 1.15)
     return svg
 
@@ -664,6 +657,23 @@ def _draw_buildings(frame: Frame, feats: list[dict], *, uid: str = ""
 
 # ── сборка ───────────────────────────────────────────────────────────────────
 
+def _inset_caption(water: list[dict]) -> str:
+    """Подпись врезки — из данных: самая длинная река пакета (в пределах 25 км), иначе «окрестность»."""
+    def _km(geom: dict) -> float:
+        total = 0.0
+        for line in _lines(geom):
+            for (x0, y0), (x1, y1) in zip(line[:-1], line[1:]):
+                total += math.hypot((x1 - x0) * math.cos(math.radians(y0)), y1 - y0) * 111.32
+        return total
+
+    rivers = [w for w in water if w["props"].get("kind") == "river" and w["props"].get("name")]
+    if not rivers:
+        return "окрестность"
+    best = max(rivers, key=lambda w: _km(w["geom"]))
+    name = str(best["props"]["name"])
+    return TRANSLIT.get(name, name)
+
+
 def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None = None,
            out_svg: Path | None = None, width: int = 1040, epoch: str = "now",
            legend: bool = True, inset_km: float = 25.0) -> dict:
@@ -672,19 +682,25 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     lat0, lon0 = pack["site"]["lat"], pack["site"]["lon"]
     facing = float((pack.get("orientation") or {}).get("facing_true_deg") or 0.0)
-    # рельеф и векторы — в одной сетке пакета (aeqd у Лондона, UTM у Гизы): иначе
-    # рельеф в UTM повёрнут на сходимость (2,27° в Лондоне) относительно секторов и фасада
-    from . import gridframe
+    # карта всегда в местной азимутальной сетке (aeqd): север растра = истинный север,
+    # иначе в UTM рельеф Гизы повёрнут на сходимость 0,93°, Лондона — 2,27° (ревью #88).
+    # Жила 龍 считается по тому же растру — значит, тоже в aeqd.
+    from pyproj import Transformer
 
-    fr = gridframe.frame(pack)
-    crs, x0, y0 = fr["crs"], fr["x0"], fr["y0"]
+    crs = geo.AEQD.format(lat=lat0, lon=lon0)
+    x0, y0 = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform(lon0, lat0)
 
     radius_km = radius_km or (9.0 if mode == "landscape" else 0.5)
-    cover_km = max(radius_km, inset_km) if mode == "landscape" else radius_km
-    grid, info = dtm.grid(lat0, lon0, crs=crs, radius_km=cover_km, resolution_m=30.0)
+    # основная карта — ровно свой охват (±9 км), иначе растр 25 км сжимается в рамку 9 км
+    grid, info = dtm.grid(lat0, lon0, crs=crs, radius_km=radius_km, resolution_m=30.0)
     if grid is None:
         raise SystemExit(f"нет DTM для карты: {info.get('reason')}")
     grid_s = terrain.smooth(grid, 60.0 if mode == "landscape" else 20.0)
+    grid_inset = None
+    if mode == "landscape":
+        grid_inset, info_in = dtm.grid(lat0, lon0, crs=crs, radius_km=inset_km, resolution_m=30.0)
+        if grid_inset is not None:
+            grid_inset = terrain.smooth(grid_inset, 60.0)
 
     pad_top, pad_side, gap = 50, 50, 26
     has_inset = mode == "landscape"
@@ -695,7 +711,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     else:
         inset_side = 0.0
         plot = width - 2 * pad_side
-    pad_bottom = 350 if legend else 96
+    pad_bottom = 400 if legend else 96
     height = pad_top + plot + pad_bottom
     # id внутри SVG: в одном HTML живут две карты, и повтор id="plot" обрезал
     # ближнюю карту рамкой ландшафтной — 672 вместо 900
@@ -846,8 +862,8 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add(f'<rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" fill="#fdfaf1" '
             f'stroke="#8d7a5c" stroke-width="1.4"/>')
         add(f'<image x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" '
-            f'href="{relief_uri(grid_s, contours=False, shade_alpha=0.13)}" preserveAspectRatio="none"/>')
-        add(f'<clipPath id="insetClip"><rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}"/></clipPath>')
+            f'href="{relief_uri(grid_inset or grid_s, contours=False, shade_alpha=0.13)}" preserveAspectRatio="none"/>')
+        add(f'<clipPath id="insetClip{uid}"><rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}"/></clipPath>')
         add(f'<g clip-path="url(#insetClip{uid})">')
         big = [w for w in water if w["props"].get("kind") in ("river", "canal")]
         mini_svg, _ = _draw_water(iframe, big, labels=None, font=10)
@@ -864,7 +880,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add("</g>")
         add(f'<text x="{ix:.0f}" y="{iy - 8:.0f}" font-size="14" fill="#5b4c39">Врезка 25 км</text>')
         add(f'<text x="{ix:.0f}" y="{iy + iw + 18:.0f}" font-size="12.5" fill="#6b6154">'
-            f'Нил и долина; красный пунктир —</text>')
+            f'{_esc(_inset_caption(water))}; красный пунктир —</text>')
         add(f'<text x="{ix:.0f}" y="{iy + iw + 34:.0f}" font-size="12.5" fill="#6b6154">'
             f'охват основной карты ({radius_km:g} км)</text>')
         add("</g>")
@@ -899,7 +915,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         ("穴 и ось фасада — точка и луч", "site.lat/lon, facing"),
         ("дороги: motorway/trunk/primary", "roads25.geojson"),
     ]
-    ly = pad_top + plot + 56
+    ly = pad_top + plot + 96
     if rows:
         add(f'<text x="{pad_side}" y="{ly - 16}" font-size="18" font-weight="700" fill="#1d1a16">'
             f'Условные обозначения</text>')
@@ -909,10 +925,11 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
             add(f'<text x="{cxr}" y="{cyr}" font-size="13" fill="#8d7a5c">{_esc(field)}</text>')
             add(f'<text x="{cxr}" y="{cyr + 18}" font-size="15.5" fill="#1d1a16">{_esc(text)}</text>')
 
-    add(f'<text x="{pad_side}" y="{height - 14}" font-size="13" fill="#6b6154">'
+    add(f'<text x="{pad_side}" y="{height - 32}" font-size="13" fill="#6b6154">'
         f'Источник: пакет vector-geo-site (DTM GEDTM30 30 м, вода и дороги OSM), '
-        f'{pack.get("algo", {}).get("date") or "дата сборки пакета"}. Подложек нет; каждый элемент '
-        f'подписан полем пакета.</text>')
+        f'{_esc(pack.get("algo", {}).get("date") or "дата сборки пакета")}.</text>')
+    add(f'<text x="{pad_side}" y="{height - 12}" font-size="13" fill="#6b6154">'
+        f'Подложек нет; каждый элемент подписан полем пакета.</text>')
     add("</svg>")
 
     svg = "\n".join(parts)
