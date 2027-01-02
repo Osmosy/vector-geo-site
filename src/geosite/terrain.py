@@ -13,7 +13,7 @@ import numpy as np
 from . import geo
 from .dem import DemGrid, gradient, smooth
 
-ALGO_VERSION = "3.8.0"
+ALGO_VERSION = "3.9.0"
 
 EYE_M = 2.0          # высота глаз для угла горизонта
 RINGS_KM = [(0.0, 0.5), (0.5, 2.0), (2.0, 8.0), (8.0, 50.0)]
@@ -96,7 +96,9 @@ def mountain_sectors(grid: DemGrid, frame: PolarFrame, z0: float,
                 continue
             vals = vals[measured]
             dists = dists[measured]
-            angles = np.degrees(np.arctan2(vals - EYE_M, np.maximum(dists, 1.0)))
+            # E-064: угол — с поправкой на кривизну Земли и преломление; высоты не трогаем
+            seen = vals - EYE_M - geo.curvature_drop_m(dists)
+            angles = np.degrees(np.arctan2(seen, np.maximum(dists, 1.0)))
             imax = int(np.argmax(angles))
             rings_out.append({
                 "r_km": [r0, r1],

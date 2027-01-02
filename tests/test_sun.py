@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import numpy as np
 from affine import Affine
 
@@ -115,3 +117,16 @@ def test_block_uses_grid_height_not_ground_for_horizon():
     # даже «неправильная» запасная высота больше не портит горизонт
     block2 = sun.block(30.0, 31.0, grid=flat, x0=6000.0, y0=6000.0, z0=-500.0)
     assert block2["illumination"]["hours_by_side"] == hours
+
+
+def test_horizon_profile_accounts_for_curvature():
+    """E-064: гряда 4 м в 8 км уходит под горизонт (кривизна с преломлением — 4,4 м)."""
+    grid = _grid(0.0)
+    profile = sun.horizon_profile(grid, 1000.0, 6000.0, 0.0, max_km=8.0, bins=72)
+    assert max(profile) == 0.0
+    grid.data[:, 89:92] = 4.0                 # 7,9–8,2 км к востоку от точки
+    east = sun.horizon_profile(grid, 1000.0, 6000.0, 0.0, max_km=8.0, bins=72)[18]
+    assert east == 0.0
+    grid.data[:, 89:92] = 40.0                # гряда 40 м видна, но ниже «плоского» угла
+    east = sun.horizon_profile(grid, 1000.0, 6000.0, 0.0, max_km=8.0, bins=72)[18]
+    assert 0.2 < east < math.degrees(math.atan(40.0 / 7900.0))
