@@ -299,6 +299,9 @@ def fetch_payload(lat: float, lon: float, radius_m: int = 8000, *, allow_network
         payload = water._ask(_query(lat, lon, radius_m), retries=retries)
     except Exception:
         return None
+    if payload.get("remark"):
+        # ответ с remark — сбой сервера, не «моря нет»: в кеш не пишем, пустой = не измерено
+        return payload if payload.get("elements") else None
     # и пустой ответ — факт «смотрели, признаков моря нет»: без него офлайн-пакет скатывался в null
     cache_dir.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload))

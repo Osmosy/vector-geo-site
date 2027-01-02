@@ -297,6 +297,10 @@ def fetch_coast(lat: float, lon: float, radius_m: int = 8000, *, allow_network: 
         payload = _ask(_query_coast(lat, lon, radius_m), retries=retries)
     except RuntimeError:
         return None
+    if payload.get("remark"):
+        # сервер ругнулся (перегрузка/таймаут): ответ неполный. В кеш такое не пишем, иначе
+        # «пусто из-за сбоя» навсегда станет «берега нет»; пустой ответ с remark — не измерение
+        return payload if payload.get("elements") else None
     # кешируем и пустой ответ: «смотрели, береговой линии нет» — это измерение, а не «не смотрели»
     # (иначе офлайн-пересборка Гизы снова давала null вместо false)
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
