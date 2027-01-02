@@ -96,6 +96,19 @@ def haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+EARTH_RADIUS_M = 6_371_008.8
+REFRACTION_K = 0.13          # доля кривизны, которую возвращает преломление воздуха (обычное среднее)
+
+
+def curvature_drop_m(dist_m):
+    """На сколько метров дальняя точка «уходит» под горизонт: d²/2R·(1−k).
+
+    Нужна только для **угла** на далёкую точку (E-064): разность отметок остаётся как есть.
+    Принимает число или массив numpy. 8 км — 4 м, 30 км — 61 м, 50 км — 171 м.
+    """
+    return dist_m * dist_m / (2.0 * EARTH_RADIUS_M) * (1.0 - REFRACTION_K)
+
+
 ALGO_VERSION = "1.1.0"
 
 AEQD = "+proj=aeqd +lat_0={lat:.6f} +lon_0={lon:.6f} +datum=WGS84 +units=m +no_defs"

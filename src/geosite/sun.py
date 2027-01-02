@@ -19,7 +19,7 @@ import math
 
 from . import geo
 
-ALGO_VERSION = "1.1.0"
+ALGO_VERSION = "1.2.0"
 SOURCE = "NOAA Solar Calculator (формула, без сети)"
 
 SIDES8 = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
@@ -115,6 +115,8 @@ def horizon_profile(grid, x0: float, y0: float, z0: float, *,
                     step_m: float = 60.0) -> list[float]:
     """Угол горизонта по азимутальным бинам: максимум (высота − высота участка) / расстояние.
 
+    Из высоты далёкой точки вычитается кривизна Земли с преломлением (E-064): 4 м на 8 км.
+
     Пустоты DEM (море, край тайла) пропускаются: молчаливая подстановка нуля занизила бы
     горизонт и подарила бы участку лишние часы солнца.
     """
@@ -130,7 +132,7 @@ def horizon_profile(grid, x0: float, y0: float, z0: float, *,
             z = grid.point_value(x0 + sin_az * dist, y0 + cos_az * dist)
             if z != z:            # NaN: нет данных
                 continue
-            angle = math.degrees(math.atan2(z - z0, dist))
+            angle = math.degrees(math.atan2(z - z0 - geo.curvature_drop_m(dist), dist))
             if angle > best:
                 best = angle
         out.append(round(best, 2))

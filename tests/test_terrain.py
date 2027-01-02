@@ -151,3 +151,27 @@ def test_sectors_are_deterministic():
         z0 = g.point_value(cx, cy)
         runs.append([(s.name, r["max_rel_elev_m"]) for s in terrain.mountain_sectors(g, frame, z0) for r in s.rings])
     assert runs[0] == runs[1]
+
+
+def test_curvature_drop_values():
+    """E-064: поправка на кривизну с преломлением — 4 м на 8 км, 61 м на 30, 171 м на 50."""
+    assert geo.curvature_drop_m(0.0) == 0.0
+    assert geo.curvature_drop_m(8_000.0) == pytest.approx(4.4, abs=0.1)
+    assert geo.curvature_drop_m(30_000.0) == pytest.approx(61.5, abs=0.5)
+    assert geo.curvature_drop_m(50_000.0) == pytest.approx(170.7, abs=0.5)
+
+
+def test_far_mountain_horizon_accounts_for_curvature():
+    """Гора 500 м в 49 км видна под 0,39°, а не 0,58°; её отметка не меняется."""
+    res, n = 1000.0, 121
+    g = flat_grid(0.0, n=n, res=res)
+    mid = n // 2
+    g.data[mid - 49, mid] = 500.0            # 49 км к северу: внутри кольца 8–50 км
+    x0 = y0 = (mid + 0.5) * res
+    frame = terrain.polar_frame(g, x0, y0, offset_deg=0.0)
+    ring = terrain.mountain_sectors(g, frame, 0.0)[0].rings[3]
+    dist = 49_000.0
+    expected = math.degrees(math.atan((500.0 - terrain.EYE_M - geo.curvature_drop_m(dist)) / dist))
+    assert ring["horizon_deg"] == pytest.approx(expected, abs=0.01)
+    assert 0.35 < ring["horizon_deg"] < 0.42
+    assert ring["max_rel_elev_m"] == 500.0, "разность отметок кривизной не правится"
