@@ -482,12 +482,96 @@ def _gz_b64(obj) -> str:
     return base64.b64encode(gzip.compress(raw, 6)).decode("ascii")
 
 
+def _march_level(Z, xs, ys, level: float) -> list[list[tuple[float, float]]]:
+    """Изолинии одного уровня методом marching squares (без matplotlib — он ломал CI)."""
+    rows = np.isfinite(Z)
+    with np.errstate(invalid="ignore"):
+        hi = Z > level
+    # пересечения горизонтальных рёбер (r,c)-(r,c+1)
+    cross = rows[:, :-1] & rows[:, 1:] & (hi[:, :-1] != hi[:, 1:])
+    rc, cc = np.nonzero(cross)
+    zA, zB = Z[rc, cc], Z[rc, cc + 1]
+    t = (level - zA) / (zB - zA)
+    hpt = {}
+    for k in range(len(rc)):
+        x = xs[cc[k]] + t[k] * (xs[cc[k] + 1] - xs[cc[k]])
+        hpt[(int(rc[k]), int(cc[k]))] = (float(x), float(ys[rc[k]]))
+    # пересечения вертикальных рёбер (r,c)-(r+1,c)
+    vcross = rows[:-1, :] & rows[1:, :] & (hi[:-1, :] != hi[1:, :])
+    rv, cv = np.nonzero(vcross)
+    zC, zD = Z[rv, cv], Z[rv + 1, cv]
+    t2 = (level - zC) / (zD - zC)
+    vpt = {}
+    for k in range(len(rv)):
+        y = ys[rv[k]] + t2[k] * (ys[rv[k] + 1] - ys[rv[k]])
+        vpt[(int(rv[k]), int(cv[k]))] = (float(xs[cv[k]]), float(y))
+    cells: dict[tuple[int, int], dict[str, tuple[float, float]]] = {}
+    for (r, c), pt in hpt.items():
+        cells.setdefault((r, c), {})["T"] = pt
+        cells.setdefault((r - 1, c), {})["B"] = pt
+    for (r, c), pt in vpt.items():
+        cells.setdefault((r, c), {})["L"] = pt
+        cells.setdefault((r, c - 1), {})["R"] = pt
+    segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+    for (r, c), edges in cells.items():
+        keys = list(edges)
+        if len(keys) == 2:
+            segs.append((edges[keys[0]], edges[keys[1]]))
+        elif len(keys) == 4:
+            if r < 0 or c < 0 or r + 1 >= Z.shape[0] or c + 1 >= Z.shape[1]:
+                continue
+            corners = [("T", "L"), ("T", "R"), ("B", "R"), ("B", "L")]  # tl, tr, br, bl
+            vals = [Z[r, c], Z[r, c + 1], Z[r + 1, c + 1], Z[r + 1, c]]
+            center = float(np.mean(vals))
+            pairs = []
+            for adj, val in zip(corners, vals):
+                if (val > level) != (center > level):
+                    pairs.append((edges[adj[0]], edges[adj[1]]))
+            if len(pairs) == 2:
+                segs.extend(pairs)
+    # связать отрезки в цепочки
+    def key(pt):
+        return (round(pt[0], 2), round(pt[1], 2))
+    adj: dict = {}
+    for a, b in segs:
+        ka, kb = key(a), key(b)
+        if ka == kb:
+            continue
+        adj.setdefault(ka, []).append((kb, a, b))
+        adj.setdefault(kb, []).append((ka, b, a))
+    used = set()
+    chains = []
+    starts = [k for k, v in adj.items() if len(v) == 1] + list(adj)
+    for st in starts:
+        if st in used:
+            continue
+        for nxt, p0, p1 in adj.get(st, []):
+            ek = (min(st, nxt), max(st, nxt))
+            if ek in used:
+                continue
+            used.add(ek)
+            chain = [p0, p1]
+            cur, prev = nxt, st
+            while True:
+                moved = False
+                for nn, q0, q1 in adj.get(cur, []):
+                    ek2 = (min(cur, nn), max(cur, nn))
+                    if ek2 in used or nn == prev:
+                        continue
+                    used.add(ek2)
+                    chain.append(q1)
+                    prev, cur = cur, nn
+                    moved = True
+                    break
+                if not moved:
+                    break
+            chains.append(chain)
+    return chains
+
+
 def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
                       interval_m: float = 10.0, simplify_m: float = 40.0) -> list[dict]:
     """Горизонтали из DTM пакета: линии через interval_m, упрощены simplify_m, в lon/lat."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
     from shapely.geometry import LineString
     from pyproj import Transformer
 
@@ -500,39 +584,33 @@ def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
         return []
     zmin, zmax = float(np.nanmin(data)), float(np.nanmax(data))
     lo = math.floor(zmin / interval_m) * interval_m
-    levels = [v for v in np.arange(lo, zmax + interval_m, interval_m) if v > zmin]
+    levels = [float(v) for v in np.arange(lo, zmax + interval_m, interval_m) if v > zmin]
     if not levels:
         return []
     to_ll = Transformer.from_crs(grid.crs, "EPSG:4326", always_xy=True)
     dlon = radius_m / (111_320.0 * math.cos(math.radians(lat0)))
     dlat = radius_m / 110_540.0
     feats: list[dict] = []
-    fig, ax = plt.subplots()
-    try:
-        cs = ax.contour(xs, ys, data, levels=levels)
-        for lev, segs in zip(cs.levels, cs.allsegs):
-            for seg in segs:
-                if len(seg) < 4:
-                    continue
-                line = LineString(seg).simplify(simplify_m)
-                coords = list(line.coords)
-                if len(coords) < 3:
-                    continue
-                out = []
-                inside_any = False
-                for x, y in coords:
-                    lon, lat = to_ll.transform(x, y)
-                    if abs(lon - lon0) <= dlon and abs(lat - lat0) <= dlat:
-                        inside_any = True
-                    out.append([round(lon, 5), round(lat, 5)])
-                if not inside_any:
-                    continue
-                # точки вне рамки оставляем: линия обрезается рамкой карты визуально
-                feats.append({"type": "Feature",
-                              "geometry": {"type": "LineString", "coordinates": out},
-                              "properties": {"elev": float(lev)}})
-    finally:
-        plt.close(fig)
+    for lev in levels:
+        for chain in _march_level(data, xs, ys, lev):
+            if len(chain) < 3:
+                continue
+            line = LineString(chain).simplify(simplify_m)
+            coords = list(line.coords)
+            if len(coords) < 3:
+                continue
+            out = []
+            inside_any = False
+            for x, y in coords:
+                lon, lat = to_ll.transform(x, y)
+                if abs(lon - lon0) <= dlon and abs(lat - lat0) <= dlat:
+                    inside_any = True
+                out.append([round(lon, 5), round(lat, 5)])
+            if not inside_any:
+                continue
+            feats.append({"type": "Feature",
+                          "geometry": {"type": "LineString", "coordinates": out},
+                          "properties": {"elev": float(lev)}})
     return feats
 
 
