@@ -192,7 +192,7 @@ def _sec_object(tb: TextBook, pack: dict) -> str:
                         f'WMM, {_conf_ru(orient.get("declination_confidence"))})')],
         ["Магнитный азимут фасада",
          _num_cell("—" if orient.get("facing_mag_deg") is None else f'{_num(orient.get("facing_mag_deg"))}°')],
-        ["Сетка", f'EPSG:{_esc(site.get("utm_epsg"))}, {_esc(site.get("grid_crs_kind"))}'],
+        ["Сетка", _esc(str(site.get("grid_crs") or f'EPSG:{site.get("utm_epsg")}'))],
         ["Год карты", f'{_esc(year.get("value") or "—")} ({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))})'],
         ["Форма точки",
          f'{_esc(point.get("shape") or "—")}, уклон {_num(point.get("slope_deg"))}°, '
@@ -313,10 +313,15 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if (pack.get("site") or {}).get("convergence_deg") is not None:
             parts.append('<p class="meta">Азимуты истинные; сходимость меридианов '
                          f'{_num(pack["site"]["convergence_deg"], 2)}° учтена.</p>')
-        relief_by_half: dict[float, float] = {}
+        bounds_by_half: dict[float, tuple[float, float]] = {}
         for a in axes:
             k = a.get("half_km") or 0.0
-            relief_by_half[k] = max(relief_by_half.get(k, 0.0), a.get("relief_m") or 0.0)
+            rels = [r for _, r in a.get("_profile") or [] if r is not None] + [0.0]
+            for bar in a.get("buildings") or []:
+                rels += [float(bar.get("base_rel_m") or 0.0), float(bar.get("top_rel_m") or 0.0)]
+            lo, hi = min(rels), max(rels)
+            old = bounds_by_half.get(k)
+            bounds_by_half[k] = (min(lo, old[0]), max(hi, old[1])) if old else (lo, hi)
         p_diff = None
         if block.get("point_elev_m") is not None and block.get("reference_elev_m") is not None:
             p_diff = abs(float(block["point_elev_m"]) - float(block["reference_elev_m"]))
@@ -333,8 +338,83 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             title = ("Профиль «тыл — фасад»" if a.get("id") == "back_front"
                      else "Профиль «Дракон — Тигр»") + f', ±{a.get("half_km"):g} км'
             parts.append(profiles_view.profile_widget(
-                a, title, relief=relief_by_half.get(a.get("half_km") or 0.0),
+                a, title, bounds=bounds_by_half.get(a.get("half_km") or 0.0),
                 reference=block.get("reference_elev_m"), point=block.get("point_elev_m")))
+    bf = pack.get("built_forms") or {}
+    if bf.get("count"):
+        parts.append("<h3>3.7. Здания как 砂</h3>")
+        rows = []
+        historic_seen = False
+        for side_name, rows_side in (("back", "тыл 玄武"), ("front", "фасад 朱雀"),
+                                     ("left", "лев 青龍"), ("right", "прав 白虎")):
+            for r in (bf.get("by_side") or {}).get(side_name) or []:
+                source = {"osm_height": "тег height", "osm_levels": "оценка по этажам",
+                          "literature": "литература", "unknown": "неизвестно"}.get(
+                              str(r.get("height_source")), str(r.get("height_source")))
+                if r.get("source_ref"):
+                    source += f' ({r["source_ref"]})'
+                height_cell = _metre(r.get("height_m"))
+                if r.get("height_kind") == "historical":
+                    height_cell += " *"
+                    historic_seen = True
+                elif r.get("height_kind") == "original":
+                    height_cell += " (исходная)"
+                side_cell = rows_side
+                if r.get("side_boundary"):
+                    side_cell += f' (у границы: {r["side_boundary"]})'
+                rows.append([_esc(side_cell),
+                             _esc(r.get("name") or "без названия"),
+                             _num_cell(height_cell), _esc(source),
+                             _num_cell(_metre(r.get("dist_m"))),
+                             _num_cell(_num(r.get("angle_deg")) + "°")])
+        if rows:
+            parts.append(_table(["Сторона", "Дом", "Высота", "Откуда", "Расстояние", "Угол"], rows))
+        else:
+            parts.append('<p class="meta">Соседей с известной высотой и углом ≥ '
+                         f'{_num(bf.get("min_angle_deg") or 5, 0)}° нет.</p>')
+        if historic_seen:
+            parts.append('<p class="meta">* у исторического объекта высота в OSM может быть '
+                         'исходной (до разрушения), а не нынешней.</p>')
+        share = float(bf.get("height_known_share") or 0.0)
+        parts.append(f'<p class="meta">Высота известна у {bf.get("with_height")} из '
+                     f'{bf.get("count")} домов ({share * 100:.0f}%).</p>')
+        if share < 0.5:
+            parts.append('<p class="meta">Список высоких соседей может быть неполным.</p>')
+        if bf.get("host_building"):
+            host = bf["host_building"]
+            host_src = ""
+            if host.get("source_ref"):
+                host_src = f' — {_esc(str(host.get("source_ref")))}'
+            parts.append(f'<p class="meta">Точка стоит внутри здания '
+                         f'{_esc(host.get("name") or "без названия")} '
+                         f'(высота {_metre(host.get("height_m"))}{host_src}) — из 砂 исключено.</p>')
+        axes_b = block.get("axes") or []
+        if any(a.get("buildings") for a in axes_b):
+            caps: list[str] = []
+            seen_titles: set[str] = set()
+            for a in axes_b:
+                if not a.get("buildings"):
+                    continue
+                title = "тыл — фасад" if a.get("id") == "back_front" else "Дракон — Тигр"
+                if title in seen_titles:
+                    continue
+                seen_titles.add(title)
+                shown, total = len(a.get("buildings")), int(a.get("buildings_total") or 0)
+                line = f"«{title}»: показаны"
+                if total > shown:
+                    line += f" {shown} самых высоких из {total}"
+                else:
+                    line += f" все {shown}"
+                caps.append(line)
+            parts.append('<p class="meta">Столбики на профилях — дома с известной высотой '
+                         'не дальше 25 м от оси; основание — земля вокруг контура. '
+                         + _esc("; ".join(caps)) + '.</p>')
+        if ((pack.get("files") or {}).get("dtm") or (pack.get("files") or {}).get("dem")
+                or {}).get("kind") != "dtm":
+            parts.append('<p class="meta">Опорная высота взята из модели поверхности (DSM), '
+                         'а земля под домами — из модели земли (DTM): разница может включать крыши.</p>')
+        if bf.get("note"):
+            parts.append(f'<p class="meta">{_esc(bf.get("note"))}.</p>')
     text = tb.get("form")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
 

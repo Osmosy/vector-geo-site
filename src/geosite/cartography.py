@@ -606,19 +606,60 @@ def _ink_in(box, cells: set[tuple[int, int]], *, cell: float = 8.0) -> int:
                 hit += 1
     return hit
 
-def _draw_buildings(frame: Frame, feats: list[dict]) -> tuple[list[str], int]:
+HEIGHT_FILLS = ((10.0, "#efe7d4"), (30.0, "#e3d2ae"), (60.0, "#d4b680"), (None, "#c19150"))
+
+
+def _height_fill(height_m) -> str:
+    if height_m is None:
+        return "url(#hatch)"
+    try:
+        h = float(height_m)
+    except (TypeError, ValueError):
+        return "url(#hatch)"
+    for limit, colour in HEIGHT_FILLS:
+        if limit is None or h < limit:
+            return colour
+    return "#c19150"
+
+
+def _draw_buildings(frame: Frame, feats: list[dict], *, uid: str = ""
+                    ) -> tuple[list[str], int, list[tuple[float, str, float, float]]]:
+    """Дома ближней карты: с высотой — заливка по высоте, без — штриховка."""
     svg: list[str] = []
     count = 0
+    tops: list[tuple[float, str, float, float]] = []
     for f in feats:
-        if f["props"].get("kind") != "building":
+        props = f["props"]
+        if props.get("kind") != "building":
             continue
+        height = props.get("height_m")          # только разобранная высота; сырой тег — нет
+        fill = _height_fill(height).replace("#hatch", f"#hatch{uid}")
         for line in _lines(f["geom"]):
             if len(line) < 3 or not _in_frame(line, frame, 1.05):
                 continue
-            svg.append(f'<path d="{frame.path(line, close=True)}" fill="#e9e1cf" fill-opacity="0.85" '
+            svg.append(f'<path d="{frame.path(line, close=True)}" fill="{fill}" fill-opacity="0.85" '
                        f'stroke="#a99b80" stroke-width="0.7"/>')
             count += 1
-    return svg, count
+            name = props.get("name")
+            if name and height is not None:
+                try:
+                    h = float(height)
+                except (TypeError, ValueError):
+                    continue
+                mx = sum(pt[0] for pt in line) / len(line)
+                my = sum(pt[1] for pt in line) / len(line)
+                x, y = frame.xy(my, mx)
+                tops.append((h, str(name), x, y))
+    tops.sort(key=lambda t: -t[0])
+    # одинаковые имена рядом не подписываем дважды
+    seen: set[str] = set()
+    unique = []
+    for item in tops:
+        if item[1] in seen:
+            continue
+        seen.add(item[1])
+        unique.append(item)
+    return svg, count, unique[:60]
 
 
 # ── сборка ───────────────────────────────────────────────────────────────────
@@ -661,7 +702,10 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     labels = Labeler((pad_side + 2, pad_top + 2, pad_side + plot - 2, pad_top + plot - 2))
 
     water = _dedupe(_features(pack_dir, ("water.geojson", "water25.geojson")))
-    roads = _features(pack_dir, ("roads25.geojson",)) if mode == "landscape" else _features(pack_dir, ("near.geojson",))
+    if mode == "landscape":
+        roads = _features(pack_dir, ("roads25.geojson",))
+    else:
+        roads = _features(pack_dir, ("buildings.geojson", "near.geojson"))
 
     # занятость геометрии нужна раньше колец: подписи колец ставятся на свободное место
     ink = _ink_cells(frame, roads + water, cell=8.0)
@@ -691,10 +735,12 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add("</g>")
     buildings = 0
     if mode == "near":
-        bsvg, buildings = _draw_buildings(frame, roads)
+        bsvg, buildings, tops = _draw_buildings(frame, roads, uid=uid)
         add('<g id="layer-buildings">')
         parts.extend(bsvg)
         add("</g>")
+        for h, name, x, y in tops[:3]:
+            labels.add(name, x, y - 6, size=11, colour="#5b4c39", leader=True)
 
     water_svg, water_stats = _draw_water(frame, water, labels=labels,
                                          font=15 if mode == "landscape" else 11)

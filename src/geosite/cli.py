@@ -785,6 +785,14 @@ def cmd_run(args) -> int:
     print("→ terrain (DEM: Copernicus GLO-30)", file=sys.stderr)
     args.place = args.place
     rc = cmd_pack(args)
+    if rc == 0 and getattr(args, "out", None):
+        try:
+            class _B:  # noqa: D401 — короткий объект под cmd_buildings
+                pack = args.out
+                offline = bool(getattr(args, "offline", False))
+            cmd_buildings(_B())
+        except Exception as exc:                       # noqa: BLE001 — здания не валят пакет
+            print(f"здания: пропущено ({exc})", file=sys.stderr)
     print(f"→ interpret: следующий шаг — навык vector-fengshui-bazi "
           f"(landform 24 горы + feixing карта звёзд)", file=sys.stderr)
     return rc
@@ -842,6 +850,30 @@ def cmd_map(args) -> int:
     info = cartography.render(pack, mode=args.mode, radius_km=radius, out_svg=Path(args.out),
                               epoch=args.epoch, legend=not args.no_legend)
     _print(info)
+    return 0
+
+
+def cmd_buildings(args) -> int:
+    """Здания вокруг точки: buildings.geojson (OSM) и built_forms (блок Б)."""
+    from . import buildings, dtm
+
+    pack_dir = Path(args.pack)
+    pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
+    site = pack["site"]
+    geo = buildings.collect(pack_dir, allow_network=not getattr(args, "offline", False))
+    from .gridframe import grid_crs
+
+    grid, info = dtm.grid(site["lat"], site["lon"], crs=grid_crs(pack),
+                          radius_km=buildings.RADIUS_M / 1000 + 0.5, resolution_m=30.0)
+    block = buildings.build_forms(pack_dir, grid=grid)
+    print(f'здания: {len(geo["features"])} в buildings.geojson; высота известна у '
+          f'{block["with_height"]} из {block["count"]} ({block["height_known_share"] * 100:.0f}%)')
+    for side, rows in block["by_side"].items():
+        names = ", ".join(f'{r["name"] or r["osm_id"]} {r["height_m"]:g} м ({r["angle_deg"]}°)"'
+                          for r in rows)
+        print(f'  {side}: {names or "—"}')
+    if grid is None:
+        print(f'  рельефа земли нет ({info.get("reason")}) — высоты и углы не считались')
     return 0
 
 
@@ -1076,6 +1108,11 @@ def main(argv: list[str] | None = None) -> int:
     p_map.add_argument("--epoch", choices=("now", "then"), default="now", help="эпоха: сейчас / тогда (H3)")
     p_map.add_argument("--no-legend", action="store_true", help="без встроенной легенды")
     p_map.set_defaults(func=cmd_map)
+
+    p_bld = sub.add_parser("buildings", help="здания вокруг точки и их роль 砂 (блок Б)")
+    p_bld.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
+    p_bld.add_argument("--offline", action="store_true", help="только кеш, без сети")
+    p_bld.set_defaults(func=cmd_buildings)
 
     p_prof = sub.add_parser("profile", help="профили высот по осям 坐向 и 龍虎 (блок А)")
     p_prof.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
