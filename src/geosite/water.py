@@ -23,7 +23,7 @@ import numpy as np
 from . import geo, hydronym, tides, worldnames
 
 CACHE_DIR = Path(os.environ.get("GEOSITE_CACHE", Path.home() / ".cache" / "vector-geo-site")) / "osm"
-ALGO_VERSION = "8.8.0"
+ALGO_VERSION = "8.9.0"
 
 USER_AGENT = "vector-geo-site/0.1 (fengshui landform measurement; https://github.com/Osmosy/vector-geo-site)"
 
@@ -297,9 +297,14 @@ def fetch_coast(lat: float, lon: float, radius_m: int = 8000, *, allow_network: 
         payload = _ask(_query_coast(lat, lon, radius_m), retries=retries)
     except RuntimeError:
         return None
-    if payload.get("elements"):
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload))
+    if payload.get("remark"):
+        # сервер ругнулся (перегрузка/таймаут): ответ неполный. В кеш такое не пишем, иначе
+        # «пусто из-за сбоя» навсегда станет «берега нет»; пустой ответ с remark — не измерение
+        return payload if payload.get("elements") else None
+    # кешируем и пустой ответ: «смотрели, береговой линии нет» — это измерение, а не «не смотрели»
+    # (иначе офлайн-пересборка Гизы снова давала null вместо false)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload))
     return payload
 
 
@@ -1456,7 +1461,10 @@ def measure_feature(feature, *, site_xy: np.ndarray, lat: float, lon: float, crs
 
     visible = None
     if mouth is not None and grid is not None:
-        visible = _line_of_sight(grid, np.zeros(2), np.array([mouth.pop("_x"), mouth.pop("_y")]))
+        # E-050: врата в координатах сетки, и смотреть надо оттуда же — из участка. Ноль совпадал
+        # с участком только на азимутальной сетке; на UTM это точка за краем, и ответ был null
+        visible = _line_of_sight(grid, np.asarray(site_xy, dtype=float),
+                                 np.array([mouth.pop("_x"), mouth.pop("_y")]))
 
     loop_raw = _detect_loop(pts, offset_deg=offset) if len(pts) > 20 else None
     loop = None

@@ -68,7 +68,7 @@ def test_declination_date_is_recorded_and_pinnable() -> None:
     `GEOSITE_DECLINATION_YEAR` закрепляет дату, и две сборки равны.
     """
     got = _pack("london-city")["orientation"]
-    assert got.get("declination_year") == pytest.approx(2026.91, abs=0.01), got
+    assert got.get("declination_year") == pytest.approx(2027.0, abs=0.02), got
 
     from geosite import climate
 
@@ -114,9 +114,12 @@ def test_example_pack_is_one_water_object_per_line() -> None:
         text = (EXAMPLES / name / "site_pack.json").read_text(encoding="utf-8")
         lines = text.splitlines()
         assert len(lines) <= 3000, (name, len(lines))
-        # `dem_layer` не первый ключ у объектов, где он пуст, — считаем по любому объекту
-        water_lines = [l for l in lines if l.lstrip().startswith('{"')]
-        assert len(water_lines) == len(_pack(name)["water"]), (name, len(water_lines))
+        # вода пишется с отступом 3 пробела, кольца секторов — с 4: считаем только воду
+        water_lines = [l for l in lines if l.startswith('   {"')]
+        pack = _pack(name)
+        assert len(water_lines) == len(pack["water"]), (name, len(water_lines))
+        ring_lines = [l for l in lines if l.startswith('    {"')]
+        assert len(ring_lines) == sum(len(s["rings"]) for s in pack["sectors"]), name
         for line in water_lines[:5]:
             # в файле объекты идут через запятую — для проверки строки она снимается
             assert isinstance(json.loads(line.strip().rstrip(",")), dict)

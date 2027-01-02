@@ -13,7 +13,7 @@ from . import terrain, water, worldnames
 from . import validate as validate_mod
 from .models import SCHEMA_ID, SitePack, json_schema
 
-ALGO_VERSION = "2.20.0"      # версия сборки пакета
+ALGO_VERSION = "2.21.0"      # версия сборки пакета
 
 # P0: единственный источник версий — константы модулей. Ручные строки здесь разъезжались с
 # кодом: ALGO_VERSION стоял 1.6.0, а в ALGO было "pack": "1.9.0".
@@ -76,7 +76,22 @@ def _dump_pack(payload: dict) -> str:
     bf = payload.get("built_forms")
     if isinstance(bf, dict):
         payload["built_forms"] = "__BUILT_FORMS_PLACEHOLDER__"
+    # кольцо сектора — одной строкой: вложенные dsm/dtm раздувают пакет на ~250 строк (E-007)
+    rings: list[tuple[str, str]] = []
+    secs = payload.get("sectors")
+    if isinstance(secs, list):
+        for si, sec in enumerate(secs):
+            if not isinstance(sec, dict) or not isinstance(sec.get("rings"), list):
+                continue
+            row = []
+            for ri, ring in enumerate(sec["rings"]):
+                key = f"__RING_{si}_{ri}__"
+                rings.append((key, json.dumps(ring, ensure_ascii=False, separators=(",", ":"))))
+                row.append(key)
+            sec["rings"] = row
     text = json.dumps(payload, ensure_ascii=False, indent=1)
+    for key, ring in rings:
+        text = text.replace(f'"{key}"', ring)
     if isinstance(bf, dict):
         # здания — одной строкой: 12 записей by_side иначе добавляют ~200 строк (E-007)
         text = text.replace('"__BUILT_FORMS_PLACEHOLDER__"',

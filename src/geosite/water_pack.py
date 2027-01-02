@@ -41,7 +41,9 @@ def to_objects(metrics: list[WaterMetrics]) -> list[WaterObject]:
             # не отсутствие прилива, а его источник
             tidal_reason=m.tidal_reason,
             confluences=[{"with": c["with"], "dist_m": c["dist_m"],
-                                         "mountain": c["mountain"]} for c in m.confluences],
+                          "mountain": c["mountain"],
+                          # E-053: вид слияния считался и терялся здесь
+                          "kind": c.get("kind")} for c in m.confluences],
             waterbody_links=list(m.waterbody_links),
             geom=getattr(m, "geom", "line"),
             water_mouth=mouth, outflow_visible=m.outflow_visible,

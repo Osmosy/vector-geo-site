@@ -11,7 +11,9 @@
 - остров — связная суша, чей периметр не касается края окна и граничит с водой не меньше чем на
   90 % (допуск на мосты и причалы);
 - поля острова — площадь, длина, ширина, вытянутость, азимут оси, ближайшее расстояние до
-  участка, какие воды его окружают, роль по геометрии и флаг искусственного разреза.
+  участка, какие воды его окружают, роль по геометрии, ширина протоки в самом узком месте и флаг
+  искусственного разреза. `channel_width_m: null` — другого берега в окне нет. На сетке 30 м канал
+  уже 15 м не виден, поэтому флаг имеет смысл только при мелкой ячейке — около 5 м.
 
 Толкование здесь не делается: классы геометрии нейтральные (`in_channel`, `at_mouth`,
 `offshore`), смысл добавляет навык.
@@ -25,7 +27,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-ALGO_VERSION = "1.0.0"
+ALGO_VERSION = "2.0.0"
 
 CELL_M = 30.0
 MIN_AREA_KM2 = 0.002          # 2 000 м²: мельче — это камень у берега, а не остров
@@ -161,23 +163,28 @@ def _grow_within(seed: np.ndarray, allowed: np.ndarray, steps: int = 2) -> np.nd
     return current
 
 
-def _distance_to(mask: np.ndarray) -> np.ndarray:
-    """Расстояние в ячейках до ближайшей ячейки маски: обход в ширину от всех её ячеек."""
-    rows, cols = mask.shape
-    dist = np.full(mask.shape, np.inf)
-    queue: deque[tuple[int, int]] = deque()
-    for r, c in zip(*np.nonzero(mask)):
-        dist[r, c] = 0.0
-        queue.append((int(r), int(c)))
-    while queue:
-        cr, cc = queue.popleft()
-        base = dist[cr, cc] + 1.0
-        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
-            nr, nc = cr + dr, cc + dc
-            if 0 <= nr < rows and 0 <= nc < cols and base < dist[nr, nc]:
-                dist[nr, nc] = base
-                queue.append((nr, nc))
-    return dist
+def _far_shore(labels: np.ndarray, passable: np.ndarray) -> dict[tuple[int, int], tuple]:
+    """Для каждой ячейки и стороны: сколько ячеек воды до берега и чей это берег.
+
+    Берег — номер компоненты суши; 0 — луч вышел за край выборки, другого берега не видно.
+    """
+    out = {}
+    for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+        run = np.zeros(labels.shape, dtype=np.int32)
+        shore = np.where(passable, 0, labels)
+        size = labels.shape[0] if dr else labels.shape[1]
+        order = range(size) if dr < 0 or dc < 0 else range(size - 1, -1, -1)
+        for i in order:
+            here = np.s_[i, :] if dr else np.s_[:, i]
+            j = i + (dr or dc)
+            if 0 <= j < size:
+                there = np.s_[j, :] if dr else np.s_[:, j]
+                shore[here] = np.where(passable[here], shore[there], shore[here])
+                run[here] = np.where(passable[here], run[there] + 1, 0)
+            else:
+                run[here] = passable[here]
+        out[dr, dc] = (run, shore)
+    return out
 
 
 def _parse_width_m(tags: dict) -> float | None:
@@ -299,7 +306,8 @@ def islands_from_mask(water: np.ndarray, *, n: int, cell_m: float, x0: float, y0
     if not count:
         return []
 
-    water_dt = _distance_to(~water)          # расстояние до суши внутри воды
+    # Мост над протокой — не берег: снятые эрозией перемычки (суша без компоненты) луч проходит
+    far_shore = _far_shore(np.where(circle, labels, 0), circle & (water | (labels == 0)))
     out: list[Island] = []
     for label in range(1, count + 1):
         cells = labels == label
@@ -387,17 +395,19 @@ def islands_from_mask(water: np.ndarray, *, n: int, cell_m: float, x0: float, y0
             # в ring_of записано, какая вода вокруг, этого достаточно
             role = None
 
-        # ширина воды вокруг острова: 2 × наибольшее расстояние до суши в прилегающей воде
-        channel = 0.0
+        # Ширина протоки — самое узкое место между островом и другим берегом (E-051). Меряется
+        # поперёк: от граничной ячейки по четырём сторонам до чужой суши. Расстояние «до ближайшей
+        # суши» здесь не годится: у прилегающей воды это берег самого острова, всегда одна ячейка.
+        # Косую протоку луч по осям завышает (до √2), точность — ячейка сетки.
+        channel: float | None = None
         for r, c in boundary_cells:
             for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
                 nr, nc = r + dr, c + dc
                 if 0 <= nr < n and 0 <= nc < n and water[nr, nc]:
-                    # 2·dt даёт ширину с завышением на половину ячейки с каждой стороны:
-                    # у канала в две ячейки расстояния ещё целые, и без поправки 12 м
-                    # превращались бы в 20 м — на границе допуска это решает флаг
-                    width_est = 2.0 * float(water_dt[nr, nc]) * cell_m - cell_m
-                    channel = max(channel, width_est)
+                    run, shore = far_shore[dr, dc]
+                    if shore[nr, nc] not in (0, label):
+                        width_est = float(run[nr, nc]) * cell_m
+                        channel = width_est if channel is None else min(channel, width_est)
 
         inv = Transformer.from_crs(str(crs) if isinstance(crs, int) else crs, "EPSG:4326",
                                    always_xy=True)
@@ -432,8 +442,8 @@ def islands_from_mask(water: np.ndarray, *, n: int, cell_m: float, x0: float, y0
             ring_of=ring_of,
             sea_share=sea_share,
             role_hint=role,
-            artificial_cut=bool(channel and channel < ARTIFICIAL_CUT_MAX_M),
-            channel_width_m=round(channel, 1) if channel else None,
+            artificial_cut=channel is not None and channel < ARTIFICIAL_CUT_MAX_M,
+            channel_width_m=None if channel is None else round(channel, 1),
         ))
 
     out.sort(key=lambda i: -i.area_km2)

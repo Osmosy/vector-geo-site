@@ -1103,3 +1103,44 @@ def test_tidal_null_always_carries_a_reason():
     metric.tidal_reason = "no_wide_payload"
     water._mark_tidal_unknown([metric], None)
     assert metric.tidal_reason == "no_wide_payload"
+
+
+def _plane_around(site, half_m=12000.0, res=100.0):
+    from affine import Affine
+
+    from geosite.dem import DemGrid
+
+    n = int(2 * half_m / res)
+    return DemGrid(np.full((n, n), 10.0, dtype="float32"),
+                   Affine(res, 0, site[0] - half_m, 0, -res, site[1] + half_m), "EPSG:32630", res)
+
+
+@pytest.mark.parametrize("wall_m, visible", [(0.0, True), (60.0, False)])
+def test_outflow_is_seen_from_the_site_on_utm_grid(wall_m, visible):
+    """E-050: взгляд на врата идёт из участка. Раньше — из (0, 0), и на UTM ответ был null."""
+    lat, lon = 51.50, -2.50
+    site = water.to_utm([(lon, lat)], 32630)[0]
+    grid = _plane_around(site)
+    # река в 300 м севернее участка, с запада на восток; гребень по кругу 3 км от участка
+    x = (np.arange(grid.data.shape[1]) + 0.5) * 100.0 - 12000.0
+    dist = np.hypot(x[None, :], -x[:, None])
+    grid.data[(dist > 2900.0) & (dist < 3200.0)] += wall_m
+    river = make("R", [(lon - 0.15 + 0.01 * i, lat + 0.0027) for i in range(31)])
+    metric = water.measure_feature(river, site_xy=site, lat=lat, lon=lon, crs=32630, grid=grid)
+    assert metric.water_mouth is not None
+    assert metric.outflow_visible is visible
+
+
+def test_confluence_kind_reaches_the_object():
+    """E-053: вид слияния считался в метрике и терялся при сборке объекта."""
+    from geosite.water_pack import to_objects
+
+    lat, lon = 51.50, -2.50
+    site = water.to_utm([(lon, lat)], 32630)[0]
+    river = make("R", [(lon - 0.02, lat), (lon, lat), (lon + 0.02, lat)], osm_id=1)
+    canal = make("C", [(lon, lat - 0.02), (lon, lat), (lon, lat + 0.02)], kind="canal", osm_id=2)
+    links = water.find_confluences([river, canal], site_xy=site, crs=32630)
+    metric = water.measure_feature(river, site_xy=site, lat=lat, lon=lon, crs=32630, grid=None)
+    metric.confluences = links[river.key]
+    assert [c["kind"] for c in metric.confluences] == ["canal_junction"]
+    assert [c.kind for c in to_objects([metric])[0].confluences] == ["canal_junction"]
