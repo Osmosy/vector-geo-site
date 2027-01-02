@@ -188,12 +188,27 @@ def test_mountains_guards_contours_paleo(giza_page) -> None:
     names = {g["text"].split()[0] for g in guards}
     assert names == {"玄武", "朱雀", "青龍", "白虎"}
     assert all("км" in g["text"] and " м" in g["text"] for g in guards)    # расстояние и высота
+    # азимут стража — из four_spirits.azimuth_deg (не ось сектора): Гиза, 朱雀 ≈ 316°
+    import math as _m
+    front = next(g for g in guards if g["text"].startswith("朱雀"))
+    az = int(re.search(r"(\d+)°", front["text"]).group(1))
+    assert 310 <= az <= 320, front["text"]
+    # подпись стоит на этом азимуте и на расстоянии из пакета
+    dlon = (front["lon"] - 31.134238) * 111_320 * _m.cos(_m.radians(29.979098))
+    dlat = (front["lat"] - 29.979098) * 110_540
+    assert abs(_m.degrees(_m.atan2(dlon, dlat)) % 360 - az) < 2.0
     assert layers["contours"]["features"], "горизонтали должны быть"
     assert layers["paleo"]["features"], "рукав Хуфу из paleo.geojson"
     assert layers["paleo"]["features"][0]["properties"]["name"] == "рукав Хуфу"
     for needle in ("cb-contours", "cb-paleo", "cb-marks"):
         assert needle in html
     assert 'id: "contours"' in html and 'id: "paleo"' in html
+    clabels = [x for x in marks if x["kind"] == "contour"]
+    assert clabels and all(x["text"].endswith(" м") for x in clabels)
+    assert all("major" in f["properties"] for f in layers["contours"]["features"][:50])
+    assert any(f["properties"]["major"] == 1 for f in layers["contours"]["features"])
+    assert '"fill-extrusion-vertical-gradient": false' in html
+    assert "const at = (pt)" in html   # подписи 坐/向 ближе к центру
 
 
 def test_report_link_and_no_view3d(tmp_path) -> None:

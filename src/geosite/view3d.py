@@ -402,19 +402,20 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
         it = spirits.get(key) or {}
         if it.get("rel_elev_m") is None and it.get("dist_km") is None:
             continue
-        bearing = (facing + rel) % 360.0
+        bearing = float(it.get("azimuth_deg")) if it.get("azimuth_deg") is not None \
+            else (facing + rel) % 360.0
         dist_km = it.get("dist_km")
         if it.get("rel_elev_m") is None or dist_km is None:
             continue
         lon, lat = _ll(bearing, float(dist_km) * 1000.0)
         elev = float(it["rel_elev_m"])
         sign = "+" if elev >= 0 else "−"
-        labels.append({"kind": "guard", "text": f"{name} ({geo.side8(bearing)}) · "
+        labels.append({"kind": "guard", "text": f"{name} ({geo.side8(bearing)}, {round(bearing)}°) · "
                        f"{str(dist_km).replace('.', ',')} км · {sign}{abs(elev):.1f} м".replace(".", ","),
                        "lon": lon, "lat": lat})
 
-    # ── горизонтали из DTM и палеорусло из paleo.geojson ──
-    contour_feats = _contour_features(grid, to_grid, lat0, lon0, radius_m)
+    # ── палеорусло из paleo.geojson (горизонтали строятся после выравнивания бугров) ──
+    contour_feats: list[dict] = []
     paleo_feats: list[dict] = []
     pg_path = pack_dir / "paleo.geojson"
     if pg_path.exists():
@@ -569,13 +570,33 @@ def _march_level(Z, xs, ys, level: float) -> list[list[tuple[float, float]]]:
     return chains
 
 
+def _box_smooth(data: np.ndarray, k: int = 3) -> np.ndarray:
+    """Сглаживание DTM окном k×k (k=3 → 90 м): убирает шум 30-м ячеек перед горизонталями."""
+    r = k // 2
+    pad = np.pad(np.asarray(data, dtype="float64"), r, mode="edge")
+    valid = np.isfinite(pad)
+    z = np.where(valid, pad, 0.0)
+    rows_n, cols_n = data.shape
+    total = np.zeros_like(data, dtype="float64")
+    count = np.zeros_like(data, dtype="float64")
+    for dr in range(k):
+        for dc in range(k):
+            total += z[dr:dr + rows_n, dc:dc + cols_n]
+            count += valid[dr:dr + rows_n, dc:dc + cols_n]
+    out = np.where(count > 0, total / np.maximum(count, 1.0), np.nan)
+    out[~np.isfinite(data)] = np.nan
+    return out
+
+
 def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
-                      interval_m: float = 10.0, simplify_m: float = 40.0) -> list[dict]:
-    """Горизонтали из DTM пакета: линии через interval_m, упрощены simplify_m, в lon/lat."""
+                      interval_m: float = 10.0, simplify_m: float = 12.0,
+                      smooth_cells: int = 3, min_ring_m: float = 500.0) -> list[dict]:
+    """Горизонтали из DTM пакета: сглаживание 90 м, линии через interval_m, упрощение 12 м,
+    замкнутые петли короче min_ring_m не рисуются (шум модели, ревью #94)."""
     from shapely.geometry import LineString
     from pyproj import Transformer
 
-    data = np.asarray(grid.data, dtype="float64")
+    data = _box_smooth(grid.data, smooth_cells)
     res = float(grid.transform.a)
     rows_n, cols_n = data.shape
     xs = grid.transform.c + (np.arange(cols_n) + 0.5) * res
@@ -595,7 +616,10 @@ def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
         for chain in _march_level(data, xs, ys, lev):
             if len(chain) < 3:
                 continue
-            line = LineString(chain).simplify(simplify_m)
+            raw = LineString(chain)
+            if raw.is_ring and raw.length < min_ring_m:
+                continue
+            line = raw.simplify(simplify_m)
             coords = list(line.coords)
             if len(coords) < 3:
                 continue
@@ -610,7 +634,8 @@ def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
                 continue
             feats.append({"type": "Feature",
                           "geometry": {"type": "LineString", "coordinates": out},
-                          "properties": {"elev": float(lev)}})
+                          "properties": {"elev": float(lev),
+                                         "major": 1 if abs(lev % 50.0) < 1e-6 else 0}})
     return feats
 
 
@@ -702,6 +727,25 @@ def build(pack_dir: Path | str, out_path: Path | str, *, radius_km: float = 5.0,
     # ревью #93: бугор под домом убираем из РЕЛЬЕФА (а не из высоты дома)
     flat = flatten_bumps(grid, layers, to_grid)
     grid = flat["grid"]
+    # горизонтали — по рельефу ПОСЛЕ выравнивания бугров (иначе повторяют след пирамиды)
+    layers["contours"] = {"type": "FeatureCollection",
+                          "features": _contour_features(grid, to_grid, float(site["lat"]),
+                                                        float(site["lon"]), radius_km * 1000.0)}
+    # подписи высот у кратных 50 м: HTML-маркерами (symbol-слой требует glyphs, а страница
+    # без сети — шрифтовой сервер недоступен)
+    clabels = []
+    for cf in layers["contours"]["features"]:
+        if cf["properties"].get("major") != 1:
+            continue
+        coords = cf["geometry"]["coordinates"]
+        pt = coords[len(coords) // 2]
+        clabels.append({"kind": "contour",
+                        "text": f'{int(round(cf["properties"]["elev"]))} м',
+                        "lon": pt[0], "lat": pt[1]})
+    if len(clabels) > 40:
+        step = len(clabels) / 40.0
+        clabels = [clabels[int(i * step)] for i in range(40)]
+    layers["labels"].extend(clabels)
     bg_size = (pack_dir / "buildings.geojson").stat().st_size if (pack_dir / "buildings.geojson").exists() else 0
     z = ZOOM
     # Где домов мало (Гиза), тайл 512 px (шаг ~8 м): на крутом склоне пирамиды двойная
@@ -937,7 +981,9 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       if (LAYERS.contours && LAYERS.contours.features.length) {{
         addSrc("contours", LAYERS.contours);
         map.addLayer({{id: "contours", type: "line", source: "contours",
-          paint: {{"line-color": "#b39a75", "line-width": 0.7, "line-opacity": 0.6}}}});
+          paint: {{"line-color": "#b39a75",
+                   "line-width": ["case", ["==", ["get", "major"], 1], 1.5, 0.65],
+                   "line-opacity": 0.62}}}});
       }}
       if (LAYERS.paleo && LAYERS.paleo.features.length) {{
         addSrc("paleo", LAYERS.paleo);
@@ -952,7 +998,8 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         map.addLayer({{id: "roof-steps", type: "fill-extrusion", source: "roofs",
           paint: {{"fill-extrusion-color": ["interpolate", ["linear"], ["get", "h"], 5, "#dcd0bd", 30, "#c2a97c", 120, "#9c7d4e", 300, "#6f5635"],
                    "fill-extrusion-height": ["get", "top_k"], "fill-extrusion-base": ["get", "base_k"],
-                   "fill-extrusion-opacity": 0.95}}}});
+                   "fill-extrusion-opacity": 0.95,
+          "fill-extrusion-vertical-gradient": false}}}});
       }}
       addSrc("edge", LAYERS.edge);
       if (LAYERS.vein) addSrc("vein", LAYERS.vein);
@@ -1005,7 +1052,8 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         filter: ["all", shownFilter, notPyramid, ["has", "top_k"]],
         paint: {{"fill-extrusion-color": ["interpolate", ["linear"], ["get", "h"], 5, "#e6dccb", 30, "#c9b590", 120, "#a6885a", 300, "#7a5f3c"],
                  "fill-extrusion-height": ["get", "top_k"], "fill-extrusion-base": ["get", "base_k"],
-                 "fill-extrusion-opacity": 0.92}}}});
+                 "fill-extrusion-opacity": 0.92,
+          "fill-extrusion-vertical-gradient": false}}}});
       // ── жила 龍 ──
       if (LAYERS.vein) {{
         map.addLayer({{id: "vein", type: "line", source: "vein",
@@ -1024,9 +1072,10 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         .setLngLat([POINT.lon, POINT.lat]).addTo(map);
       // подписи 坐/向 на концах оси
       const ax = LAYERS.axis.geometry.coordinates;
-      const nm = (LAYERS.sectors.find(s => s.az != null) || {{}});
-      new maplibregl.Marker({{element: label("向")}}).setLngLat(ax[0]).addTo(map);
-      new maplibregl.Marker({{element: label("坐")}}).setLngLat(ax[1]).addTo(map);
+      // подписи 坐/向 — ближе к центру: на концах 2,5 км их закрывали подписи гор
+      const at = (pt) => [POINT.lon + (pt[0] - POINT.lon) * 0.42, POINT.lat + (pt[1] - POINT.lat) * 0.42];
+      new maplibregl.Marker({{element: label("向")}}).setLngLat(at(ax[0])).addTo(map);
+      new maplibregl.Marker({{element: label("坐")}}).setLngLat(at(ax[1])).addTo(map);
       if (LAYERS.vein && LAYERS.vein_km != null && LAYERS.vein.geometry.coordinates.length >= 2) {{
         const pts = LAYERS.vein.geometry.coordinates;
         const mid = pts[Math.floor(pts.length / 2)];
@@ -1035,15 +1084,22 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       }}
       // ── 24 горы и четыре стража: подписи со стороной света ──
       const markEls = [];
+      const contourEls = [];
       for (const m of (LAYERS.labels || [])) {{
         const el = label(m.text);
         el.style.font = m.kind === "guard" ? "600 12px sans-serif" : "11px sans-serif";
         if (m.kind === "guard") el.style.background = "#f3e6cfcc";
+        if (m.kind === "contour") {{
+          el.style.background = "#f7f1e4b0";
+          el.style.color = "#7d6a4f";
+          el.style.font = "10px sans-serif";
+        }}
         new maplibregl.Marker({{element: el, offset: m.kind === "guard" ? [0, -16] : [0, 0]}})
           .setLngLat([m.lon, m.lat]).addTo(map);
-        markEls.push(el);
+        if (m.kind === "contour") contourEls.push(el); else markEls.push(el);
       }}
       window.__v3dMarks = markEls;
+      window.__v3dContourLabels = contourEls;
       if (LAYERS.paleo && LAYERS.paleo.features.length) {{
         const pf = LAYERS.paleo.features[0];
         const pc = pf.geometry.coordinates;
@@ -1072,6 +1128,9 @@ border:1px solid #c9bda8;white-space:nowrap;}}
   bind("cb-vein", ["vein"]);
   bind("cb-axis", ["axis", "gun-dot"]);
   bind("cb-contours", ["contours"]);
+  document.getElementById("cb-contours").addEventListener("change", (ev) => {{
+    for (const el of (window.__v3dContourLabels || [])) el.style.display = ev.target.checked ? "" : "none";
+  }});
   bind("cb-paleo", ["paleo"]);
   document.getElementById("cb-marks").addEventListener("change", (ev) => {{
     for (const el of (window.__v3dMarks || [])) el.style.display = ev.target.checked ? "" : "none";

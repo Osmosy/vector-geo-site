@@ -106,6 +106,7 @@ class Spirit(BaseModel):
     rel_elev_m: float
     dist_km: float | None = None
     continuity: float
+    azimuth_deg: float | None = None   # азимут самой высокой точки сектора (E-059)
     note: str | None = None
 
 

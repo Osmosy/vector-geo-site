@@ -13,7 +13,7 @@ import numpy as np
 from . import geo
 from .dem import DemGrid, gradient, smooth
 
-ALGO_VERSION = "3.6.0"
+ALGO_VERSION = "3.7.0"
 
 EYE_M = 2.0          # высота глаз для угла горизонта
 RINGS_KM = [(0.0, 0.5), (0.5, 2.0), (2.0, 8.0), (8.0, 50.0)]
@@ -117,6 +117,7 @@ class SpiritMetrics:
     rel_elev_m: float
     dist_km: float
     continuity: float
+    azimuth_deg: float | None = None    # азимут самой высокой точки сектора (E-059)
     note: str = ""
 
 
@@ -125,16 +126,19 @@ def _sector_stats(frame: PolarFrame, rel: np.ndarray, center_deg: float, half_wi
     mask = (sector_slice(frame.bearing, center_deg - half_width, center_deg + half_width)
             & (frame.dist <= r_max_km * 1000.0) & (frame.dist >= r_min_km * 1000.0) & frame.valid)
     if not mask.any():
-        return SpiritMetrics(0.0, 0.0, 0.0, "нет данных в секторе")
+        return SpiritMetrics(0.0, 0.0, 0.0, note="нет данных в секторе")
     vals, dists, brg = rel[mask], frame.dist[mask], frame.bearing[mask]
     keep = vals > HILL_THRESHOLD_M
     rel_max = float(vals.max())
-    dist_km = float(dists[int(np.argmax(vals))] / 1000.0)   # расстояние до самой высокой точки сектора
+    i_max = int(np.argmax(vals))
+    dist_km = float(dists[i_max] / 1000.0)   # расстояние до самой высокой точки сектора
+    azimuth = float(brg[i_max])              # и её азимут (раньше ставили по оси сектора)
     # непрерывность: доля азимутальных корзин, где есть возвышенность в пределах r_max
     lo = geo.normalize_deg(center_deg - half_width)
     bins = ((brg[keep] - lo) % 360.0 / (2 * half_width) * azimuth_bins).astype(int) if keep.any() else np.array([], dtype=int)
     continuity = len(np.unique(bins[bins < azimuth_bins])) / azimuth_bins if keep.any() else 0.0
-    return SpiritMetrics(round(rel_max, 1), round(dist_km, 2), round(float(continuity), 2))
+    return SpiritMetrics(round(rel_max, 1), round(dist_km, 2), round(float(continuity), 2),
+                         azimuth_deg=round(azimuth, 1))
 
 
 def four_spirits(grid: DemGrid, frame: PolarFrame, z0: float, facing_deg: float,
@@ -149,11 +153,15 @@ def four_spirits(grid: DemGrid, frame: PolarFrame, z0: float, facing_deg: float,
     # H4: имена нейтральные — «сзади, спереди, слева, справа» от наблюдателя, стоящего в доме
     # лицом к фасаду. Кто здесь 玄武 и кто 青龍, решает навык по школе.
     return {
-        "back": {"rel_elev_m": tortoise.rel_elev_m, "dist_km": tortoise.dist_km, "continuity": tortoise.continuity},
+        "back": {"rel_elev_m": tortoise.rel_elev_m, "dist_km": tortoise.dist_km, "continuity": tortoise.continuity,
+                 "azimuth_deg": tortoise.azimuth_deg},
         "front": {"rel_elev_m": bird.rel_elev_m, "dist_km": bird.dist_km, "continuity": bird.continuity,
+                  "azimuth_deg": bird.azimuth_deg,
                   "open_plain_km": round(bird.dist_km if bird.dist_km else meso_km, 2), "table_hill": None},
-        "left": {"rel_elev_m": dragon.rel_elev_m, "dist_km": dragon.dist_km, "continuity": dragon.continuity},
-        "right": {"rel_elev_m": tiger.rel_elev_m, "dist_km": tiger.dist_km, "continuity": tiger.continuity},
+        "left": {"rel_elev_m": dragon.rel_elev_m, "dist_km": dragon.dist_km, "continuity": dragon.continuity,
+                 "azimuth_deg": dragon.azimuth_deg},
+        "right": {"rel_elev_m": tiger.rel_elev_m, "dist_km": tiger.dist_km, "continuity": tiger.continuity,
+                  "azimuth_deg": tiger.azimuth_deg},
         "left_vs_right": round(dragon.rel_elev_m - tiger.rel_elev_m, 1),
     }
 

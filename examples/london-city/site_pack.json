@@ -491,22 +491,26 @@
   "back": {
    "rel_elev_m": 104.9,
    "dist_km": 7.64,
-   "continuity": 1.0
+   "continuity": 1.0,
+   "azimuth_deg": 312.6
   },
   "front": {
    "rel_elev_m": 61.1,
    "dist_km": 7.98,
-   "continuity": 0.88
+   "continuity": 0.88,
+   "azimuth_deg": 158.5
   },
   "left": {
    "rel_elev_m": 18.2,
    "dist_km": 4.46,
-   "continuity": 0.5
+   "continuity": 0.5,
+   "azimuth_deg": 0.6
   },
   "right": {
    "rel_elev_m": 34.6,
    "dist_km": 7.94,
-   "continuity": 0.5
+   "continuity": 0.5,
+   "azimuth_deg": 187.5
   },
   "left_vs_right": -16.4
  },
@@ -805,8 +809,9 @@
   }
  },
  "sea": {
-  "present": false,
-  "confidence": "medium",
+  "present": null,
+  "confidence": "low",
+  "note": "признаки моря не получены (нет --coast-wide-file): «не смотрели» не равно «моря нет»",
   "radius_km": 8.0,
   "deprecated_sea_in_ring": false
  },
@@ -1907,7 +1912,7 @@
   "dem_resolution_m": 30.0,
   "dem_confidence": "medium",
   "warnings": [
-   "берег 15 км: ответ есть, но береговой линии в нём нет — расстояние не измерено",
+   "море: признаки не получены полностью (нет --coast-wide-file) — ответ будет неполным: «не смотрели» не равно «моря нет» (W2/E-041, E-045)",
    "water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (осушка); причина записана, уверенность low",
    "water.flow: low — конфликт OSM и рельефа у osm-#7833362-river",
    "water_share — по полигонам OSM (water=*, natural=water); река, нарисованная осевой, в долю не входит, её длина — sector.water_km",
@@ -1927,7 +1932,7 @@
  "algo": {
   "water": "8.10.0",
   "islands": "2.0.0",
-  "terrain": "3.6.0",
+  "terrain": "3.7.0",
   "geocode": "1.0.0",
   "geo": "1.1.0",
   "climate": "1.3.0",
@@ -1942,7 +1947,7 @@
   "landforms": "2.1.0",
   "profiles": "1.0.0",
   "buildings": "1.0.0",
-  "pack": "2.22.0"
+  "pack": "2.23.0"
  },
  "files": {
   "water_geojson": "water.geojson",

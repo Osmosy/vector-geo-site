@@ -246,13 +246,24 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
     spirits = pack.get("four_spirits") or {}
     if spirits:
         rows = []
+        facing_now = (pack.get("orientation") or {}).get("facing_true_deg")
         for key, name in SPIRITS.items():
             item = spirits.get(key) or {}
+            az = item.get("azimuth_deg")
+            az_txt = "—"
+            if az is not None:
+                az_txt = f"{_num(az)}°"
+                if facing_now is not None:
+                    rel = {"back": 180.0, "front": 0.0, "left": -90.0, "right": 90.0}[key]
+                    center = (float(facing_now) + rel) % 360.0
+                    if abs(((float(az) - center + 180.0) % 360.0) - 180.0) >= 40.0:
+                        az_txt += ", у края сектора"
             rows.append([name, _num_cell(_metre(item.get("rel_elev_m"))),
                          _num_cell(_num(item.get("dist_km"), 2) + " км"),
-                         _num_cell(_num(item.get("continuity"), 2))])
+                         _num_cell(_num(item.get("continuity"), 2)),
+                         az_txt])
         parts.append("<h3>3.2. Четыре стража</h3>")
-        parts.append(_table(["Страж", "Подъём", "Расстояние", "Непрерывность"], rows))
+        parts.append(_table(["Страж", "Подъём", "Расстояние", "Непрерывность", "Азимут"], rows))
         if spirits.get("left_vs_right") is not None:
             parts.append(f'<p>Дракон против тигра: <b class="n">{_metre(spirits.get("left_vs_right"), 1)}</b>.</p>')
     vein = pack.get("dragon_vein") or {}
