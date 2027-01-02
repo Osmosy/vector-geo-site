@@ -320,7 +320,9 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
     lat0, lon0 = site["lat"], site["lon"]
-    transformer = Transformer.from_crs("EPSG:4326", f"EPSG:{site['utm_epsg']}", always_xy=True)
+    # координаты — в сетке рельефа (grid.crs), а не в utm_epsg: у Лондона это aeqd,
+    # и поправка сходимости к UTM там не применяется — иначе ось поворачивается на 2,27°
+    transformer = Transformer.from_crs("EPSG:4326", grid.crs, always_xy=True)
     x0, y0 = transformer.transform(lon0, lat0)
     point_elev = _bilinear(grid, x0, y0)
     if point_elev is None:
@@ -385,7 +387,7 @@ def compute(pack_dir: Path) -> dict:
     pack_dir = Path(pack_dir)
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
-    grid, info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+    grid, info = dtm.grid(site["lat"], site["lon"], crs=site.get("grid_crs") or f"EPSG:{site['utm_epsg']}",
                           radius_km=HALF_KM_FAR + 0.5, resolution_m=30.0)
     if grid is None:
         raise SystemExit(f"нет DTM для профилей: {info.get('reason')}")
@@ -394,7 +396,8 @@ def compute(pack_dir: Path) -> dict:
 
     if src_res <= 2.0 and getattr(grid, "resolution_m", 30.0) > 2.0:
         # лидар есть — ближний профиль ±500 м считаем на метровке, а не на 30-метровой сетке
-        near_grid, near_info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+        near_grid, near_info = dtm.grid(site["lat"], site["lon"],
+                                        crs=site.get("grid_crs") or f"EPSG:{site['utm_epsg']}",
                                         radius_km=HALF_KM_NEAR + 0.1, resolution_m=1.0)
         if near_grid is not None:
             near = build_block(pack_dir, near_grid, halves=(HALF_KM_NEAR,), source_res=src_res)

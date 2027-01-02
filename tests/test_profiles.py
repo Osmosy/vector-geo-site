@@ -349,3 +349,45 @@ def test_bars_measure_distance_to_contour_not_corners(tmp_path: Path) -> None:
     axis = next(a for a in block["axes"] if a["id"] == "back_front")
     assert len(axis["buildings"]) == 1
     assert axis["buildings"][0]["dist_m"] <= 25
+
+
+def test_aeqd_grid_has_no_utm_convergence(tmp_path: Path) -> None:
+    """Лондон: сетка aeqd — поправки нет, истинный азимут 135° идёт прямо по оси.
+
+    Точка на границе зоны UTM (lon 0.0): если бы считали в UTM с поправкой, ось
+    повернулась бы на ~2,3°, и дом в 2 км не попал бы в столбики.
+    """
+    from pyproj import Transformer as Tr
+
+    pack = make_pack(tmp_path, facing=135.0)
+    lat, lon = 51.5, 0.0
+    aeqd = f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m +no_defs"
+    data = json.loads((pack / "site_pack.json").read_text(encoding="utf-8"))
+    data["site"].update({"lat": lat, "lon": lon, "grid_crs": aeqd, "grid_crs_kind": "aeqd",
+                         "convergence_deg": None})
+    data["orientation"]["facing_true_deg"] = 135.0
+    (pack / "site_pack.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    tr = Tr.from_crs("EPSG:4326", aeqd, always_xy=True)
+    x0, y0 = tr.transform(lon, lat)
+    res = 30.0
+    n = 160
+    gx = x0 - 2400 + (np.arange(n) + 0.5) * res
+    gy = y0 + 2400 - (np.arange(n) + 0.5) * res
+    xx, yy = np.meshgrid(gx, gy)
+    grid = dem.DemGrid(data=np.full_like(xx, 50.0), transform=Affine(res, 0.0, x0 - 2400, 0.0, -res, y0 + 2400),
+                       crs=aeqd, resolution_m=res)
+    az = math.radians(135.0)
+    ux, uy = math.sin(az), math.cos(az)
+    cx, cy = x0 + 2000 * ux, y0 + 2000 * uy
+    inv = Tr.from_crs(aeqd, "EPSG:4326", always_xy=True)
+    ring = [(cx - 5, cy - 5), (cx + 5, cy - 5), (cx + 5, cy + 5), (cx - 5, cy + 5)]
+    coords = [list(inv.transform(x, y)) for x, y in ring] + [list(inv.transform(*ring[0]))]
+    feat = {"type": "Feature", "properties": {"kind": "building", "height": "20", "osm_id": "way/1"},
+            "geometry": {"type": "LineString", "coordinates": coords}}
+    (pack / "buildings.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "radius_m": 2000, "features": [feat]}),
+        encoding="utf-8")
+    block = profiles.build_block(pack, grid, halves=(2.0,))
+    axis = next(a for a in block["axes"] if a["id"] == "back_front")
+    assert len(axis["buildings"]) == 1
+    assert axis["buildings"][0]["s_m"] == pytest.approx(2000, abs=12)

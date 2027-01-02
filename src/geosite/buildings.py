@@ -239,7 +239,11 @@ def _ring_key(ring: list[list[float]]) -> tuple:
 
 
 def _round_ring(ring: list[list[float]]) -> list[list[float]]:
-    return [[round(c[0], 7), round(c[1], 7)] for c in ring]
+    """Кольцо GeoJSON: 7 знаков и первая точка повторена в конце (R1: замкнутое)."""
+    out = [[round(c[0], 7), round(c[1], 7)] for c in ring]
+    if out and out[0] != out[-1]:
+        out.append(out[0])
+    return out
 
 
 def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = None,
@@ -454,8 +458,15 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
     has_land = land_layer == "dtm" and grid is not None
     res = float(getattr(grid, "resolution_m", 30.0) or 30.0)
     z0 = site.get("elev_m")
-    tr = Transformer.from_crs("EPSG:4326", f"EPSG:{site['utm_epsg']}", always_xy=True)
+    # та же сетка, что у профилей: grid_crs (aeqd у Лондона, UTM у Гизы),
+    # и поправка сходимости — только для UTM
+    grid_crs = (getattr(grid, "crs", None) if grid is not None else None) \
+        or site.get("grid_crs") or f"EPSG:{site['utm_epsg']}"
+    tr = Transformer.from_crs("EPSG:4326", grid_crs, always_xy=True)
     x0, y0 = tr.transform(site["lon"], site["lat"])
+    conv = None
+    if site.get("grid_crs_kind") == "utm" and site.get("convergence_deg") is not None:
+        conv = float(site["convergence_deg"])
     facing = (pack.get("orientation") or {}).get("facing_true_deg")
     sectors = pack.get("sectors") or []
     dossier = load_dossier_heights(pack_dir)
@@ -513,11 +524,13 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
             with_height += 1
         if inside:
             host = {"osm_id": props.get("osm_id"), "name": props.get("name"),
-                    "height_m": info["height_m"], "height_source": info["height_source"]}
+                    "height_m": info["height_m"], "height_source": info["height_source"],
+                    "source_ref": source_ref}
             continue
         if not known:
             continue
-        az = math.degrees(math.atan2(cx - x0, cy - y0)) % 360
+        # азимут по сетке + сходимость = истинный (в aeqd сходимости нет)
+        az = (math.degrees(math.atan2(cx - x0, cy - y0)) + (conv or 0.0)) % 360
         ground = _ground_around(grid, ring_utm, res) if has_land else None
         rel_top = angle = None
         if ground is not None and z0 is not None:

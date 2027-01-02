@@ -281,7 +281,7 @@ def test_split_outer_lines_are_stitched_into_one_house() -> None:
     geo = buildings.to_geojson(payload, osm_date="2027-01-01")
     assert len(geo["features"]) == 1
     ring = geo["features"][0]["geometry"]["coordinates"][0]
-    assert len(ring) == 4 and not geo.get("skipped")
+    assert len(ring) == 5 and ring[0] == ring[-1] and not geo.get("skipped")
 
 
 def test_unclosed_contour_skipped_with_reason() -> None:
@@ -303,3 +303,15 @@ def test_building_no_is_excluded() -> None:
                                           {"lon": LON, "lat": LAT}]}]}
     geo = buildings.to_geojson(payload, osm_date="2027-01-01")
     assert geo["features"] == []
+
+
+def test_rings_are_closed_in_geojson() -> None:
+    """GeoJSON-кольцо: первая и последняя точки совпадают."""
+    outer = [{"lon": LON, "lat": LAT}, {"lon": LON + 0.001, "lat": LAT},
+             {"lon": LON + 0.001, "lat": LAT + 0.001}, {"lon": LON, "lat": LAT + 0.001},
+             {"lon": LON, "lat": LAT}]
+    payload = {"elements": [{"type": "way", "id": 9, "tags": {"building": "yes"},
+                             "geometry": outer}]}
+    geo = buildings.to_geojson(payload, osm_date="2027-01-01")
+    ring = geo["features"][0]["geometry"]["coordinates"][0]
+    assert ring[0] == ring[-1]

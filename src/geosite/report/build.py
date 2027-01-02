@@ -379,9 +379,12 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             parts.append('<p class="meta">Список высоких соседей может быть неполным.</p>')
         if bf.get("host_building"):
             host = bf["host_building"]
+            host_src = ""
+            if host.get("source_ref"):
+                host_src = f' — {_esc(str(host.get("source_ref")))}'
             parts.append(f'<p class="meta">Точка стоит внутри здания '
                          f'{_esc(host.get("name") or "без названия")} '
-                         f'(высота {_metre(host.get("height_m"))}) — из 砂 исключено.</p>')
+                         f'(высота {_metre(host.get("height_m"))}{host_src}) — из 砂 исключено.</p>')
         axes_b = block.get("axes") or []
         if any(a.get("buildings") for a in axes_b):
             caps: list[str] = []
@@ -394,9 +397,11 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                     continue
                 seen_titles.add(title)
                 shown, total = len(a.get("buildings")), int(a.get("buildings_total") or 0)
-                line = f"«{title}»: показаны {shown}"
+                line = f"«{title}»: показаны"
                 if total > shown:
-                    line += f" из {total} самых высоких"
+                    line += f" {shown} самых высоких из {total}"
+                else:
+                    line += f" все {shown}"
                 caps.append(line)
             parts.append('<p class="meta">Столбики на профилях — дома с известной высотой '
                          'не дальше 25 м от оси; основание — земля вокруг контура. '
