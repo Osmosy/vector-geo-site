@@ -1456,7 +1456,10 @@ def measure_feature(feature, *, site_xy: np.ndarray, lat: float, lon: float, crs
 
     visible = None
     if mouth is not None and grid is not None:
-        visible = _line_of_sight(grid, np.zeros(2), np.array([mouth.pop("_x"), mouth.pop("_y")]))
+        # E-050: врата в координатах сетки, и смотреть надо оттуда же — из участка. Ноль совпадал
+        # с участком только на азимутальной сетке; на UTM это точка за краем, и ответ был null
+        visible = _line_of_sight(grid, np.asarray(site_xy, dtype=float),
+                                 np.array([mouth.pop("_x"), mouth.pop("_y")]))
 
     loop_raw = _detect_loop(pts, offset_deg=offset) if len(pts) > 20 else None
     loop = None
