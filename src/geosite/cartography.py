@@ -44,6 +44,7 @@ TRANSLIT = {
     "بحيرة الفسطاط": "Биркет-эль-Фустат",
     "سور مجرى العيون": "Магра-эль-Ойюн",
     "Bahr el Libeini": "Бахр-эль-Либини",
+    "Mariotya Canal": "канал Мариутия",
     "Tereet Al-Sharqaweya": "Теръат-эш-Шаркавия",
 }
 
@@ -529,6 +530,9 @@ def _draw_spirits(frame: Frame, facing: float, spirits: dict, *, font: float,
         block = spirits.get(key)
         if not block:
             continue
+        # ревью #96: стрелка стража — по измеренному azimuth_deg, ось сектора только запасной
+        if block.get("azimuth_deg") is not None:
+            bearing = float(block["azimuth_deg"])
         dist = float(block.get("dist_km") or 0) * 1000 * sc
         a = math.radians(90 - bearing)
         x, y = cx + math.cos(a) * dist, cy - math.sin(a) * dist

@@ -70,6 +70,30 @@ EVENTS_RU = {"june_solstice": "июньское солнцестояние", "de
              "equinox": "равноденствие", "march_equinox": "весеннее равноденствие"}
 # написания одного водного объекта, которые OSM даёт по-разному
 NAME_ALIASES = {"ترعة الماريوطية": "ترعة المريوطية"}
+WATER_NAMES_RU = {
+    "ترعة المنصورية": "Теръат-эль-Мансурия",
+    "Mariotya Canal": "канал Мариутия",
+    "ترعة المريوطية": "Теръат-эль-Мариутия",
+    "Bahr el Libeini": "Бахр-эль-Либини",
+    "ترعة الاسماعلية": "Теръат-эль-Исмаилия",
+    "Tereet Al-Sharqaweya": "Теръат-эш-Шаркавия",
+    "ترعة الشرقاوية": "Теръат-эш-Шаркавия",
+    "سور مجرى العيون": "Акведук Маджра-эль-Уюн",
+    "قناة الإسماعيلية": "канал Исмаилия",
+    "ترعة بحر شبين": "Теръат-Бахр-Шебин",
+    "بحيرة الفسطاط": "озеро Фустат",
+    "نهر النيل": "Нил",
+    "فرع رشيد": "рукав Рашид",
+    "فرع دمياط": "рукав Думьят",
+    "قنات": "канал",
+}
+
+
+def _water_name(name: Any) -> str:
+    """Русское имя водного объекта, если оно известно (иначе — как в OSM)."""
+    if not name:
+        return "без названия"
+    return WATER_NAMES_RU.get(str(name), str(name))
 SIDE8 = ("С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ")
 RING_WIDE_KM = 25.0
 
@@ -460,7 +484,7 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
     items = pack.get("water") or []
     wide = pack.get("wide_water") or []          # считается в build() из water25.geojson
     if items or wide:
-        rows = []
+        scaled: list[tuple[float, list[Any]]] = []
         for w in items[:40]:
             inc, out = w.get("in_mountain"), w.get("out_mountain")
             mark = _mark(w.get("flow_confidence"))
@@ -469,20 +493,24 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
                         and (w.get("length_2km_m") or 0) > 0)
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
                     if measured else '<span class="meta">не определено</span>')
-            rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "без названия"),
-                         _num_cell(_metre(w.get("nearest_m"))),
-                         f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
-                         _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
-                         flow,
-                         _esc("да" if w.get("tidal") else "—")])
+            row = [_esc(_kind_ru(w.get("kind"))),
+                   _esc(_water_name(w.get("name"))),
+                   _num_cell(_metre(w.get("nearest_m"))),
+                   f'{_esc(w.get("nearest_mountain") or "—")} ({_esc(_side8(w.get("nearest_azimuth_deg")))})',
+                   _num_cell(_num(w.get("nearest_azimuth_deg")) + "°"),
+                   flow,
+                   _esc("да" if w.get("tidal") else "—")]
+            scaled.append((float(w.get("nearest_m") or 1e12), row))
         for w in wide:
-            rows.append([_esc(_kind_ru(w.get("kind"))),
-                         _esc(w.get("name") or "без названия") + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
-                         _num_cell(_metre(w.get("m"))),
-                         _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
-                         _num_cell(_num(w.get("azimuth")) + "°"),
-                         '<span class="meta">не определено</span>', "—"])
+            row = [_esc(_kind_ru(w.get("kind"))),
+                   _esc(_water_name(w.get("name"))) + (" (за кольцом 8 км)" if (w.get("m") or 0) > 8000 else ""),
+                   _num_cell(_metre(w.get("m"))),
+                   _esc(w.get("mountain") or "—") + f' ({_esc(_side8(w.get("azimuth")))})',
+                   _num_cell(_num(w.get("azimuth")) + "°"),
+                   '<span class="meta">не определено</span>', "—"]
+            scaled.append((float(w.get("m") or 1e12), row))
+        scaled.sort(key=lambda pair: pair[0])          # по расстоянию, а не по порядку пакета
+        rows = [row for _, row in scaled]
         parts.append(_table(["Вид", "Название", "Ближайшая точка", "Сектор", "Азимут",
                              "來水 → 去水", "Прилив"], rows))
     summary = pack.get("summary") or {}
@@ -515,8 +543,11 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
                        _num_cell(_num(r.get("rel_azimuth")) + "°")])
         if rr:
             parts.append(_table(["Класс", "Улица", "Расстояние", "Сторона фасада", "Угол от фасада"], rr))
+            total = int(pack.get("_roads_total") or len(road_rows))
+            parts.append(f'<p class="meta">В 500 м — {total} участков дорог (near.geojson); '
+                         f'показана ближайшая дорога каждого класса.</p>')
         else:
-            parts.append('<p class="meta">В 500 м от участка дорог нет (слой roads25.geojson).</p>')
+            parts.append('<p class="meta">В 500 м от участка дорог нет (near.geojson).</p>')
         parts.append(f'<p>{roads_text}</p>')
     text = tb.get("water")
     return "".join(parts) + (f"<p>{text}</p>" if text else "")
@@ -551,10 +582,12 @@ def _sec_microclimate(tb: TextBook, pack: dict) -> str:
     hours = illum.get("hours_by_side") or {}
     if hours:
         rows = [[SIDE_NAMES.get(s, s), _num_cell(_num(v, 0) + " ч")] for s, v in hours.items()]
-        parts.append("<h3>Освещённость по сторонам</h3>")
-        parts.append(_table(["Сторона", "Часов"], rows))
-        parts.append(f'<p class="meta">Всего {_num(illum.get("total_hours"), 0)} ч, '
-                     f'закрыто рельефом {_num(illum.get("blocked_hours"), 0)} ч; слой {_esc(illum.get("dem_layer"))}.</p>')
+        parts.append("<h3>Откуда светит солнце (часы за год)</h3>")
+        parts.append(_table(["Сектор солнца", "Часов"], rows))
+        parts.append(f'<p class="meta">Часы, когда солнце выше горизонта и не закрыто рельефом: '
+                     f'всего {_num(illum.get("total_hours"), 0)} ч, закрыто {_num(illum.get("blocked_hours"), 0)} ч '
+                     f'(слой {_esc(illum.get("dem_layer"))}). Это направление на солнце, а не освещённость '
+                     'фасада: нули у северных секторов — солнце там не поднимается выше горизонта рельефа.</p>')
     exp = pack.get("exposure") or {}
     if exp:
         parts.append("<h3>Ветер</h3>")
@@ -579,7 +612,9 @@ def _sec_limits(tb: TextBook, pack: dict) -> str:
     parts = []
     warns = quality.get("warnings") or []
     if warns:
-        parts.append("<ul>" + "".join(f"<li>{_esc(w)}</li>" for w in warns) + "</ul>")
+        import re as _re
+        clean = [_re.sub(r"osm-#\d+(?:-[a-z]+)?", "объект OSM", w) for w in warns]
+        parts.append("<ul>" + "".join(f"<li>{_esc(w)}</li>" for w in clean) + "</ul>")
     notes = quality.get("notes") or []
     if notes:
         parts.append('<p class="meta">' + _esc("; ".join(notes)) + "</p>")
@@ -874,45 +909,50 @@ def _visible_text(html: str) -> str:
     return _re.sub(r"\s+", " ", clean)
 
 
-def _road_rows(pack_dir: Path, pack: dict) -> list[dict]:
-    """Дороги из roads25.geojson в 500 м от участка: класс, расстояние, сторона, азимут."""
-    path = pack_dir / "roads25.geojson"
+def _road_rows(pack_dir: Path, pack: dict) -> dict:
+    """Ближние дороги из near.geojson в 500 м: класс, расстояние, сторона, азимут."""
+    path = pack_dir / "near.geojson"
     if not path.exists():
-        return []
+        return {"rows": [], "total": 0}
     site, orient = pack.get("site") or {}, pack.get("orientation") or {}
     lat0, lon0 = float(site.get("lat") or 0.0), float(site.get("lon") or 0.0)
     facing = float(orient.get("facing_true_deg") or 0.0)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except Exception:                                       # noqa: BLE001
-        return []
+        return {"rows": [], "total": 0}
     rows: list[dict] = []
     for f in data.get("features") or []:
-        geom = f.get("geometry") or {}
         props = f.get("properties") or {}
-        kind = str(props.get("class") or props.get("kind") or "дорога")
-        lines = []
-        coords = geom.get("coordinates") or []
+        if props.get("kind") != "road":
+            continue
+        geom = f.get("geometry") or {}
+        lines: list[list[list[float]]] = []
         if geom.get("type") == "LineString":
-            lines = coords
+            lines = [geom.get("coordinates") or []]
         elif geom.get("type") == "MultiLineString":
-            for line in coords:
-                lines.extend(line)
-        best: tuple[float, float, float] | None = None
-        for lon, lat in lines:
-            d = _haversine_m(lat0, lon0, lat, lon)
-            if best is None or d < best[0]:
-                az = (math.degrees(math.atan2(
-                    math.sin(math.radians(lon - lon0)) * math.cos(math.radians(lat)),
-                    math.cos(math.radians(lat0)) * math.sin(math.radians(lat))
-                    - math.sin(math.radians(lat0)) * math.cos(math.radians(lat))
-                    * math.cos(math.radians(lon - lon0)))) + 360.0) % 360.0
-                best = (d, az, (az - facing) % 360.0)
-        if best and best[0] <= 500.0:
-            rows.append({"kind": kind, "name": props.get("name"), "m": round(best[0], 1),
-                         "azimuth": round(best[1], 1), "rel_azimuth": round(best[2], 1)})
+            lines = geom.get("coordinates") or []
+        for line in lines:
+            best: tuple[float, float] | None = None
+            for lon, lat in line:
+                d = _haversine_m(lat0, lon0, lat, lon)
+                if best is None or d < best[0]:
+                    best = (d, lon)
+            if not best or best[0] > 500.0:
+                continue
+            lon = best[1]
+            # азимут ближайшей точки
+            lat_near = min(line, key=lambda pt: _haversine_m(lat0, lon0, pt[1], pt[0]))[1]
+            az = (math.degrees(math.atan2(
+                math.sin(math.radians(lon - lon0)) * math.cos(math.radians(lat_near)),
+                math.cos(math.radians(lat0)) * math.sin(math.radians(lat_near))
+                - math.sin(math.radians(lat0)) * math.cos(math.radians(lat_near))
+                * math.cos(math.radians(lon - lon0)))) + 360.0) % 360.0
+            rows.append({"kind": str(props.get("class") or "дорога"),
+                         "name": props.get("name"), "m": round(best[0], 1),
+                         "azimuth": round(az, 1), "rel_azimuth": round((az - facing) % 360.0, 1)})
+    total = len(rows)
     rows.sort(key=lambda r: r["m"])
-    # по классу — только ближайшая дорога, чтобы таблица не разрослась
     seen: set[str] = set()
     out: list[dict] = []
     for r in rows:
@@ -920,54 +960,26 @@ def _road_rows(pack_dir: Path, pack: dict) -> list[dict]:
             continue
         seen.add(r["kind"])
         out.append(r)
-    return out[:10]
+    return {"rows": out[:12], "total": total}
 
 
-def _artificial_rows(pack_dir: Path, pack: dict, radius_m: float = 2000.0,
-                     min_height_m: float = 20.0) -> list[dict]:
-    """Крупные искусственные формы в 2 км: из buildings.geojson (без здания-хозяина)."""
-    path = pack_dir / "buildings.geojson"
-    if not path.exists():
-        return []
-    site, orient = pack.get("site") or {}, pack.get("orientation") or {}
-    lat0, lon0 = float(site.get("lat") or 0.0), float(site.get("lon") or 0.0)
+def _artificial_rows(pack: dict, *, radius_m: float = 2000.0) -> list[dict]:
+    """Искусственные формы рядом — из built_forms (те же расстояния, что в 3.7)."""
+    bf = pack.get("built_forms") or {}
+    orient = pack.get("orientation") or {}
     facing = float(orient.get("facing_true_deg") or 0.0)
-    host = ((pack.get("built_forms") or {}).get("host_building") or {}).get("osm_id")
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except Exception:                                       # noqa: BLE001
-        return []
     out: list[dict] = []
-    for f in data.get("features") or []:
-        props = f.get("properties") or {}
-        h = props.get("height_m")
-        if h is None or float(h) < min_height_m or (host and props.get("osm_id") == host):
-            continue
-        geom = f.get("geometry") or {}
-        pts: list[tuple[float, float]] = []
-        if geom.get("type") == "Polygon":
-            pts = list(geom["coordinates"][0])
-        elif geom.get("type") == "MultiPolygon":
-            for poly in geom["coordinates"]:
-                pts.extend(poly[0])
-        if not pts:
-            continue
-        cx = sum(x for x, _ in pts) / len(pts)
-        cy = sum(y for _, y in pts) / len(pts)
-        d = _haversine_m(lat0, lon0, cy, cx)
-        if d > radius_m:
-            continue
-        az = math.degrees(math.atan2(
-            math.sin(math.radians(cx - lon0)) * math.cos(math.radians(cy)),
-            math.cos(math.radians(lat0)) * math.sin(math.radians(cy))
-            - math.sin(math.radians(lat0)) * math.cos(math.radians(cy))
-            * math.cos(math.radians(cx - lon0)))) % 360.0
-        rel = (az - facing) % 360.0
-        side = SIDE8[int(((rel + 22.5) % 360.0) // 45.0)]
-        out.append({"name": props.get("name_ru") or props.get("name"),
-                    "osm_id": props.get("osm_id"), "m": round(d, 1), "height_m": float(h),
-                    "side": side, "azimuth": round(az, 1),
-                    "source": props.get("height_source")})
+    for side_name, rows in (bf.get("by_side") or {}).items():
+        for r in rows or []:
+            if r.get("height_m") is None or (r.get("dist_m") or 0) > radius_m:
+                continue
+            az = r.get("azimuth_deg")
+            if az is None:
+                az = (facing + {"back": 180.0, "front": 0.0, "left": -90.0, "right": 90.0}.get(side_name, 0.0)) % 360.0
+            side = SIDE8[int(((float(az) % 360.0 + 22.5) % 360.0) // 45.0)]
+            out.append({"name": r.get("name_ru") or r.get("name"),
+                        "m": float(r.get("dist_m")), "height_m": float(r.get("height_m")),
+                        "side": side, "azimuth": float(az)})
     out.sort(key=lambda r: r["m"])
     return out[:12]
 
@@ -1030,9 +1042,11 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
 
     # крупная вода за кольцом 8 км (Нил) — из water25.geojson, если он есть
     pack["wide_water"] = wide_water(pack_dir, pack)
-    # дороги (虛水) и крупные искусственные формы — из geojson рядом с пакетом
-    pack["_roads"] = _road_rows(pack_dir, pack)
-    pack["_artificial"] = _artificial_rows(pack_dir, pack)
+    # ближние дороги (虛水) — из near.geojson; искусственные формы — из built_forms
+    road_info = _road_rows(pack_dir, pack)
+    pack["_roads"] = road_info["rows"]
+    pack["_roads_total"] = road_info["total"]
+    pack["_artificial"] = _artificial_rows(pack)
 
     # профили по осям (блок А): полные данные с линией — из profiles.json, если посчитаны
     prof_path = pack_dir / "profiles.json"
@@ -1091,14 +1105,14 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     meta = tb.get("meta") or ""
 
     renderers = {
-        "verdict": ("Вывод", _sec_verdict), "object": ("1. Объект", _sec_object),
-        "method": ("2. Данные и метод", _sec_method), "form": ("3. Форма 形勢", _sec_form),
-        "water": ("4. Вода 水", _sec_water),
+        "verdict": ("Вывод", _sec_verdict), "object": ("Объект", _sec_object),
+        "method": ("Данные и метод", _sec_method), "form": ("Форма 形勢", _sec_form),
+        "water": ("Вода 水", _sec_water),
         "time": ("Время: ландшафт тогда и сейчас", _sec_time),
-        "liqi": ("5. Расчёт 理氣", _sec_liqi),
-        "microclimate": ("6. Микроклимат", _sec_microclimate),
+        "liqi": ("Расчёт 理氣", _sec_liqi),
+        "microclimate": ("Микроклимат", _sec_microclimate),
         "recommendations": ("Для эксплуатируемых объектов: зонирование и рекомендации", _sec_recommendations),
-        "limits": ("7. Ограничения", _sec_limits), "todo": ("8. Что уточнить", _sec_todo),
+        "limits": ("Ограничения", _sec_limits), "todo": ("Что уточнить", _sec_todo),
         "appendix": ("Приложения", _sec_appendix),
     }
     notes: list[str] = []
@@ -1155,6 +1169,7 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     parts.append(_page(head + (f"<h2>Вывод</h2>{verdict_html}" if verdict_html else "")
                        + fig_html.get("map-landscape", "")))
     rendered_sections: list[str] = ["verdict"] if has_verdict else []
+    number = 0
     for sid in SECTION_ORDER[1:]:
         label, fn = renderers[sid]
         if sid == "time" and not has_time:
@@ -1170,7 +1185,12 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
         content = fn(tb, pack, missing_notes) if sid == "todo" else fn(tb, pack)
         if not content:
             continue
-        parts.append(_page(f"<h2>{_esc(label)}</h2>" + content + extra))
+        if sid == "appendix":
+            heading = label
+        else:
+            number += 1
+            heading = f"{number}. {label}"
+        parts.append(_page(f"<h2>{_esc(heading)}</h2>" + content + extra))
         rendered_sections.append(sid)
     missing = "".join(
         f'<p class="meta">рисунок «{_esc(f["title"])}» не построен: {_esc(f.get("reason") or "—")}</p>'

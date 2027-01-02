@@ -65,10 +65,10 @@ def rose24_svg(sectors: list[dict], site: dict, path: Path, *, size: int = 640) 
     max_elev = max([s["rings"][2]["max_rel_elev_m"] or 0.0 for s in sectors] + [1.0])
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}">',
-        f'<rect width="{size}" height="{size}" fill="#0f1720"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="#2b3a4a"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="{radius/2:.1f}" fill="none" stroke="#22303e"/>',
-        f'<text x="{cx}" y="20" fill="#8fa9c0" font-size="14" text-anchor="middle" font-family="sans-serif">'
+        f'<rect width="{size}" height="{size}" fill="#fbf7ec"/>',
+        f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="none" stroke="#d8cdb8"/>',
+        f'<circle cx="{cx}" cy="{cy}" r="{radius/2:.1f}" fill="none" stroke="#e0d5c0"/>',
+        f'<text x="{cx}" y="20" fill="#5b5448" font-size="14" text-anchor="middle" font-family="sans-serif">'
         f'24 горы · {site.get("place", "")}</text>',
     ]
     for s in sectors:
@@ -78,18 +78,18 @@ def rose24_svg(sectors: list[dict], site: dict, path: Path, *, size: int = 640) 
         length = max(4.0, (ring["max_rel_elev_m"] or 0.0) / max_elev * radius)
         a = math.radians(90.0 - center)
         x1, y1 = cx + length * math.cos(a), cy - length * math.sin(a)
-        color = "#4f8ff7" if (ring["max_rel_elev_m"] or 0.0) > 5 else "#33465c"
+        color = "#2f6fb3" if (ring["max_rel_elev_m"] or 0.0) > 5 else "#b9ad98"
         if (ring["horizon_deg"] or 0.0) > 1.0:
-            color = "#f7c948"
+            color = "#b07d12"
         parts.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="{color}" stroke-width="6" stroke-linecap="round"/>')
         lx, ly = cx + (radius + 22) * math.cos(a), cy - (radius + 22) * math.sin(a)
-        parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#9fb6cc" font-size="13" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">{s["mountain"]}</text>')
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#ffffff"/>')
+        parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#3f3a32" font-size="13" text-anchor="middle" dominant-baseline="middle" font-family="sans-serif">{s["mountain"]}</text>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#2b2620"/>')
     facing = site.get("facing_true_deg")
     if facing is not None:
         a = math.radians(90.0 - facing)
-        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + radius * math.cos(a):.1f}" y2="{cy - radius * math.sin(a):.1f}" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6 4"/>')
-        parts.append(f'<text x="{cx}" y="{size - 12}" fill="#ff6b6b" font-size="13" text-anchor="middle" font-family="sans-serif">фасад {facing:.0f}° · {geo.mountain_name(facing)}</text>')
+        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{cx + radius * math.cos(a):.1f}" y2="{cy - radius * math.sin(a):.1f}" stroke="#b03a3a" stroke-width="2" stroke-dasharray="6 4"/>')
+        parts.append(f'<text x="{cx}" y="{size - 12}" fill="#b03a3a" font-size="13" text-anchor="middle" font-family="sans-serif">фасад {facing:.0f}° · {geo.mountain_name(facing)}</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -113,15 +113,15 @@ def horizon_svg(sectors: list[dict], path: Path, *, width: int = 900, height: in
         pts.append(f"{x:.1f},{y:.1f}")
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
-        f'<rect width="{width}" height="{height}" fill="#0f1720"/>',
-        f'<polyline points="{" ".join(pts)}" fill="none" stroke="#4f8ff7" stroke-width="2"/>',
-        f'<line x1="{pad}" y1="{height - pad}" x2="{width - pad}" y2="{height - pad}" stroke="#2b3a4a"/>',
+        f'<rect width="{width}" height="{height}" fill="#fbf7ec"/>',
+        f'<polyline points="{" ".join(pts)}" fill="none" stroke="#2f6fb3" stroke-width="2"/>',
+        f'<line x1="{pad}" y1="{height - pad}" x2="{width - pad}" y2="{height - pad}" stroke="#d8cdb8"/>',
     ]
     for s in sectors:
         idx = geo.MOUNTAINS.index(s["mountain"])
         x = pad + (idx + 0.5) * (width - 2 * pad) / 24
-        parts.append(f'<text x="{x:.1f}" y="{height - pad + 16}" fill="#7f9bb5" font-size="10" text-anchor="middle" font-family="sans-serif">{s["mountain"]}</text>')
-    parts.append(f'<text x="{pad}" y="24" fill="#8fa9c0" font-size="13" font-family="sans-serif">Угол горизонта по 24 горам, кольцо 2–8 км (макс. {max_h:.1f}°)</text>')
+        parts.append(f'<text x="{x:.1f}" y="{height - pad + 16}" fill="#7a7163" font-size="10" text-anchor="middle" font-family="sans-serif">{s["mountain"]}</text>')
+    parts.append(f'<text x="{pad}" y="24" fill="#5b5448" font-size="13" font-family="sans-serif">Угол горизонта по 24 горам, кольцо 2–8 км (макс. {max_h:.1f}°)</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -151,12 +151,12 @@ def site_scheme_svg(pack: dict, path: Path, *, size: int = 640) -> Path:
     rings = [(0.5, 0.26), (2.0, 0.55), (8.0, 1.0)]
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" font-family="sans-serif">',
-        f'<rect width="{size}" height="{size}" fill="#0f1720"/>',
+        f'<rect width="{size}" height="{size}" fill="#fbf7ec"/>',
     ]
     for km, frac in rings:
         r = radius * frac
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="#2b3a4a" stroke-width="1"/>')
-        parts.append(f'<text x="{cx + 4}" y="{cy - r + 12:.1f}" fill="#7f9bb5" font-size="11">{_ru(km)} км</text>')
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="#d8cdb8" stroke-width="1"/>')
+        parts.append(f'<text x="{cx + 4}" y="{cy - r + 12:.1f}" fill="#7a7163" font-size="11">{_ru(km)} км</text>')
     for idx, s in enumerate(sectors):
         name = s.get("mountain")
         if not name:
@@ -164,9 +164,9 @@ def site_scheme_svg(pack: dict, path: Path, *, size: int = 640) -> Path:
         az = idx * 15.0
         x1, y1 = _polar(cx, cy, radius * 0.94, az)
         x2, y2 = _polar(cx, cy, radius, az)
-        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#263646" stroke-width="1"/>')
+        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbbfa8" stroke-width="1"/>')
         lx, ly = _polar(cx, cy, radius + 20, az)
-        parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#9fb6cc" font-size="13" text-anchor="middle" dominant-baseline="middle">{name}</text>')
+        parts.append(f'<text x="{lx:.1f}" y="{ly:.1f}" fill="#3f3a32" font-size="13" text-anchor="middle" dominant-baseline="middle">{name}</text>')
         # самые высокие секторы кольца 2–8 км — короткой чертой внутри
         try:
             rel = (s.get("rings") or [])[2].get("max_rel_elev_m") or 0.0
@@ -175,13 +175,13 @@ def site_scheme_svg(pack: dict, path: Path, *, size: int = 640) -> Path:
         if rel > 5.0:
             mx1, my1 = _polar(cx, cy, radius * 0.56, az)
             mx2, my2 = _polar(cx, cy, radius * (0.56 + min(1.0, rel / 100.0) * 0.17), az)
-            parts.append(f'<line x1="{mx1:.1f}" y1="{my1:.1f}" x2="{mx2:.1f}" y2="{my2:.1f}" stroke="#4f8ff7" stroke-width="4" stroke-linecap="round"/>')
+            parts.append(f'<line x1="{mx1:.1f}" y1="{my1:.1f}" x2="{mx2:.1f}" y2="{my2:.1f}" stroke="#2f6fb3" stroke-width="4" stroke-linecap="round"/>')
     facing = orient.get("facing_true_deg")
     if facing is not None:
         x1, y1 = _polar(cx, cy, radius, float(facing))
-        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6 4"/>')
-        parts.append(f'<text x="{cx}" y="{size - 14}" fill="#ff6b6b" font-size="12" text-anchor="middle">фасад {_ru(float(facing), 0)}° · {geo.mountain_name(float(facing))}</text>')
-    colors = {"back": "#9b8cc4", "front": "#ff8a5c", "left": "#4f8ff7", "right": "#f7c948"}
+        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="#b03a3a" stroke-width="2" stroke-dasharray="6 4"/>')
+        parts.append(f'<text x="{cx}" y="{size - 14}" fill="#b03a3a" font-size="12" text-anchor="middle">фасад {_ru(float(facing), 0)}° · {geo.mountain_name(float(facing))}</text>')
+    colors = {"back": "#6b5a9e", "front": "#c0562b", "left": "#2f6fb3", "right": "#b07d12"}
     for key, name in (("back", "玄武"), ("front", "朱雀"), ("left", "青龍"), ("right", "白虎")):
         it = spirits.get(key) or {}
         az = it.get("azimuth_deg")
@@ -192,8 +192,8 @@ def site_scheme_svg(pack: dict, path: Path, *, size: int = 640) -> Path:
         gx, gy = _polar(cx, cy, r, float(az))
         parts.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="5" fill="{colors[key]}"/>')
         parts.append(f'<text x="{gx + 8:.1f}" y="{gy - 6:.1f}" fill="{colors[key]}" font-size="12">{name}</text>')
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#ffffff"/>')
-    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" fill="#cbd5e1" font-size="12">穴</text>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#2b2620"/>')
+    parts.append(f'<text x="{cx + 10}" y="{cy + 16}" fill="#3f3a32" font-size="12">穴</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -209,20 +209,20 @@ def guards_svg(pack: dict, path: Path, *, width: int = 720, height: int = 460) -
     radius = min(width, height) * 0.34
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="sans-serif">',
-        f'<rect width="{width}" height="{height}" fill="#0f1720"/>',
+        f'<rect width="{width}" height="{height}" fill="#fbf7ec"/>',
     ]
     for km in (2, 4, 6, 8):
         r = radius * km / 8.0
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="#22303e"/>')
-        parts.append(f'<text x="{cx + 3}" y="{cy - r + 12:.1f}" fill="#5b738a" font-size="10">{km} км</text>')
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r:.1f}" fill="none" stroke="#e0d5c0"/>')
+        parts.append(f'<text x="{cx + 3}" y="{cy - r + 12:.1f}" fill="#7a7163" font-size="10">{km} км</text>')
     # ось сектора фасада (тонкая) — видно, насколько азимут стража от неё отходит
     for rel in (0.0, 180.0, -90.0, 90.0):
         az = (facing + rel) % 360.0
         x1, y1 = _polar(cx, cy, radius * 0.06, az)
         x2, y2 = _polar(cx, cy, radius, az)
-        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#243444" stroke-width="1" stroke-dasharray="3 5"/>')
-    meta = (("back", "玄武", 180.0, "#9b8cc4"), ("front", "朱雀", 0.0, "#ff8a5c"),
-            ("left", "青龍", -90.0, "#4f8ff7"), ("right", "白虎", 90.0, "#f7c948"))
+        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbbfa8" stroke-width="1" stroke-dasharray="3 5"/>')
+    meta = (("back", "玄武", 180.0, "#6b5a9e"), ("front", "朱雀", 0.0, "#c0562b"),
+            ("left", "青龍", -90.0, "#2f6fb3"), ("right", "白虎", 90.0, "#b07d12"))
     for key, name, rel, color in meta:
         it = spirits.get(key) or {}
         az = it.get("azimuth_deg")
@@ -247,10 +247,10 @@ def guards_svg(pack: dict, path: Path, *, width: int = 720, height: int = 460) -
         tx, ty = _polar(cx, cy, radius + 26, az)
         anchor = "start" if math.sin(math.radians(az)) >= -0.1 else "end"
         parts.append(f'<text x="{tx:.1f}" y="{ty:.1f}" fill="{color}" font-size="13" text-anchor="{anchor}">{line1}</text>')
-        parts.append(f'<text x="{tx:.1f}" y="{ty + 16:.1f}" fill="#cbd5e1" font-size="12" text-anchor="{anchor}">{line2}</text>')
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#ffffff"/>')
-    parts.append(f'<text x="{cx + 8}" y="{cy + 16}" fill="#cbd5e1" font-size="12">穴</text>')
-    parts.append(f'<text x="12" y="{height - 12}" fill="#5b738a" font-size="11">стрелка — к самой высокой точке сектора 90° (азимут из пакета); длина — расстояние</text>')
+        parts.append(f'<text x="{tx:.1f}" y="{ty + 16:.1f}" fill="#3f3a32" font-size="12" text-anchor="{anchor}">{line2}</text>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="4" fill="#2b2620"/>')
+    parts.append(f'<text x="{cx + 8}" y="{cy + 16}" fill="#3f3a32" font-size="12">穴</text>')
+    parts.append(f'<text x="12" y="{height - 12}" fill="#7a7163" font-size="11">стрелка — к самой высокой точке сектора 90° (азимут из пакета); длина — расстояние</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -279,19 +279,19 @@ def sun_svg(pack: dict, path: Path, *, width: int = 900, height: int = 300) -> P
     horizon = height - pad_y
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}" font-family="sans-serif">',
-        f'<rect width="{width}" height="{height}" fill="#0f1720"/>',
-        f'<line x1="{pad_x - 10}" y1="{horizon}" x2="{width - pad_x + 10}" y2="{horizon}" stroke="#7f9bb5" stroke-width="1.5"/>',
+        f'<rect width="{width}" height="{height}" fill="#fbf7ec"/>',
+        f'<line x1="{pad_x - 10}" y1="{horizon}" x2="{width - pad_x + 10}" y2="{horizon}" stroke="#7a7163" stroke-width="1.5"/>',
     ]
     for az in range(0, 361, 45):
         x = pad_x + (width - 2 * pad_x) * az / 360.0
-        parts.append(f'<line x1="{x:.1f}" y1="{horizon}" x2="{x:.1f}" y2="{horizon + 5}" stroke="#7f9bb5"/>')
-        parts.append(f'<text x="{x:.1f}" y="{horizon + 19}" fill="#7f9bb5" font-size="10" text-anchor="middle">{geo.side8(az)}</text>')
-    colors = {"june_solstice": "#f7c948", "equinox": "#7fb2ff", "december_solstice": "#ff8a5c"}
+        parts.append(f'<line x1="{x:.1f}" y1="{horizon}" x2="{x:.1f}" y2="{horizon + 5}" stroke="#7a7163"/>')
+        parts.append(f'<text x="{x:.1f}" y="{horizon + 19}" fill="#7a7163" font-size="10" text-anchor="middle">{geo.side8(az)}</text>')
+    colors = {"june_solstice": "#b07d12", "equinox": "#3f7fbf", "december_solstice": "#c0562b"}
     for item in noons:
         event = str(item.get("event"))
         date_text = item.get("date") or "2026-03-20"
         dec = _declination(date_text)
-        color = colors.get(event, "#7fb2ff")
+        color = colors.get(event, "#3f7fbf")
         pts = []
         for hh in range(0, 145):
             hour_angle = -180.0 + hh * 2.5
@@ -315,7 +315,7 @@ def sun_svg(pack: dict, path: Path, *, width: int = 900, height: int = 300) -> P
         parts.append(f'<text x="{width - pad_x}" y="{24 + (0 if event == "june_solstice" else 16 if event == "equinox" else 32)}" '
                      f'fill="{color}" font-size="12" text-anchor="end">'
                      f'{EVENT_NAMES.get(event, event)}: полдень {_ru(float(noon), 1) if noon is not None else "—"}°</text>')
-    parts.append(f'<text x="{pad_x}" y="18" fill="#8fa9c0" font-size="12">высота солнца над горизонтом, ° (широта {_ru(float(lat), 2)}°); по горизонтали — азимут от севера</text>')
+    parts.append(f'<text x="{pad_x}" y="18" fill="#5b5448" font-size="12">высота солнца над горизонтом, ° (широта {_ru(float(lat), 2)}°); по горизонтали — азимут от севера</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
@@ -336,24 +336,24 @@ def wind_svg(pack: dict, path: Path, *, size: int = 420) -> Path:
     radius = size * 0.37
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 {size} {size}" font-family="sans-serif">',
-        f'<rect width="{size}" height="{size}" fill="#0f1720"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="{radius:.1f}" fill="none" stroke="#2b3a4a"/>',
-        f'<circle cx="{cx}" cy="{cy}" r="{radius / 2:.1f}" fill="none" stroke="#22303e"/>',
+        f'<rect width="{size}" height="{size}" fill="#fbf7ec"/>',
+        f'<circle cx="{cx}" cy="{cy}" r="{radius:.1f}" fill="none" stroke="#d8cdb8"/>',
+        f'<circle cx="{cx}" cy="{cy}" r="{radius / 2:.1f}" fill="none" stroke="#e0d5c0"/>',
     ]
     for az, name in ((0, "С"), (90, "В"), (180, "Ю"), (270, "З")):
         x, y = _polar(cx, cy, radius + 18, az)
-        parts.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="#9fb6cc" font-size="13" text-anchor="middle" dominant-baseline="middle">{name}</text>')
+        parts.append(f'<text x="{x:.1f}" y="{y:.1f}" fill="#3f3a32" font-size="13" text-anchor="middle" dominant-baseline="middle">{name}</text>')
     for az in range(0, 360, 22):
         x1, y1 = _polar(cx, cy, radius * 0.92, az)
         x2, y2 = _polar(cx, cy, radius, az)
-        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#263646"/>')
+        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbbfa8"/>')
     arrows = [
-        ("год", float(year), exp.get("wind_speed_ms"), "#f7c948"),
+        ("год", float(year), exp.get("wind_speed_ms"), "#b07d12"),
     ]
     for season, name in (("winter", "зима"), ("summer", "лето")):
         it = (exp.get("wind_seasonal") or {}).get(season) or {}
         if it.get("prevailing_from_deg") is not None:
-            arrows.append((name, float(it["prevailing_from_deg"]), it.get("mean_speed_ms"), "#7fb2ff" if season == "winter" else "#ff8a5c"))
+            arrows.append((name, float(it["prevailing_from_deg"]), it.get("mean_speed_ms"), "#3f7fbf" if season == "winter" else "#c0562b"))
     for i, (name, az, speed, color) in enumerate(arrows):
         # ветер «откуда дует»: стрелка идёт с края к центру
         x0, y0 = _polar(cx, cy, radius * (0.95 - i * 0.09), az)
@@ -367,8 +367,8 @@ def wind_svg(pack: dict, path: Path, *, size: int = 420) -> Path:
     facing = orient.get("facing_true_deg")
     if facing is not None:
         x1, y1 = _polar(cx, cy, radius, float(facing))
-        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="#ff6b6b" stroke-width="2" stroke-dasharray="6 4"/>')
-        parts.append(f'<text x="{cx}" y="{size - 14}" fill="#ff6b6b" font-size="12" text-anchor="middle">ось фасада {_ru(float(facing), 0)}° · {geo.mountain_name(float(facing))}</text>')
+        parts.append(f'<line x1="{cx}" y1="{cy}" x2="{x1:.1f}" y2="{y1:.1f}" stroke="#b03a3a" stroke-width="2" stroke-dasharray="6 4"/>')
+        parts.append(f'<text x="{cx}" y="{size - 14}" fill="#b03a3a" font-size="12" text-anchor="middle">ось фасада {_ru(float(facing), 0)}° · {geo.mountain_name(float(facing))}</text>')
     parts.append("</svg>")
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")

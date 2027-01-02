@@ -117,19 +117,15 @@ geosite report --pack examples/giza-khufu --out out/report-giza \
 (медленный тест собирает Гизу и вызывает `check_report.main`): workflow-файлы правятся
 не из сессии — у токена нет scope `workflow`.
 
-## Эталон (#83)
+## Эталон и новый отчёт (#83, второй заход)
 
-`docs/etalon/index.html` теперь — вывод той же команды:
-
-```
-geosite report --pack examples/giza-khufu --out out/report-giza \
-  --text examples/giza-khufu/text.yaml --dossier examples/giza-khufu/dossier --no-view3d
-```
-
-и копируется в `docs/etalon/index.html` (шрифты лежат рядом в `docs/etalon/fonts`). Отдельные
-скрипты эталона (`scripts/etalon_maps.py`, `scripts/etalon_water.py`) удалены; расхождение
-«эталон ≠ генератор» закрыто. В эталоне стражи стоят на измеренных азимутах (朱雀 315,9°,
-у края сектора), а не на оси.
+Старый эталон `docs/etalon/index.html` **оставлен на месте** (из main): в новом отчёте
+пока нет части его содержания (приложение 玄空 с картой звёзд, периодом, 空亡 и звёздами
+года; переключателя «сейчас / тогда» на карте; восхода/захода и длины дня). Поэтому
+эталон не заменяется, пока таблица `docs/calc/etalon-mapping.md` не закроет все строки.
+Собранный по команде отчёт лежит отдельно: `docs/report-giza/index.html` (шрифты рядом,
+`docs/report-giza/fonts`). Отдельные скрипты эталона (`scripts/etalon_maps.py`,
+`scripts/etalon_water.py`) остаются — они обслуживают прежний эталон.
 
 ## Чего в этой версии нет
 

@@ -22,7 +22,7 @@ REPO = Path(__file__).resolve().parents[1]
 GIZA = REPO / "examples" / "giza-khufu"
 LONDON = REPO / "examples" / "london-city"
 ORDER = ["1. Объект", "2. Данные и метод", "3. Форма", "4. Вода",
-         "6. Микроклимат", "7. Ограничения", "8. Что уточнить", "Приложения",
+         "5. Микроклимат", "6. Ограничения", "7. Что уточнить", "Приложения",
          "Приложение Г. Словарь"]
 
 
@@ -293,7 +293,9 @@ def test_canal_marioutia_listed_once(tmp_path: Path) -> None:
     html = (out / "report.html").read_text(encoding="utf-8")
     mark = html.index("來水 → 去水")
     table = html[html.rindex("<table", 0, mark):html.index("</table>", mark)]
-    assert table.count("Mariotya Canal") == 1, "два написания одного канала — одна строка"
+    # ревью #96: имя канала по-русски, два написания — одна строка
+    assert table.count("канал Мариутия") == 1
+    assert "Mariotya Canal" not in table
     assert "1840 м" in table
 
 
@@ -437,3 +439,26 @@ def test_report_83_london_without_text_has_no_empty_sections(tmp_path: Path) -> 
     assert "Приложение Г. Словарь" in html
     dict_part = html[html.index("Приложение Г. Словарь"):]
     assert "形勢" in dict_part and "玄空飛星" not in dict_part   # второй школы в отчёте без текста нет
+
+
+def test_report_96_fixes(tmp_path: Path) -> None:
+    """Ревью #96: дороги из near.geojson, вода по расстоянию, формы из built_forms, без служебного."""
+    out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
+                    figures=False)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    # дороги: 145 участков в 500 м, ближайший 102 м; старой неправды нет
+    assert "145 участков дорог" in html and "102,2 м" in html
+    assert "В 500 м от участка дорог нет" not in html
+    # вода: Мариутия (1840 м) раньше 2920 м
+    assert html.index("канал Мариутия") < html.index("2920 м")
+    # искусственные формы: то же расстояние, что в 3.7 (483 м), а не 508
+    assert "508 м" not in html and html.count("483 м") >= 2
+    # служебные тексты убраны
+    assert "Правило H4" not in html and "подраздел обязателен" not in html
+    assert "osm-#" not in html
+    # «Откуда светит солнце» вместо ложной «освещённости по сторонам»
+    assert "Откуда светит солнце" in html and "Освещённость по сторонам" not in html
+    # нумерация сквозная: Время — 5, Расчёт — 6, Микроклимат — 7
+    for title in ("5. Время:", "6. Расчёт", "7. Микроклимат", "8. Для эксплуатируемых",
+                  "9. Ограничения", "10. Что уточнить"):
+        assert title in html, title
