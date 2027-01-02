@@ -111,6 +111,23 @@
         "mountain": {
           "title": "Mountain",
           "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "enum": [
+                "confluence",
+                "canal_junction",
+                "culvert_outfall"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kind"
         }
       },
       "required": [

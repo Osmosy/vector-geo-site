@@ -254,9 +254,13 @@ def _measure_water(r, measured: dict, crs: int | str, payload: dict | None = Non
     # Пока он запрашивался только при пустом ближнем, забытый `--coast-wide-file` давал
     # молчаливое «моря нет» там, где океан в 9 км (Сингапур). Теперь спрашиваем всегда,
     # когда сеть разрешена, и считаем отсутствие входа отсутствием доказательства.
-    if wide_coast is None and not from_file and not getattr(args, "offline", False):
+    if wide_coast is None and not from_file:
+        # и в офлайне: fetch_coast сам берёт кеш, а сеть — только если разрешена; раньше
+        # offline пропускал его целиком, и «смотрели, берега нет» превращалось в «не смотрели»
         try:
-            wide_coast = water.fetch_coast(r.lat, r.lon, 15000, allow_network=True)
+            wide_coast = water.fetch_coast(
+                r.lat, r.lon, 15000,
+                allow_network=not getattr(args, "offline", False))
         except Exception as exc:
             result.setdefault("water_warnings", []).append(f"берег 15 км: {exc}")
     if wide_coast is not None and (coast_m is None or coast_m > 8000.0):
@@ -588,6 +592,30 @@ def cmd_terrain(args) -> int:
     return 0
 
 
+def _water_drop_guard(prev_file: Path, new_osm: float | None, *, allow: bool = False) -> None:
+    """Пересборка не должна молча терять воду: доля OSM в разы меньше прежней — стоп.
+
+    Лондон-02.01.2027: без составных объектов (relation) доля воды упала 7,9 % → 0,2 %,
+    сборка прошла, `validate` промолчал. Ловим до записи пакета и называем причину.
+    """
+    if allow or new_osm is None or not prev_file.exists():
+        return
+    try:
+        prev = json.loads(prev_file.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    old = ((prev.get("water_gsw") or {}).get("compare") or {}).get("osm_share")
+    if old is None:
+        old = (prev.get("land_cover") or {}).get("water")
+    if old is None or old < 0.005 or new_osm >= old / 3.0:
+        return
+    raise SystemExit(
+        "доля воды OSM в кольце упала в разы: %.2f %% → %.2f %% — вероятно, потеряны "
+        "составные объекты OSM (relation). Проверьте ответ OSM (--osm-file) или "
+        "пересборку отложите; если потеря ожидаема — повторите с --allow-water-drop."
+        % (old * 100, new_osm * 100))
+
+
 def cmd_pack(args) -> int:
     from .pack import build_pack
     r = _resolve(args.place)
@@ -751,6 +779,9 @@ def cmd_pack(args) -> int:
         # Не молчим: SRTM — не модель поверхности, он не видит крыши и кроны, и «горы» на нём ниже.
         warnings.append(f"рельеф — запасной источник: {dem_label}; числа по рельефу не сравнимы "
                         f"с пакетами на Copernicus")
+    _water_drop_guard(out_dir / "site_pack.json",
+                      ((m.get("water_gsw") or {}).get("compare") or {}).get("osm_share"),
+                      allow=bool(getattr(args, "allow_water_drop", False)))
     pack = build_pack(query={"input": r.input, "kind": r.kind, "resolved_by": r.resolved_by,
                              "alternatives": r.alternatives[:3]},
                       site=site, orientation=orientation, chart_year=_chart_year(args.year),
@@ -1019,6 +1050,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--year", type=int, default=None, help="год постройки / заселения")
         p.add_argument("--out", default=None, help="каталог пакета")
         p.add_argument("--offline", action="store_true", help="не ходить в сеть, брать из кеша")
+        p.add_argument("--allow-water-drop", action="store_true",
+                       help="разрешить пересборку, даже если доля воды OSM упала в разы")
         p.add_argument("--osm-file", default=None,
                        help="готовый ответ Overpass (JSON) вместо загрузки: офлайн-пересборка")
         p.add_argument("--no-dtm", action="store_true",
