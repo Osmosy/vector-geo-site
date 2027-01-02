@@ -286,6 +286,7 @@ def to_geojson(payload: dict, *, osm_date: str = "", query_text: str | None = No
         for key, val in (("name", tags.get("name")), ("name_ru", tags.get("name:ru")),
                          ("height", tags.get("height")),
                          ("levels", tags.get("building:levels")),
+                         ("roof:shape", tags.get("roof:shape")),
                          ("roof:height", tags.get("roof:height")),
                          ("roof:levels", tags.get("roof:levels")),
                          ("historic", tags.get("historic"))):

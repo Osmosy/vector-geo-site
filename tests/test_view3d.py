@@ -68,11 +68,17 @@ def test_click_and_fallback_rules_in_page(giza_page) -> None:
     assert 'id="fallback"' in html and "<svg" in html
     assert "queryTerrainElevation" in html and "map.transform.elevation" in html
     assert "сектор" in html and "азимут" in html
+    # ревью #94: фильтр не должен прятать дома без поля pyramidal (get вместо has)
+    assert html.count('["!", ["has", "pyramidal"]]') >= 2
+    assert '["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]]' in html
+    assert "queryRenderedFeatures" in html and "rendered_layers" in html
+    assert 'fill-extrusion-vertical-gradient": false' in html
     # ревью #93: основание 0, верх = h × k (бугор убран из тайлов, а не из дома)
     assert "p.base_k = 0" in html
     assert "p.top_k = p.h * k" in html
     assert "рельеф под зданием выровнен, в DTM было" in html
-    assert "dossier_h" in html and "форма условная" in html
+    assert "dossier_h" in html
+    assert "ступени — следующим PR" not in html
     assert "attributionControl: false" in html
     assert 'id="panel-toggle"' in html and "Слои" in html
 
@@ -108,7 +114,7 @@ def test_building_ground_and_center(giza_page) -> None:
     pr = khufu["properties"]
     assert pr["h"] == 138.8 and pr["ground_m"] is not None and pr["dem_center_m"] is not None
     assert isinstance(pr["ground_m"], float) and pr["ground_m"] != pr["dem_center_m"]
-    assert "форма условная" in pr["note"] and "roof:shape=pyramidal" in pr["note"]
+    assert pr.get("roof_shape") == "pyramidal" and "note" not in pr
     # бугор пирамиды (86,7 м) убран из рельефа, в пакете — пометка и число «до»
     assert pr["flattened"] is True and pr["dem_before_m"] == pr["dem_center_m"]
 
@@ -141,3 +147,101 @@ def test_flow_arrows_follow_each_segment() -> None:
                 exp = view3d._azimuth_deg(la1, lo1, la2, lo2)
         assert exp is not None, a
         assert abs(((a["properties"]["bearing"] - exp + 540) % 360) - 180) < 1.0, (a, exp)
+
+
+def test_pyramids_are_stepped_from_roof_shape(giza_page) -> None:
+    """roof:shape=pyramidal из OSM → 20–30 слоёв, верх сходится к точке, общая высота h."""
+    info, html = giza_page
+    m = re.search(r"const LAYERS = (\{.*?\});\n", html, re.S)
+    layers = json.loads(m.group(1))
+    roofs = layers["roofs"]["features"]
+    assert roofs
+    steps = [f for f in roofs if f["properties"].get("roof_shape") == "pyramidal"]
+    assert len(steps) == 241, len(steps)       # 10 пирамид (3 больших + 7 цариц) × 24 слоя + ...
+    top = max(f["properties"]["top"] for f in steps)
+    assert abs(top - 138.8) < 0.01, top
+    khufu = [f for f in steps if f["properties"].get("osm_id") == "way/4420397"]
+    # у Хеопса roof:height 138 при height 138.8 → стена 0,8 м + 24 слоя ската
+    assert len(khufu) == 25
+    wall = [f for f in khufu if f["properties"]["base"] == 0.0 and f["properties"]["top"] < 1.0]
+    assert len(wall) == 1
+    steps_k = [f for f in khufu if f["properties"]["base"] >= 0.79]
+    assert len(steps_k) == 24
+    first = min(steps_k, key=lambda f: f["properties"]["top"])
+    last = max(khufu, key=lambda f: f["properties"]["top"])
+    assert first["properties"]["base"] == 0.8
+    assert abs(last["properties"]["top"] - 138.8) < 0.01
+    # последний слой почти точка: площадь меньше основания в десятки раз
+    def area(ring):
+        return abs(sum(ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1]
+                       for i in range(len(ring) - 1))) / 2
+    a0 = area(first["geometry"]["coordinates"][0])
+    a1 = area(last["geometry"]["coordinates"][0])
+    assert a1 < a0 / 100, (a0, a1)
+    assert '"roof-steps"' in html and "rescaleRoofs" in html
+
+
+def test_mountains_guards_contours_paleo(giza_page) -> None:
+    _, html = giza_page
+    m = re.search(r"const LAYERS = (\{.*?\});\n", html, re.S)
+    layers = json.loads(m.group(1))
+    marks = layers["labels"]
+    mountains = [x for x in marks if x["kind"] == "mountain"]
+    guards = [x for x in marks if x["kind"] == "guard"]
+    assert len(mountains) == 24 and len(guards) == 4
+    assert all("(" in x["text"] and ")" in x["text"] for x in mountains)   # сторона света
+    names = {g["text"].split()[0] for g in guards}
+    assert names == {"玄武", "朱雀", "青龍", "白虎"}
+    assert all("км" in g["text"] and " м" in g["text"] for g in guards)    # расстояние и высота
+    # азимут стража — из four_spirits.azimuth_deg (не ось сектора): Гиза, 朱雀 ≈ 316°
+    import math as _m
+    front = next(g for g in guards if g["text"].startswith("朱雀"))
+    az = int(re.search(r"(\d+)°", front["text"]).group(1))
+    assert 310 <= az <= 320, front["text"]
+    # подпись стоит на этом азимуте и на расстоянии из пакета
+    dlon = (front["lon"] - 31.134238) * 111_320 * _m.cos(_m.radians(29.979098))
+    dlat = (front["lat"] - 29.979098) * 110_540
+    assert abs(_m.degrees(_m.atan2(dlon, dlat)) % 360 - az) < 2.0
+    assert layers["contours"]["features"], "горизонтали должны быть"
+    assert layers["paleo"]["features"], "рукав Хуфу из paleo.geojson"
+    assert layers["paleo"]["features"][0]["properties"]["name"] == "рукав Хуфу"
+    for needle in ("cb-contours", "cb-paleo", "cb-marks"):
+        assert needle in html
+    assert 'id: "contours"' in html and 'id: "paleo"' in html
+    clabels = [x for x in marks if x["kind"] == "contour"]
+    assert clabels and all(x["text"].endswith(" м") for x in clabels)
+    assert all("major" in f["properties"] for f in layers["contours"]["features"][:50])
+    assert any(f["properties"]["major"] == 1 for f in layers["contours"]["features"])
+    assert '"fill-extrusion-vertical-gradient": false' in html
+    assert "const at = (pt)" in html   # подписи 坐/向 ближе к центру
+
+
+def test_report_link_and_no_view3d(tmp_path) -> None:
+    """Отчёт: ссылка на 3D на первой странице, report.json; без флага — без ссылки."""
+    from geosite import report
+
+    out = tmp_path / "rep"
+    rep = report.build(ROOT / "examples" / "giza-khufu", out, figures=False, view3d=True)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert rep["view3d"]["built"] is True
+    assert (out / "view3d.html").exists()
+    assert '<a href="view3d.html">Посмотреть место в 3D</a>' in html
+    assert html.index("view3d.html") < html.index("<h2>1. Объект")   # на первой странице
+    rep2 = report.build(ROOT / "examples" / "giza-khufu", tmp_path / "rep2", figures=False)
+    html2 = (tmp_path / "rep2" / "report.html").read_text(encoding="utf-8")
+    assert rep2["view3d"]["built"] is False and "view3d.html" not in html2
+    assert not (tmp_path / "rep2" / "view3d.html").exists()
+
+
+def test_report_without_3d_keeps_reason(tmp_path, monkeypatch) -> None:
+    """3D не собрался — отчёт выходит без ссылки, причина в report.json."""
+    from geosite import report
+
+    def boom(*a, **k):
+        raise RuntimeError("нет DTM")
+    monkeypatch.setattr(view3d, "build", boom)
+    out = tmp_path / "rep"
+    rep = report.build(ROOT / "examples" / "giza-khufu", out, figures=False, view3d=True)
+    html = (out / "report.html").read_text(encoding="utf-8")
+    assert rep["view3d"]["built"] is False and "нет DTM" in rep["view3d"]["reason"]
+    assert "view3d.html" not in html

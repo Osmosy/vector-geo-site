@@ -491,22 +491,26 @@
   "back": {
    "rel_elev_m": 102.7,
    "dist_km": 7.95,
-   "continuity": 0.83
+   "continuity": 0.83,
+   "azimuth_deg": 315.0
   },
   "front": {
    "rel_elev_m": 61.1,
    "dist_km": 7.98,
-   "continuity": 0.83
+   "continuity": 0.83,
+   "azimuth_deg": 158.5
   },
   "left": {
    "rel_elev_m": 20.8,
    "dist_km": 7.91,
-   "continuity": 0.54
+   "continuity": 0.54,
+   "azimuth_deg": 126.7
   },
   "right": {
    "rel_elev_m": 104.9,
    "dist_km": 7.64,
-   "continuity": 0.67
+   "continuity": 0.67,
+   "azimuth_deg": 312.6
   },
   "left_vs_right": -84.1
  },
@@ -1926,7 +1930,7 @@
  "algo": {
   "water": "8.10.0",
   "islands": "2.0.0",
-  "terrain": "3.6.0",
+  "terrain": "3.7.0",
   "geocode": "1.0.0",
   "geo": "1.1.0",
   "climate": "1.3.0",
@@ -1941,7 +1945,7 @@
   "landforms": "2.1.0",
   "profiles": "1.0.0",
   "buildings": "1.0.0",
-  "pack": "2.22.0"
+  "pack": "2.23.0"
  },
  "files": {
   "water_geojson": "water.geojson",

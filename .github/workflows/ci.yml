@@ -41,6 +41,15 @@ jobs:
       - name: "Правка расчёта требует CHANGELOG-CALC"
         run: bash scripts/ci_calc_changelog.sh
 
+      - name: "3D-страницы для просмотра (артефакт, не в репозитории)"
+        run: |
+          geosite view --pack examples/giza-khufu --out out/view3d/giza.html
+          geosite view --pack examples/london-city --out out/view3d/london.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: view3d-pages
+          path: out/view3d/*.html
+
   golden:
     runs-on: ubuntu-latest
     steps:

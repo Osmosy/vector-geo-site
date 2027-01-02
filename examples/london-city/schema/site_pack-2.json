@@ -2085,6 +2085,18 @@
           "title": "Continuity",
           "type": "number"
         },
+        "azimuth_deg": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Azimuth Deg"
+        },
         "note": {
           "anyOf": [
             {

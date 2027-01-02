@@ -63,6 +63,25 @@ def test_four_spirits_follow_axis_not_cardinal():
     assert sp2["left_vs_right"] > 40
 
 
+def test_spirit_azimuth_points_to_hill():
+    """Ревью #94: у стража пишется азимут САМОЙ ВЫСОКОЙ точки сектора, а не ось."""
+    res, n = 200.0, 401
+    cx, cy = n * res / 2, n * res / 2
+    # холм в 30° от оси фасада (север): x = +sin30·3 км, y = +cos30·3 км
+    hx, hy = cx + 3000 * np.sin(np.radians(30)), cy + 3000 * np.cos(np.radians(30))
+    g = grid_from_height(lambda x, y: 100 + 80 * np.exp(-((x - hx) ** 2 + (y - hy) ** 2) / (2 * 1000 ** 2)),
+                         n=n, res=res)
+    frame = terrain.polar_frame(g, cx, cy)
+    z0 = g.point_value(cx, cy)
+    sp = terrain.four_spirits(g, frame, z0, facing_deg=0.0, meso_km=8.0)
+    front = sp["front"]
+    assert abs(front["rel_elev_m"]) > 50
+    assert abs(front["azimuth_deg"] - 30.0) < 3.0, front
+    assert abs(front["dist_km"] - 3.0) < 0.6, front
+    # подпись ставится по азимуту (30°), а не по оси (0°)
+    assert abs(front["azimuth_deg"]) > 20
+
+
 def test_dragon_vein_climbs_cone_to_peak():
     res, n = 200.0, 401
     cx, cy = n * res / 2, n * res / 2
