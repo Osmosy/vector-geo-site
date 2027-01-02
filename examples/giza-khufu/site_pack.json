@@ -473,11 +473,11 @@
  },
  "dragon_vein": {
   "dem_layer": "dtm",
-  "length_km": 51.0,
+  "length_km": 9.0,
   "drop_m": 46.2,
-  "bends": 43,
+  "bends": 1,
   "saddles": 0,
-  "alive": true
+  "alive": false
  },
  "water": [
    {"dem_layer":"dtm","id":"osm-#1379866132-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":476.1,"tidal":null,"geom":"area","nearest_azimuth_deg":57.2,"nearest_mountain":"寅","area_m2":865.2,"site_inside":false,"source":"osm_way"},
@@ -491,13 +491,13 @@
    {"dem_layer":"dtm","id":"osm-#1560209088-dock","hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":695.2,"tidal":null,"geom":"area","nearest_azimuth_deg":355.5,"nearest_mountain":"子","area_m2":78.9,"site_inside":false,"source":"osm_way"},
    {"dem_layer":"dtm","id":"osm-#1560209089-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":700.7,"tidal":null,"geom":"area","nearest_azimuth_deg":354.0,"nearest_mountain":"子","area_m2":63.9,"site_inside":false,"source":"osm_way"},
    {"dem_layer":"dtm","id":"osm-#1560209094-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":871.1,"tidal":null,"geom":"area","nearest_azimuth_deg":343.9,"nearest_mountain":"壬","area_m2":176.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-ترعة المنصورية-canal","name":"ترعة المنصورية","names":["ترعة المنصورية","Tereet Al-Mansureya","Tereet El Mansureya"],"pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"巽","out_mountain":"壬","nearest_m":908.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-bahr el libeini-river","dist_m":6434.6,"mountain":"巽","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":80.7,"nearest_mountain":"甲","water_mouth":{"dem_layer":"dtm","mountain":"亥","closure_index":0.071,"closure_reason":null,"closure_confidence":"low","enclosure":0.076,"width_m":3450.0,"left_hill_m":131.4,"width_capped":true,"capped_sides":1},"outflow_visible":true,"curvature_radius_m":4379.7,"bend_kind":"bend","between_branches":true,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":161.8,"length_2km_m":4285.7,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-bahr el libeini-river","name":"Bahr el Libeini","names":["Bahr el Libeini"],"pieces":4,"hidden_share":0.69,"visible":true,"kind":"river","in_mountain":"甲","out_mountain":"丑","nearest_m":1730.0,"bend":"outer","straight_at_site":false,"tidal":null,"tidal_reason":"no_tag_no_limit_record","confluences":[{"with":"osm-ترعة المنصورية-canal","dist_m":6434.6,"mountain":"巽","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":59.1,"nearest_mountain":"寅","water_mouth":{"dem_layer":"dtm","mountain":"子","closure_index":null,"closure_reason":"flat_valley","closure_confidence":"low","width_m":6000.0,"left_hill_m":4.0,"right_hill_m":2.7,"width_capped":true,"capped_sides":2},"outflow_visible":true,"curvature_radius_m":85.2,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":48.9,"length_2km_m":1726.6,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#246189129-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"乙","out_mountain":"巽","nearest_m":2053.7,"bend":"inner","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":108.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":221.9,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":25.6,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_chosen":"downstream_toward_end","flow_rule":3,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-ترعة المنصورية-canal","name":"ترعة المنصورية","names":["ترعة المنصورية","Tereet Al-Mansureya","Tereet El Mansureya"],"pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"巽","out_mountain":"壬","nearest_m":908.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-bahr el libeini-river","dist_m":6434.6,"mountain":"巽","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":80.7,"nearest_mountain":"甲","water_mouth":{"dem_layer":"dtm","mountain":"亥","closure_index":0.071,"closure_reason":null,"closure_confidence":"low","enclosure":0.076,"width_m":3450.0,"left_hill_m":131.4,"width_capped":true,"capped_sides":1},"outflow_visible":true,"curvature_radius_m":4379.7,"bend_kind":"bend","between_branches":true,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":161.8,"length_2km_m":4294.3,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-bahr el libeini-river","name":"Bahr el Libeini","names":["Bahr el Libeini"],"pieces":4,"hidden_share":0.69,"visible":true,"kind":"river","in_mountain":"甲","out_mountain":"丑","nearest_m":1730.0,"bend":"outer","straight_at_site":false,"tidal":null,"tidal_reason":"no_tag_no_limit_record","confluences":[{"with":"osm-ترعة المنصورية-canal","dist_m":6434.6,"mountain":"巽","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":59.1,"nearest_mountain":"寅","water_mouth":{"dem_layer":"dtm","mountain":"子","closure_index":null,"closure_reason":"flat_valley","closure_confidence":"low","width_m":6000.0,"left_hill_m":4.0,"right_hill_m":2.7,"width_capped":true,"capped_sides":2},"outflow_visible":true,"curvature_radius_m":85.2,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":2,"crossing_angle_deg":48.9,"length_2km_m":1683.5,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#246189129-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2053.7,"bend":"inner","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":108.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":221.9,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":25.6,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":3,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
    {"dem_layer":"dtm","id":"osm-#223184771-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2733.0,"bend":"inner","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":152.0,"nearest_mountain":"巳","outflow_visible":null,"curvature_radius_m":1019.1,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
    {"dem_layer":"dtm","id":"osm-#723954994-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2757.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#361905834-stream","dist_m":2920.0,"mountain":"卯","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":86.5,"nearest_mountain":"卯","outflow_visible":null,"curvature_radius_m":1615.8,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":3.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
    {"dem_layer":"dtm","id":"osm-#99190255-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2874.3,"bend":"outer","straight_at_site":false,"tidal":null,"geom":"line","nearest_azimuth_deg":99.5,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":1873.6,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":2.4,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dtm","id":"osm-#361905834-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"卯","out_mountain":"卯","nearest_m":2920.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#723954994-stream","dist_m":2920.0,"mountain":"卯","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":85.7,"nearest_mountain":"卯","outflow_visible":null,"curvature_radius_m":360.7,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":5.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"}
+   {"dem_layer":"dtm","id":"osm-#361905834-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","nearest_m":2920.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#723954994-stream","dist_m":2920.0,"mountain":"卯","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":85.7,"nearest_mountain":"卯","outflow_visible":null,"curvature_radius_m":360.7,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.09,"crossings_2km":0,"crossing_angle_deg":5.7,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"}
   ],
  "sun": {
   "source": "NOAA Solar Calculator (формула, без сети)",
@@ -1733,7 +1733,7 @@
  "files": {
   "water_geojson": "water.geojson",
   "sha256": {
-   "water.geojson": "dbfbff956f206b41d92db91a26884be52b5f4e53eea75c2f72b02f3d31175e29"
+   "water.geojson": "b5b9fc3b80708b49885de817e1ad5c32c3077cd961dbaf49da3830e41d2ed042"
   },
   "land_cover": {
    "source": "ESA WorldCover 2021 v200",
@@ -1771,18 +1771,8 @@
    "canal": 26
   },
   "by_in_mountain": {
-   "巽": 28,
-   "甲": 4,
-   "乙": 9,
-   "卯": 8,
-   "辰": 20,
-   "巳": 16,
-   "子": 3,
-   "癸": 2,
-   "丑": 2,
-   "寅": 1,
-   "午": 1,
-   "艮": 1
+   "巽": 1,
+   "甲": 1
   }
  },
  "attribution": [

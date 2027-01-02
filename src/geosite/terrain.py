@@ -171,42 +171,44 @@ class VeinResult:
 
 def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
                 steps_m: tuple[float, ...] = (500.0, 1000.0, 2000.0),
-                max_km: float = 50.0, min_climb_m: float = 0.3, plateau_limit: int = 4) -> VeinResult:
-    """Хребет вверх от участка до выполаживания.
+                max_km: float = 50.0, min_climb_m: float = 0.1) -> VeinResult:
+    """Хребет вверх от участка до высшей точки (локального максимума).
 
-    Из точки перебираются восемь направлений на трёх дальностях (0.5 / 1 / 2 км): берётся
-    самое высокое. Если подъёма нет, разрешено несколько «плоских» шагов — иначе на
-    городской равнине путь обрывается через километр. Длина пути считается по фактическим
-    шагам, изгибы — с гистерезисом 60°.
+    Путь только вверх и без возврата в пройденные ячейки: из точки перебираются восемь
+    направлений на трёх дальностях (0.5 / 1 / 2 км), берётся самое высокое среди тех, что
+    выше текущей высоты и ещё не пройдены. Нет такого — путь обрывается: это и есть вершина.
+    Раньше на пологом склоне разрешались «плоские» шаги, путь уходил вниз на полметра,
+    счётчик сбрасывался и жила наматывала 50 км по кругу (ложные изгибы, «живой дракон»).
+    Длина считается по фактическим шагам, изгибы — с гистерезисом 60°.
     """
     path = [(x0, y0)]
     x, y, z_prev = x0, y0, z0
     bends, turn_accum = 0, 0.0
     prev_dir: float | None = None
-    saddles, falling, min_since_fall = 0, False, z0
-    plateau = 0
+
+    def _cell(px: float, py: float) -> tuple[int, int]:
+        col, row = ~grid.transform @ (px, py)
+        return int(round(col)), int(round(row))
+
+    visited = {_cell(x0, y0)}
     total_len = 0.0
-    last_step = steps_m[0]
     for _ in range(int(max_km * 1000 / min(steps_m))):
         best = None
         for step in steps_m:
             for a in range(0, 360, 45):
                 dx = math.cos(math.radians(a)) * step
                 dy = math.sin(math.radians(a)) * step
-                z = grid.point_value(x + dx, y + dy)
-                if math.isnan(z):
+                nx, ny = x + dx, y + dy
+                if _cell(nx, ny) in visited:
+                    continue
+                z = grid.point_value(nx, ny)
+                if math.isnan(z) or z < z_prev + min_climb_m:
                     continue
                 if best is None or z > best[2] + 1e-6:
-                    best = (dx, dy, z, step)
+                    best = (dx, dy, z, step, nx, ny)
         if best is None:
-            break
-        dx, dy, z_new, step = best
-        if z_new < z_prev + min_climb_m:
-            if plateau >= plateau_limit or z_new < z_prev - 1.0:
-                break
-            plateau += 1
-        else:
-            plateau = 0
+            break                                  # выше некуда (или всё пройдено) — вершина
+        dx, dy, z_new, step, nx, ny = best
         direction = geo.azimuth_xy(dx, dy, geo.offset_for_grid(grid, x0, y0))
         if prev_dir is not None:
             turn_accum += geo.angle_distance(direction, prev_dir)
@@ -214,27 +216,17 @@ def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
                 bends += 1
                 turn_accum = 0.0
         prev_dir = direction
-        x, y = x + dx, y + dy
+        x, y, z_prev = nx, ny, z_new
         total_len += step
-        last_step = step
         path.append((x, y))
-        if z_new < z_prev:
-            if not falling:
-                falling, min_since_fall = True, z_new
-            else:
-                min_since_fall = min(min_since_fall, z_new)
-        elif falling and z_new >= min_since_fall + 5.0:
-            saddles += 1
-            falling = False
-        z_prev = z_new
+        visited.add(_cell(x, y))
         if total_len > max_km * 1000:
             break
     peak_z = grid.point_value(*path[-1])
     return VeinResult(round(total_len / 1000.0, 2),
                       round(float(peak_z - z0), 1) if not math.isnan(peak_z) else 0.0,
-                      bends, saddles, (path[-1][0], path[-1][1]),
+                      bends, 0, (path[-1][0], path[-1][1]),
                       round(float(peak_z), 1) if not math.isnan(peak_z) else 0.0, path)
-
 
 
 def _landforms_block(meso, macro, *, x0: float, y0: float, enabled: bool) -> dict:

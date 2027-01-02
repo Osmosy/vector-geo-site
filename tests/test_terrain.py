@@ -77,10 +77,26 @@ def test_dragon_vein_climbs_cone_to_peak():
     assert math.hypot(px - peak_x, py - peak_y) < 3000     # пришёл в окрестность вершины
 
 
+def test_dragon_vein_on_gentle_cone_goes_straight_to_peak():
+    """Ревью: на пологом конусе длина равна расстоянию до вершины, изгибов нет."""
+    res, n = 200.0, 401
+    cx, cy = n * res / 2, n * res / 2
+    peak_x, peak_y = cx + 3000, cy
+    g = grid_from_height(lambda x, y: 100 + 40 * np.exp(-((x - peak_x) ** 2 + (y - peak_y) ** 2) / (2 * 2500 ** 2)),
+                         n=n, res=res)
+    z0 = g.point_value(cx, cy)
+    vein = terrain.dragon_vein(g, cx, cy, z0, max_km=30)
+    px, py = vein.path[-1]
+    dist_km = math.hypot(px - cx, py - cy) / 1000.0
+    assert vein.bends == 0
+    assert abs(vein.length_km - dist_km) < 0.25 * max(dist_km, 1.0)
+    assert math.hypot(px - peak_x, py - peak_y) < 1000
+
+
 def test_dragon_vein_does_not_wander_on_flat():
     g = flat_grid(50.0, n=201, res=100.0)
     vein = terrain.dragon_vein(g, 10_000, 10_000, 50.0, max_km=10)
-    assert vein.length_km <= 2.0          # допустимы 1–4 плоских шага, не 10 км
+    assert vein.length_km == 0.0          # вверх некуда — пути нет
     assert vein.drop_m == 0.0
 
 

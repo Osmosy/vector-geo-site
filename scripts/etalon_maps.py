@@ -18,7 +18,7 @@ from pathlib import Path
 from geosite import cartography
 
 REPO = Path(__file__).resolve().parents[1]
-PACK = REPO / "out" / "giza-khufu-north"
+PACK = REPO / "examples" / "giza-khufu"
 SRC = Path.home() / "Загрузки" / "Эталон_отчёта_пирамида_Хуфу (1).html"
 DST = REPO / "docs" / "etalon" / "index.html"
 MAPS = Path.home() / "projects" / "geo-reports" / "giza-khufu-report"

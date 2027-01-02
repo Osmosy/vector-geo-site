@@ -705,7 +705,14 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     if mode == "landscape":
         roads = _features(pack_dir, ("roads25.geojson",))
     else:
-        roads = _features(pack_dir, ("buildings.geojson", "near.geojson"))
+        # ближняя карта: дома — из buildings.geojson (там высоты и досье), если он есть;
+        # старый near.geojson (контуры без высот) остаётся только для дорог и как запасной
+        near_all = _features(pack_dir, ("near.geojson",))
+        if (Path(pack_dir) / "buildings.geojson").exists():
+            roads = [f for f in near_all if f["props"].get("kind") != "building"]
+            roads += _features(pack_dir, ("buildings.geojson",))
+        else:
+            roads = near_all
 
     # занятость геометрии нужна раньше колец: подписи колец ставятся на свободное место
     ink = _ink_cells(frame, roads + water, cell=8.0)

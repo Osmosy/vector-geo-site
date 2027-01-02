@@ -428,8 +428,11 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
         for w in items[:40]:
             inc, out = w.get("in_mountain"), w.get("out_mountain")
             mark = _mark(w.get("flow_confidence"))
+            # труба/канал (flow_chosen нет, правило 0) и русло вне круга 2 км течения не имеют
+            measured = (inc and out and w.get("flow_chosen")
+                        and (w.get("length_2km_m") or 0) > 0)
             flow = (f'{_esc(inc)} → {_esc(out)} <span class="c c{mark}">{"И" if mark == "I" else "О"}</span>'
-                    if inc and out else '<span class="meta">не определено</span>')
+                    if measured else '<span class="meta">не определено</span>')
             rows.append([_esc(_kind_ru(w.get("kind"))),
                          _esc(w.get("name") or "без названия"),
                          _num_cell(_metre(w.get("nearest_m"))),

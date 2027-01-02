@@ -1144,3 +1144,18 @@ def test_confluence_kind_reaches_the_object():
     metric.confluences = links[river.key]
     assert [c["kind"] for c in metric.confluences] == ["canal_junction"]
     assert [c.kind for c in to_objects([metric])[0].confluences] == ["canal_junction"]
+
+
+def test_coverage_counts_exact_chord_inside_circle() -> None:
+    """Ревью: длина русла в круге 2 км — точное пересечение: отрезок 17 км через центр даёт 4 км."""
+    import numpy as np
+    from pyproj import Transformer
+
+    from geosite import water
+
+    to_ll = Transformer.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+    x0, y0 = 500_000.0, 3_300_000.0
+    a = to_ll.transform(x0, y0 - 8500.0)           # юг 8,5 км
+    b = to_ll.transform(x0, y0 + 8500.0)           # север 8,5 км
+    got = water._coverage_m([a, b], np.asarray([x0, y0]), "EPSG:32636", 2000.0)
+    assert abs(got - 4000.0) < 2.0, got
