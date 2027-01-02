@@ -315,3 +315,52 @@ def test_rings_are_closed_in_geojson() -> None:
     geo = buildings.to_geojson(payload, osm_date="2027-01-01")
     ring = geo["features"][0]["geometry"]["coordinates"][0]
     assert ring[0] == ring[-1]
+
+
+# ── ревью #85 (4): азимут через саму команду geosite buildings, сетка рельефа aeqd
+
+
+def test_cmd_buildings_uses_grid_crs_for_azimuth(tmp_path: Path, monkeypatch) -> None:
+    """Лондон-подобный пакет: сетка aeqd, рельеф в ней же. Дом в 113 м справа, истинный
+    азимут 232,9° — сектор 申, а не 坤 (ошибка на 2,27° давала 坤)."""
+    from types import SimpleNamespace
+
+    from pyproj import Transformer as Tr
+
+    from geosite import cli
+
+    lat, lon = 51.5, 0.0
+    aeqd = f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m +no_defs"
+    pack = {"schema": "site_pack/2",
+            "site": {"lat": lat, "lon": lon, "elev_m": 50.0, "utm_epsg": 32630,
+                     "grid_crs": aeqd, "grid_crs_kind": "aeqd"},
+            "orientation": {"facing_true_deg": 135.0},
+            "files": {"dtm": {"source": "test", "kind": "dtm", "resolution_m": 90.0,
+                              "source_resolution_m": 30.0}},
+            "sectors": [{"mountain": "坤", "from_deg": 217.5, "to_deg": 232.5},
+                        {"mountain": "申", "from_deg": 232.5, "to_deg": 247.5}]}
+    (tmp_path / "site_pack.json").write_text(json.dumps(pack, ensure_ascii=False), encoding="utf-8")
+    tr_out = Tr.from_crs("EPSG:4326", aeqd, always_xy=True)
+    x0, y0 = tr_out.transform(lon, lat)
+    fwd = Tr.from_crs(aeqd, "EPSG:4326", always_xy=True)
+    az = math.radians(232.9)
+    cx, cy = x0 + 113 * math.sin(az), y0 + 113 * math.cos(az)
+    ring = [(cx - 4, cy - 4), (cx + 4, cy - 4), (cx + 4, cy + 4), (cx - 4, cy + 4)]
+    geom = [{"lon": x, "lat": y} for x, y in (list(fwd.transform(px, py)) for px, py in ring)]
+    geom.append(geom[0])
+    payload = {"elements": [{"type": "way", "id": 42, "tags": {"building": "yes", "height": "30"},
+                             "geometry": geom}],
+               "osm3s": {"timestamp_osm_base": "2027-01-01T00:00:00Z"}}
+
+    grid = dem.DemGrid(data=np.full((40, 40), 50.0, dtype="float32"),
+                       transform=Affine(30.0, 0.0, x0 - 600.0, 0.0, -30.0, y0 + 600.0),
+                       crs=aeqd, resolution_m=30.0)
+    grid.kind = "dtm"
+    monkeypatch.setattr(buildings, "fetch_raw", lambda *a, **kw: payload)
+    monkeypatch.setattr("geosite.dtm.grid", lambda *a, **kw: (grid, {"source": "test"}))
+    rc = cli.cmd_buildings(SimpleNamespace(pack=str(tmp_path), offline=True))
+    assert rc == 0
+    block = json.loads((tmp_path / "site_pack.json").read_text(encoding="utf-8"))["built_forms"]
+    rows = [r for side in block["by_side"].values() for r in side]
+    assert len(rows) == 1, rows
+    assert rows[0]["mountain"] == "申" and rows[0]["side"] == "right", rows[0]

@@ -192,7 +192,7 @@ def _sec_object(tb: TextBook, pack: dict) -> str:
                         f'WMM, {_conf_ru(orient.get("declination_confidence"))})')],
         ["Магнитный азимут фасада",
          _num_cell("—" if orient.get("facing_mag_deg") is None else f'{_num(orient.get("facing_mag_deg"))}°')],
-        ["Сетка", f'EPSG:{_esc(site.get("utm_epsg"))}, {_esc(site.get("grid_crs_kind"))}'],
+        ["Сетка", _esc(str(site.get("grid_crs") or f'EPSG:{site.get("utm_epsg")}'))],
         ["Год карты", f'{_esc(year.get("value") or "—")} ({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))})'],
         ["Форма точки",
          f'{_esc(point.get("shape") or "—")}, уклон {_num(point.get("slope_deg"))}°, '
@@ -359,7 +359,10 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                     historic_seen = True
                 elif r.get("height_kind") == "original":
                     height_cell += " (исходная)"
-                rows.append([_esc(rows_side),
+                side_cell = rows_side
+                if r.get("side_boundary"):
+                    side_cell += f' (у границы: {r["side_boundary"]})'
+                rows.append([_esc(side_cell),
                              _esc(r.get("name") or "без названия"),
                              _num_cell(height_cell), _esc(source),
                              _num_cell(_metre(r.get("dist_m"))),

@@ -365,6 +365,11 @@ def _mountain_of(sectors: list[dict], azimuth: float) -> str:
     return "—"
 
 
+SIDE_RU = {"back": "тыл", "front": "фасад", "left": "лев", "right": "прав"}
+SIDE_BOUNDARIES = {45.0: ("front", "right"), 135.0: ("right", "back"),
+                   225.0: ("back", "left"), 315.0: ("left", "front")}
+
+
 def _side(azimuth: float, facing: float | None) -> str:
     if facing is None:
         return "—"
@@ -376,6 +381,18 @@ def _side(azimuth: float, facing: float | None) -> str:
     if delta < 225:
         return "back"
     return "left"
+
+
+def _side_boundary(azimuth: float, facing: float | None, tol: float = 2.0) -> str | None:
+    """Дом у границы сторон (ближе 2°): «тыл / лев» — иначе вывод на долях градуса."""
+    if facing is None:
+        return None
+    delta = (azimuth - facing) % 360
+    for bdeg, names in SIDE_BOUNDARIES.items():
+        d = min(abs(delta - bdeg), 360 - abs(delta - bdeg))
+        if d <= tol:
+            return f"{SIDE_RU[names[0]]} / {SIDE_RU[names[1]]}"
+    return None
 
 
 def _ground_around(grid, ring_utm, res: float) -> float | None:
@@ -458,15 +475,11 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
     has_land = land_layer == "dtm" and grid is not None
     res = float(getattr(grid, "resolution_m", 30.0) or 30.0)
     z0 = site.get("elev_m")
-    # та же сетка, что у профилей: grid_crs (aeqd у Лондона, UTM у Гизы),
-    # и поправка сходимости — только для UTM
-    grid_crs = (getattr(grid, "crs", None) if grid is not None else None) \
-        or site.get("grid_crs") or f"EPSG:{site['utm_epsg']}"
-    tr = Transformer.from_crs("EPSG:4326", grid_crs, always_xy=True)
-    x0, y0 = tr.transform(site["lon"], site["lat"])
-    conv = None
-    if site.get("grid_crs_kind") == "utm" and site.get("convergence_deg") is not None:
-        conv = float(site["convergence_deg"])
+    # та же сетка и поправка, что у профилей: из самой сетки рельефа, не из метки пакета
+    from . import gridframe
+
+    fr = gridframe.frame(pack, grid)
+    tr, x0, y0, conv = fr["transformer"], fr["x0"], fr["y0"], fr["conv"]
     facing = (pack.get("orientation") or {}).get("facing_true_deg")
     sectors = pack.get("sectors") or []
     dossier = load_dossier_heights(pack_dir)
@@ -530,7 +543,7 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
         if not known:
             continue
         # азимут по сетке + сходимость = истинный (в aeqd сходимости нет)
-        az = (math.degrees(math.atan2(cx - x0, cy - y0)) + (conv or 0.0)) % 360
+        az = (math.degrees(math.atan2(cx - x0, cy - y0)) + conv) % 360
         ground = _ground_around(grid, ring_utm, res) if has_land else None
         rel_top = angle = None
         if ground is not None and z0 is not None:
@@ -538,7 +551,9 @@ def build_forms(pack_dir: Path, *, grid=None) -> dict:
             rel_top = round(top - float(z0), 1)
             angle = round(math.degrees(math.atan2(top - float(z0), dist)), 1)
         side = _side(az, facing)
+        boundary = _side_boundary(az, facing)
         row = {"osm_id": props.get("osm_id"), "name": props.get("name"),
+               "azimuth_deg": round(az, 1), "side_boundary": boundary,
                "height_m": info["height_m"], "height_source": info["height_source"],
                "confidence": info["confidence"], "height_kind": kind,
                "source_ref": source_ref,

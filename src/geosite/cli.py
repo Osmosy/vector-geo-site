@@ -861,7 +861,9 @@ def cmd_buildings(args) -> int:
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack["site"]
     geo = buildings.collect(pack_dir, allow_network=not getattr(args, "offline", False))
-    grid, info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+    from .gridframe import grid_crs
+
+    grid, info = dtm.grid(site["lat"], site["lon"], crs=grid_crs(pack),
                           radius_km=buildings.RADIUS_M / 1000 + 0.5, resolution_m=30.0)
     block = buildings.build_forms(pack_dir, grid=grid)
     print(f'здания: {len(geo["features"])} в buildings.geojson; высота известна у '

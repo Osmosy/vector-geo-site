@@ -320,10 +320,12 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
     lat0, lon0 = site["lat"], site["lon"]
-    # координаты — в сетке рельефа (grid.crs), а не в utm_epsg: у Лондона это aeqd,
-    # и поправка сходимости к UTM там не применяется — иначе ось поворачивается на 2,27°
-    transformer = Transformer.from_crs("EPSG:4326", grid.crs, always_xy=True)
-    x0, y0 = transformer.transform(lon0, lat0)
+    # координаты и поправка — из одной функции: сетка рельефа, а не метка в пакете
+    from . import gridframe
+
+    fr = gridframe.frame(pack, grid)
+    transformer, x0, y0 = fr["transformer"], fr["x0"], fr["y0"]
+    conv = fr["conv"]                                  # 0.0 для aeqd, γ для UTM
     point_elev = _bilinear(grid, x0, y0)
     if point_elev is None:
         raise ValueError("в точке нет высоты DTM — профиль не строится")
@@ -339,7 +341,7 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     lidar = src_res <= 2.0 and grid_res <= 2.0
     halves = halves or ((HALF_KM_MAIN, HALF_KM_FAR, HALF_KM_NEAR) if lidar
                         else (HALF_KM_MAIN, HALF_KM_FAR))
-    specs, conv = axis_specs(pack)
+    specs, _ = axis_specs(pack)
     axes: list[dict] = []
     for half_km in halves:
         for spec in specs:
@@ -387,7 +389,9 @@ def compute(pack_dir: Path) -> dict:
     pack_dir = Path(pack_dir)
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
-    grid, info = dtm.grid(site["lat"], site["lon"], crs=site.get("grid_crs") or f"EPSG:{site['utm_epsg']}",
+    from . import gridframe
+
+    grid, info = dtm.grid(site["lat"], site["lon"], crs=gridframe.grid_crs(pack),
                           radius_km=HALF_KM_FAR + 0.5, resolution_m=30.0)
     if grid is None:
         raise SystemExit(f"нет DTM для профилей: {info.get('reason')}")
@@ -396,8 +400,7 @@ def compute(pack_dir: Path) -> dict:
 
     if src_res <= 2.0 and getattr(grid, "resolution_m", 30.0) > 2.0:
         # лидар есть — ближний профиль ±500 м считаем на метровке, а не на 30-метровой сетке
-        near_grid, near_info = dtm.grid(site["lat"], site["lon"],
-                                        crs=site.get("grid_crs") or f"EPSG:{site['utm_epsg']}",
+        near_grid, near_info = dtm.grid(site["lat"], site["lon"], crs=gridframe.grid_crs(pack),
                                         radius_km=HALF_KM_NEAR + 0.1, resolution_m=1.0)
         if near_grid is not None:
             near = build_block(pack_dir, near_grid, halves=(HALF_KM_NEAR,), source_res=src_res)

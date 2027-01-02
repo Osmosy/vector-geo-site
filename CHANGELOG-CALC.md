@@ -1229,3 +1229,14 @@ E-047: река в OSM часто разрезана на куски без `nam
 - `built_forms`: азимут истинный (по сетке + convergence_deg): Гиза −0,9°, Лондон −2,3°.
 - Кольца `buildings.geojson` замкнуты (первая точка в конце).
 - Отчёт: «показаны 24 самых высоких из N»; у host-здания — ссылка на источник высоты.
+
+## gridframe 1.0.0 — одна сетка и поправка для профилей, зданий и команды
+
+- `src/geosite/gridframe.py`: `grid_crs(pack, grid)`, `is_utm`, `convergence_deg`,
+  `frame(pack, grid)`; поправка γ для UTM считается из сетки, `aeqd` — 0.
+- `geosite buildings` (cmd_buildings) строит рельеф в `grid_crs`, а не в `utm_epsg`;
+  `build_forms` и `profiles.build_block` берут сетку и поправку из `gridframe`.
+  Лондон: азимут дома в 113 м справа — 232,9° (申), было 坤.
+- Дом ближе 2° к границе сторон — «у границы: тыл / лев» (Хефрен 224,4° — тыл).
+- Строка «Сетка» в отчёте показывает `grid_crs`.
+- Карты и qgis_project — issue #86 (PR 4).

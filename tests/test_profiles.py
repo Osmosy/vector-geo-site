@@ -316,20 +316,21 @@ def _with_buildings(pack: Path, ring_utm: list[tuple[float, float]], height: str
 
 
 def test_bars_use_same_azimuth_as_axis_with_convergence(tmp_path: Path) -> None:
-    """Дом ровно на оси при сходимости 3°: азимут bars = to_deg − conv, как у линии земли."""
+    """Дом в 2 км на истинном азимуте 0°: без поправки сходимости он в 35 м от оси."""
+    from geosite import gridframe
+
     pack = make_pack(tmp_path, facing=0.0)
-    data = json.loads((pack / "site_pack.json").read_text(encoding="utf-8"))
-    data["site"]["convergence_deg"] = 3.0
-    (pack / "site_pack.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    az = math.radians(0.0 - 3.0)
-    ux, uy = math.sin(az), math.cos(az)
-    cx, cy = X0 + 500 * ux, Y0 + 500 * uy
+    conv = gridframe.convergence_deg(LAT, LON, "EPSG:32636")      # γ ≈ −1,0°
+    assert abs(conv) > 0.5
+    az_grid = math.radians(0.0 - conv)                            # азимут оси в сетке
+    ux, uy = math.sin(az_grid), math.cos(az_grid)
+    cx, cy = X0 + 2000 * ux, Y0 + 2000 * uy
     ring = [(cx - 5, cy - 5), (cx + 5, cy - 5), (cx + 5, cy + 5), (cx - 5, cy + 5)]
     _with_buildings(pack, ring)
     block = profiles.build_block(pack, make_grid(), halves=(2.0,))
     axis = next(a for a in block["axes"] if a["id"] == "back_front")
-    assert len(axis["buildings"]) == 1, "дом на оси с поправкой −conv должен попасть в столбики"
-    assert axis["buildings"][0]["s_m"] == pytest.approx(500, abs=12)
+    assert len(axis["buildings"]) == 1, "дом на истинном азимуте должен попасть на ось"
+    assert axis["buildings"][0]["s_m"] == pytest.approx(2000, abs=15)
 
 
 def test_bars_measure_distance_to_contour_not_corners(tmp_path: Path) -> None:
