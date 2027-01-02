@@ -59,10 +59,13 @@ def test_two_islands_are_two():
 
 
 def test_narrow_canal_marks_artificial_cut():
-    """Канал уже 15 м на сетке 30 м не виден: для этого случая берём ячейку 10 м."""
+    """Канал уже 15 м на сетке 30 м не виден: для этого случая берём ячейку 5 м.
+
+    На ячейке 10 м канал 12 м занимает две ячейки, и порог 15 м неразличим (E-051).
+    """
     water = _frame()
     water.append(_band(-6, -900, 6, 900))            # канал около 12 м
-    found = isl.islands(water, lat=0.0, lon=0.0, crs=32631, radius_m=2000.0, cell_m=10.0)
+    found = isl.islands(water, lat=0.0, lon=0.0, crs=32631, radius_m=1000.0, cell_m=5.0)
     assert len(found) == 2, [i.channel_width_m for i in found]
     cut = [i for i in found if i.artificial_cut]
     assert cut, [i.channel_width_m for i in found]

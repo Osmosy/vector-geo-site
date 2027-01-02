@@ -881,7 +881,8 @@ canal|drain|ditch)$"]`), а `parse_features` переносит имя и `names
   `test_narrow_canal_marks_artificial_cut` ждёт флаг у острова с узким каналом с одной стороны
   и широкой водой с трёх других. Наибольшая ширина такого флага не даёт; тест проходил из-за ошибки.
 - Предел: косую протоку замер по осям завышает, до √2. На сетке 30 м канал уже 15 м не виден,
-  поэтому `artificial_cut: false` там не доказывает, что разреза нет.
+  поэтому `artificial_cut: false` там не доказывает, что разреза нет. На сетке 10 м канал 12 м занимает
+  две ячейки (20 м), и порог тоже неразличим: в прежнем тесте флаг ставила ошибка, теперь там ячейка 5 м.
 - Тесты: `tests/test_islands.py::test_channel_width_follows_the_water`,
   `test_channel_width_is_the_narrowest_side`, `test_bridge_is_not_the_far_shore`,
   `test_open_water_has_no_channel_width`.
