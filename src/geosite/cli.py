@@ -949,6 +949,23 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_view(args) -> int:
+    """3D-вид места (блок В): view3d.html одним файлом из пакета."""
+    from . import view3d
+
+    try:
+        info = view3d.build(args.pack, args.out, radius_km=args.radius_km,
+                            final=not args.service)
+    except Exception as exc:  # нет DTM и т. п. — отчёт об этом, не трасса
+        print(f"3D-вид: {exc}", file=sys.stderr)
+        return 2
+    print(f"3D-вид: {info['out']} ({info['bytes'] / 1e6:.1f} МБ, тайлов {info['tiles']}, "
+          f"домов {info['shown']} из {info['buildings']}, скрыто {info['hidden']})")
+    if not info["under_10mb"]:
+        print("внимание: страница больше 10 МБ")
+    return 0
+
+
 def cmd_schema(args) -> int:
     _print(json_schema())
     return 0
@@ -1161,6 +1178,13 @@ def main(argv: list[str] | None = None) -> int:
     p_rep.add_argument("--no-view3d", action="store_true", help="без 3D-вида")
     p_rep.add_argument("--no-figures", action="store_true", help="без рисунков (быстрый прогон)")
     p_rep.set_defaults(func=cmd_report)
+
+    p_view = sub.add_parser("view", help="3D-вид места: view3d.html одним файлом (блок В)")
+    p_view.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")
+    p_view.add_argument("--out", required=True, help="куда писать view3d.html")
+    p_view.add_argument("--radius-km", type=float, default=5.0, help="радиус обзора, км")
+    p_view.add_argument("--service", action="store_true", help="со служебной строкой JSON")
+    p_view.set_defaults(func=cmd_view)
 
     p_schema = sub.add_parser("schema", help="JSON Schema пакета")
     p_schema.set_defaults(func=cmd_schema)
