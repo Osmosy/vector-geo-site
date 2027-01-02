@@ -342,6 +342,16 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
                         key=lambda f: -f["properties"]["h"])[:TALLEST]
         for f in with_h:
             f["properties"]["tall"] = True
+        # крыши-ступени подчиняются тому же отбору, что и дома (ревью #94: крыши
+        # висели над скрытыми домами за Темзой)
+        by_id = {f["properties"].get("osm_id"): f["properties"] for f, _ in near_marked}
+        for rf in roof_feats:
+            bp = by_id.get(rf["properties"].get("osm_id"))
+            if bp:
+                if bp.get("near"):
+                    rf["properties"]["near"] = True
+                if bp.get("tall"):
+                    rf["properties"]["tall"] = True
         bld_feats = [f for f, _ in near_marked]
     ng_path = pack_dir / "near.geojson"
     if ng_path.exists():
@@ -939,27 +949,26 @@ border:1px solid #c9bda8;white-space:nowrap;}}
   map.on("error", (e) => errors.push(String(e && e.error ? e.error.message : e)));
   const scaleOf = {{k: 1}};
   let bldGeo = null;
-  let hiddenInfo = {{total: 0, shown: 0, all: false}};
+  // chosen — постоянное число выбранных домов (не зависит от вида и момента);
+  // rendered — только для проверки в браузере (ревью #94)
+  let hiddenInfo = {{total: 0, shown: 0, all: false, rendered: 0}};
   const setNote = () => {{
     const n = hiddenInfo.shown, total = hiddenInfo.total;
     let txt;
     if (!total) txt = "Домов в пакете нет.";
-    else if (hiddenInfo.all) txt = `Показаны все дома: в кадре ${{n}} из ${{total}}.`;
-    else if (n < total) txt = `Показано ${{n}} из ${{total}} домов: ближние 500 м и самые высокие. Остальные — по кнопке.`;
-    else txt = `Показаны все дома: ${{total}}.`;
+    else if (hiddenInfo.all) txt = `Выбраны все дома: ${{total}}.`;
+    else if (n < total) txt = `Выбрано ${{n}} из ${{total}} домов: ближние 500 м и самые высокие. Остальные — по кнопке.`;
+    else txt = `Выбраны все дома: ${{total}}.`;
     document.getElementById("note").textContent = txt;
-    document.getElementById("foot-note").textContent = total ? `домов показано ${{n}} из ${{total}}` : "";
+    document.getElementById("foot-note").textContent = total ? `выбрано ${{n}} из ${{total}}` : "";
   }};
-  // «показано» — то, что действительно нарисовано (ревью #94: фильтр !get прятал дома,
-  // а счётчик считал данные)
   const updateRendered = () => {{
     if (!map || !map.getLayer("buildings-flat")) return;
     const layers = ["buildings-flat", "buildings-extrude", "roof-steps"].filter(id => map.getLayer(id));
     const fs = map.queryRenderedFeatures({{layers}});
     const ids = new Set();
     for (const f of fs) if (f.properties && f.properties.osm_id) ids.add(f.properties.osm_id);
-    hiddenInfo.shown = ids.size;
-    setNote();
+    hiddenInfo.rendered = ids.size;
   }};
   const rescaleBuildings = () => {{
     if (!bldGeo) return;
@@ -1005,11 +1014,13 @@ border:1px solid #c9bda8;white-space:nowrap;}}
           paint: {{"line-color": "#2f8f86", "line-width": 2.4, "line-dasharray": [5, 2.5],
                    "line-opacity": 0.9}}}});
       }}
+      const shownFilter = ["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]];
       if (LAYERS.roofs && LAYERS.roofs.features.length) {{
         roofsGeo = LAYERS.roofs;
         addSrc("roofs", roofsGeo);
         rescaleRoofs();
         map.addLayer({{id: "roof-steps", type: "fill-extrusion", source: "roofs",
+          filter: shownFilter,   // тот же отбор, что у домов: крыши не висят над скрытыми
           paint: {{"fill-extrusion-color": ["interpolate", ["linear"], ["get", "h"], 5, "#dcd0bd", 30, "#c2a97c", 120, "#9c7d4e", 300, "#6f5635"],
                    "fill-extrusion-height": ["get", "top_k"], "fill-extrusion-base": ["get", "base_k"],
                    "fill-extrusion-opacity": 0.95,
@@ -1056,7 +1067,6 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       hiddenInfo.total = bldGeo.features.length;
       hiddenInfo.shown = LAYERS.shown;
       addSrc("buildings", bldGeo);
-      const shownFilter = ["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]];
       rescaleBuildings();
       const notPyramid = ["!", ["has", "pyramidal"]];
       map.addLayer({{id: "buildings-flat", type: "fill", source: "buildings",
@@ -1190,7 +1200,10 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     for (const id of ["buildings-flat", "buildings-extrude"]) {{
       if (map.getLayer(id)) map.setFilter(id, ["!", ["has", "pyramidal"]]);
     }}
+    if (map.getLayer("roof-steps")) map.setFilter("roof-steps", null);   // крыши — все
     hiddenInfo.all = true;
+    hiddenInfo.shown = hiddenInfo.total;
+    setNote();
     setTimeout(updateRendered, 250);
   }});
   const distM = (lat1, lon1, lat2, lon2) => {{

@@ -45,6 +45,10 @@ jobs:
         run: |
           geosite view --pack examples/giza-khufu --out out/view3d/giza.html
           geosite view --pack examples/london-city --out out/view3d/london.html
+      - name: "3D-страницы: проверка в Chrome (дома и крыши нарисованы)"
+        run: |
+          python -m pip install websocket-client
+          python scripts/check_view3d_browser.py out/view3d/giza.html out/view3d/london.html
       - uses: actions/upload-artifact@v4
         with:
           name: view3d-pages

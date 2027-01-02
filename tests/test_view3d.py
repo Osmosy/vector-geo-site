@@ -73,6 +73,9 @@ def test_click_and_fallback_rules_in_page(giza_page) -> None:
     assert '["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]]' in html
     assert "queryRenderedFeatures" in html and "rendered_layers" in html
     assert 'fill-extrusion-vertical-gradient": false' in html
+    # ревью #94 (2): счётчик постоянный — «выбрано N из M», нарисованное только для проверки
+    assert "Выбрано" in html and "выбрано" in html and "hiddenInfo.rendered" in html
+    assert "filter: shownFilter" in html            # крыши подчиняются отбору домов
     # ревью #93: основание 0, верх = h × k (бугор убран из тайлов, а не из дома)
     assert "p.base_k = 0" in html
     assert "p.top_k = p.h * k" in html
@@ -179,6 +182,8 @@ def test_pyramids_are_stepped_from_roof_shape(giza_page) -> None:
     a1 = area(last["geometry"]["coordinates"][0])
     assert a1 < a0 / 100, (a0, a1)
     assert '"roof-steps"' in html and "rescaleRoofs" in html
+    # крыши-ступени Гизы унаследовали отбор дома (иначе отбор домов их прятал / показывал отдельно)
+    assert all(st["properties"].get("near") or st["properties"].get("tall") for st in steps), steps[0]["properties"]
 
 
 def test_mountains_guards_contours_paleo(giza_page) -> None:

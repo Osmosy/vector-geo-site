@@ -27,6 +27,8 @@ landforms = ["whitebox>=2.3"]
 # Без них сам пакет работает; `scripts/fonts_bundle.py` и пункт проверки иероглифов
 # в `scripts/check_report.py` требуют этих двух пакетов.
 report = ["fonttools>=4.50", "brotli>=1.1"]
+# Проверка 3D-страниц в настоящем Chrome (scripts/check_view3d_browser.py).
+browser = ["websocket-client>=1.7"]
 
 [project.scripts]
 geosite = "geosite.cli:main"
