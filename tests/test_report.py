@@ -446,8 +446,9 @@ def test_report_96_fixes(tmp_path: Path) -> None:
     out, _ = _build(GIZA, tmp_path, text=GIZA / "text.yaml", dossier=GIZA / "dossier",
                     figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    # дороги: 145 участков в 500 м, ближайший 102 м; старой неправды нет
-    assert "145 участков дорог" in html and "102,2 м" in html
+    # дороги: 143 участка в 500 м, ближайший 114,6 м (лаз коридора исключён)
+    assert "143 участков дорог" in html and "114,6 м" in html
+    assert "Robbers" not in html and "пешеходная дорожка" in html
     assert "В 500 м от участка дорог нет" not in html
     # вода: Мариутия (1840 м) раньше 2920 м
     assert html.index("канал Мариутия") < html.index("2920 м")
@@ -462,3 +463,11 @@ def test_report_96_fixes(tmp_path: Path) -> None:
     for title in ("5. Время:", "6. Расчёт", "7. Микроклимат", "8. Для эксплуатируемых",
                   "9. Ограничения", "10. Что уточнить"):
         assert title in html, title
+
+
+def test_sun_hours_after_same_model_fix():
+    """Ревью #96: у Гизы СВ и СЗ больше не нули (31 и 29 ч)."""
+    pack = __import__("json").loads((GIZA / "site_pack.json").read_text(encoding="utf-8"))
+    hours = pack["sun"]["illumination"]["hours_by_side"]
+    assert hours["NE"] > 20 and hours["NW"] > 20, hours
+    assert pack["sun"]["illumination"]["blocked_hours"] < 40

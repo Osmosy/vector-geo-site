@@ -89,6 +89,22 @@ WATER_NAMES_RU = {
 }
 
 
+ROAD_CLASSES_RU = {
+    "primary": "главная улица", "secondary": "второстепенная улица",
+    "tertiary": "улица районного значения", "trunk": "магистраль",
+    "residential": "жилая улица", "unclassified": "местная дорога",
+    "living_street": "жилая зона", "service": "служебный проезд",
+    "track": "грунтовая дорога", "path": "тропа", "footway": "пешеходная дорожка",
+    "steps": "лестница", "pedestrian": "пешеходная зона", "cycleway": "велодорожка",
+    "corridor": "служебный проход", "construction": "строящаяся дорога",
+    "motorway": "автомагистраль", "motorway_link": "съезд магистрали",
+}
+
+
+def _road_class_ru(cls: str) -> str:
+    return ROAD_CLASSES_RU.get(cls, cls or "дорога")
+
+
 def _water_name(name: Any) -> str:
     """Русское имя водного объекта, если оно известно (иначе — как в OSM)."""
     if not name:
@@ -587,7 +603,7 @@ def _sec_microclimate(tb: TextBook, pack: dict) -> str:
         parts.append(f'<p class="meta">Часы, когда солнце выше горизонта и не закрыто рельефом: '
                      f'всего {_num(illum.get("total_hours"), 0)} ч, закрыто {_num(illum.get("blocked_hours"), 0)} ч '
                      f'(слой {_esc(illum.get("dem_layer"))}). Это направление на солнце, а не освещённость '
-                     'фасада: нули у северных секторов — солнце там не поднимается выше горизонта рельефа.</p>')
+                     'фасада; высота точки и горизонта берётся из одной модели.</p>')
     exp = pack.get("exposure") or {}
     if exp:
         parts.append("<h3>Ветер</h3>")
@@ -926,6 +942,12 @@ def _road_rows(pack_dir: Path, pack: dict) -> dict:
         props = f.get("properties") or {}
         if props.get("kind") != "road":
             continue
+        cls = str(props.get("class") or "дорога")
+        # ревью #96: лаз/проход внутри здания — не дорога (Robbers' Tunnel — corridor)
+        if cls == "corridor" or props.get("indoor") == "yes":
+            continue
+        if props.get("tunnel") and cls in {"footway", "path", "steps", "pedestrian", "corridor"}:
+            continue
         geom = f.get("geometry") or {}
         lines: list[list[list[float]]] = []
         if geom.get("type") == "LineString":
@@ -948,7 +970,7 @@ def _road_rows(pack_dir: Path, pack: dict) -> dict:
                 math.cos(math.radians(lat0)) * math.sin(math.radians(lat_near))
                 - math.sin(math.radians(lat0)) * math.cos(math.radians(lat_near))
                 * math.cos(math.radians(lon - lon0)))) + 360.0) % 360.0
-            rows.append({"kind": str(props.get("class") or "дорога"),
+            rows.append({"kind": _road_class_ru(cls),
                          "name": props.get("name"), "m": round(best[0], 1),
                          "azimuth": round(az, 1), "rel_azimuth": round((az - facing) % 360.0, 1)})
     total = len(rows)

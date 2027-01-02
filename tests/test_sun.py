@@ -100,3 +100,18 @@ def test_block_carries_hemisphere_free_facts():
     text = str(data)
     for forbidden in ("青龍", "白虎", "玄武", "朱雀", "dragon", "tiger", "风水", "фэншуй"):
         assert forbidden not in text
+
+
+def test_block_uses_grid_height_not_ground_for_horizon():
+    """Ревью #96: на ровном месте широты 30° СВ и СЗ получают часы, а не ноль.
+
+    Высота точки берётся из той же сетки, что и горизонт: иначе «земля 69 м» против
+    модели поверхности заставляет рельеф закрывать солнце самому себе.
+    """
+    flat = _grid(70.0)
+    block = sun.block(30.0, 31.0, grid=flat, x0=6000.0, y0=6000.0, z0=69.1)
+    hours = block["illumination"]["hours_by_side"]
+    assert hours["NE"] > 20.0 and hours["NW"] > 20.0, hours
+    # даже «неправильная» запасная высота больше не портит горизонт
+    block2 = sun.block(30.0, 31.0, grid=flat, x0=6000.0, y0=6000.0, z0=-500.0)
+    assert block2["illumination"]["hours_by_side"] == hours

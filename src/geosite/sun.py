@@ -19,7 +19,7 @@ import math
 
 from . import geo
 
-ALGO_VERSION = "1.0.0"
+ALGO_VERSION = "1.1.0"
 SOURCE = "NOAA Solar Calculator (формула, без сети)"
 
 SIDES8 = ("N", "NE", "E", "SE", "S", "SW", "W", "NW")
@@ -175,8 +175,18 @@ def block(lat: float, lon: float, *, grid=None, x0: float | None = None,
     """Блок `sun` пакета: полудни, сторона полудня, счёт дней, освещённость."""
     profile = None
     if grid is not None and x0 is not None and y0 is not None and z0 is not None:
+        # ревью #96: высоту точки и горизонт брать из ОДНОЙ модели; высота земли 69 м при
+        # модели поверхности (или наоборот) давала пирамиде закрывать солнце самой себе.
+        # Поэтому отсчёт — по значению самой сетки в точке; переданный z0 — только запасной.
+        z0_grid = z0
         try:
-            profile = horizon_profile(grid, x0, y0, z0, max_km=max_km)
+            value = grid.point_value(x0, y0)
+            if value == value:               # не NaN
+                z0_grid = float(value)
+        except Exception:
+            pass
+        try:
+            profile = horizon_profile(grid, x0, y0, z0_grid, max_km=max_km)
         except Exception:
             profile = None
     side = noon_side(lat, lon, year=year)
