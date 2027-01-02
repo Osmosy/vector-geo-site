@@ -159,6 +159,8 @@ class Confluence(BaseModel):
     with_: str = Field(alias="with")
     dist_m: float
     mountain: str
+    # E-053: `culvert_outfall` — труба, `canal_junction` — канал, `confluence` — слияние русел
+    kind: Literal["confluence", "canal_junction", "culvert_outfall"] | None = None
 
     model_config = {"populate_by_name": True}
 

@@ -7,6 +7,7 @@ import math
 import numpy as np
 import pytest
 from affine import Affine
+from pyproj import Transformer
 
 from geosite import climate, dem, geo, terrain
 
@@ -170,3 +171,29 @@ def test_negative_elevation_is_allowed():
     sectors = terrain.mountain_sectors(grid, frame, z0)
     near = [r for s in sectors for r in s.rings if r["r_km"][1] <= 2.0]
     assert near and all(r["max_rel_elev_m"] == pytest.approx(0.0, abs=0.2) for r in near)
+
+
+def test_void_at_the_site_gives_no_spirits_and_no_vein():
+    """E-052: пустота DEM приходит как NaN. Проверка на None её не видела, и духи с жилой считались."""
+    lat, lon, half, res = 51.50, -2.50, 20000.0, 100.0
+    crs = 32630
+    x0, y0 = Transformer.from_crs("EPSG:4326", geo.crs_str(crs), always_xy=True).transform(lon, lat)
+    n = int(2 * half / res)
+    side = (np.arange(n) + 0.5) * res - half
+    data = np.full((n, n), 20.0, dtype="float32")
+    data[np.hypot(side[None, :], side[:, None]) < 1000.0] = np.nan
+    grid = dem.DemGrid(data, Affine(res, 0, x0 - half, 0, -res, y0 + half), geo.crs_str(crs), res)
+
+    def measure(g):
+        return terrain.measure_site(lat, lon, crs=crs, resolution_m=res, facing_deg=180.0,
+                                    macro_grid=g, meso_grid=g, with_landforms=False)
+
+    void = measure(grid)
+    assert void["elev_m"] is None
+    assert void.get("four_spirits") is None
+    assert void["dragon_vein"] is None
+    assert any("высота точки не измерена" in note for note in void["terrain_notes"])
+
+    grid.data[:] = 20.0                        # та же сетка без пустоты: всё считается
+    full = measure(grid)
+    assert full["four_spirits"] and full["dragon_vein"]
