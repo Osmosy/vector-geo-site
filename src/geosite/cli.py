@@ -949,6 +949,30 @@ def cmd_report(args) -> int:
     return 0
 
 
+def cmd_compare(args) -> int:
+    """Сравнение участков (блок Г): таблица различий и общие профили."""
+    from .compare import CompareError, build
+
+    facings = None
+    if getattr(args, "facing", None):
+        try:
+            facings = [float(x) for x in str(args.facing).split(",") if x.strip()]
+        except ValueError:
+            print("compare: --facing ждёт список градусов через запятую, например 90,135,180",
+                  file=sys.stderr)
+            return 2
+    names = None
+    if getattr(args, "names", None):
+        names = [x.strip() for x in str(args.names).split("|") if x.strip()]
+    try:
+        info = build(args.packs, args.out, names=names, facings=facings)
+    except CompareError as exc:
+        print(f"compare: {exc}", file=sys.stderr)
+        return 2
+    print(f"сравнение: {info['html']} (столбцов {info['columns']}, строк {info['rows']})")
+    return 0
+
+
 def cmd_view(args) -> int:
     """3D-вид места (блок В): view3d.html одним файлом из пакета."""
     from . import view3d
@@ -1178,6 +1202,14 @@ def main(argv: list[str] | None = None) -> int:
     p_rep.add_argument("--no-view3d", action="store_true", help="без 3D-вида")
     p_rep.add_argument("--no-figures", action="store_true", help="без рисунков (быстрый прогон)")
     p_rep.set_defaults(func=cmd_report)
+
+    p_cmp = sub.add_parser("compare", help="сравнение участков: таблица различий и общие профили (блок Г)")
+    p_cmp.add_argument("--packs", nargs="+", required=True, help="каталоги пакетов (от 2 до 8)")
+    p_cmp.add_argument("--names", default=None, help="имена участков через | (иначе — из пакета)")
+    p_cmp.add_argument("--facing", default=None,
+                       help="варианты фасада для пустых участков: 90,135,180 (каждый столбец)")
+    p_cmp.add_argument("--out", required=True, help="куда писать compare.html и compare.json")
+    p_cmp.set_defaults(func=cmd_compare)
 
     p_view = sub.add_parser("view", help="3D-вид места: view3d.html одним файлом (блок В)")
     p_view.add_argument("--pack", required=True, help="каталог пакета с site_pack.json")

@@ -1,0 +1,4341 @@
+{
+ "schema": "site_pack/2",
+ "query": {
+  "input": "55.4383, 37.4897",
+  "kind": "point",
+  "resolved_by": "input"
+ },
+ "site": {
+  "lat": 55.4383,
+  "lon": 37.4897,
+  "elev_m": 131.6,
+  "precision": "point",
+  "utm_epsg": 32637,
+  "hydro": {
+   "order": 4,
+   "order_class": 3,
+   "discharge_m3s": 10.489,
+   "distance_m": 520.9,
+   "channels_within_km": 5,
+   "hyriv_id": 20243126,
+   "source": "HydroRIVERS v1.0 (WWF/HydroSHEDS, CC-BY 4.0)"
+  },
+  "hemisphere": "N",
+  "equatorial": false,
+  "grid_crs": "EPSG:32637",
+  "grid_crs_kind": "utm",
+  "convergence_deg": -1.244,
+  "sea_in_ring": false
+ },
+ "orientation": {
+  "facing_true_deg": 15.0,
+  "declination_deg": 11.975,
+  "declination_year": 2027.0,
+  "declination_horizontal_nt": 16803.0,
+  "declination_confidence": "high",
+  "facing_mag_deg": 3.0,
+  "facing_mountain": "癸",
+  "sitting_mountain": "丁",
+  "source": "model",
+  "confidence": "low",
+  "near_boundary": false
+ },
+ "chart_year": {
+  "value": 2026,
+  "source": "current_year"
+ },
+ "sectors": [
+  {
+   "mountain": "子",
+   "from_deg": 352.5,
+   "to_deg": 7.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 10.6,
+     "mean_rel_elev_m": 8.9,
+     "horizon_deg": 1.55,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 13.7,
+      "mean_rel_elev_m": 12.2,
+      "horizon_deg": 2.11
+     },
+     "dtm": {
+      "max_rel_elev_m": 10.6,
+      "mean_rel_elev_m": 8.9,
+      "horizon_deg": 1.55
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 26.6,
+     "mean_rel_elev_m": 14.4,
+     "horizon_deg": 1.48,
+     "water_share": 0.0403,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 39.1,
+     "mean_rel_elev_m": 16.7,
+     "horizon_deg": 0.53,
+     "water_share": 0.0255,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 126.4,
+     "mean_rel_elev_m": 65.6,
+     "horizon_deg": 0.38,
+     "water_share": null,
+     "void_share": 0.0565
+    }
+   ],
+   "water": [
+    "Десна"
+   ],
+   "water_km": 0.813,
+   "wind_share": 0.035,
+   "water_share": 0.0403,
+   "water_share_osm": 0.0403,
+   "water_share_wc": 0.0162,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "癸",
+   "from_deg": 7.5,
+   "to_deg": 22.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 9.1,
+     "mean_rel_elev_m": 7.1,
+     "horizon_deg": 1.36,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 11.6,
+      "mean_rel_elev_m": 9.1,
+      "horizon_deg": 1.76
+     },
+     "dtm": {
+      "max_rel_elev_m": 9.1,
+      "mean_rel_elev_m": 7.1,
+      "horizon_deg": 1.36
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 39.1,
+     "mean_rel_elev_m": 14.4,
+     "horizon_deg": 2.06,
+     "water_share": 0.0607,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 42.3,
+     "mean_rel_elev_m": 22.9,
+     "horizon_deg": 0.83,
+     "water_share": 0.0234,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 116.3,
+     "mean_rel_elev_m": 61.4,
+     "horizon_deg": 0.44,
+     "water_share": null,
+     "void_share": 0.1429
+    }
+   ],
+   "water": [
+    "Десна"
+   ],
+   "water_km": 1.692,
+   "wind_share": 0.024,
+   "water_share": 0.0607,
+   "water_share_osm": 0.0607,
+   "water_share_wc": 0.0129,
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
+  },
+  {
+   "mountain": "丑",
+   "from_deg": 22.5,
+   "to_deg": 37.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 6.8,
+     "mean_rel_elev_m": 5.8,
+     "horizon_deg": 0.72,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 8.2,
+      "mean_rel_elev_m": 7.6,
+      "horizon_deg": 1.03
+     },
+     "dtm": {
+      "max_rel_elev_m": 6.8,
+      "mean_rel_elev_m": 5.8,
+      "horizon_deg": 0.72
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 44.9,
+     "mean_rel_elev_m": 33.2,
+     "horizon_deg": 2.33,
+     "water_share": 0.0179,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 46.5,
+     "mean_rel_elev_m": 30.4,
+     "horizon_deg": 1.04,
+     "water_share": 0.0161,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 70.9,
+     "mean_rel_elev_m": 41.9,
+     "horizon_deg": 0.28,
+     "water_share": null,
+     "void_share": 0.346
+    }
+   ],
+   "water_km": 0.948,
+   "wind_share": 0.03,
+   "water_share": 0.0179,
+   "water_share_osm": 0.0179,
+   "water_share_wc": 0.0046,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "艮",
+   "from_deg": 37.5,
+   "to_deg": 52.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 3.3,
+     "mean_rel_elev_m": 2.4,
+     "horizon_deg": 0.24,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 4.2,
+      "mean_rel_elev_m": 3.0,
+      "horizon_deg": 0.35
+     },
+     "dtm": {
+      "max_rel_elev_m": 3.3,
+      "mean_rel_elev_m": 2.4,
+      "horizon_deg": 0.24
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 43.4,
+     "mean_rel_elev_m": 37.4,
+     "horizon_deg": 2.31,
+     "water_share": 0.0126,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 48.4,
+     "mean_rel_elev_m": 37.2,
+     "horizon_deg": 1.11,
+     "water_share": 0.0004,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 49.9,
+     "mean_rel_elev_m": 30.2,
+     "horizon_deg": 0.29,
+     "water_share": null,
+     "void_share": 0.5028
+    }
+   ],
+   "water_km": 0.494,
+   "wind_share": 0.029,
+   "water_share": 0.0126,
+   "water_share_osm": 0.0126,
+   "water_share_wc": 0.0091,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "寅",
+   "from_deg": 52.5,
+   "to_deg": 67.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 0.8,
+     "mean_rel_elev_m": -1.4,
+     "horizon_deg": -0.18,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 1.3,
+      "mean_rel_elev_m": -0.7,
+      "horizon_deg": -0.11
+     },
+     "dtm": {
+      "max_rel_elev_m": 0.8,
+      "mean_rel_elev_m": -1.4,
+      "horizon_deg": -0.18
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 42.0,
+     "mean_rel_elev_m": 34.5,
+     "horizon_deg": 2.14,
+     "water_share": 0.0264,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 46.1,
+     "mean_rel_elev_m": 32.7,
+     "horizon_deg": 1.11,
+     "water_share": 0.007,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 49.5,
+     "mean_rel_elev_m": 15.8,
+     "horizon_deg": 0.24,
+     "water_share": null,
+     "void_share": 0.3071
+    }
+   ],
+   "water": [
+    "Пахра"
+   ],
+   "water_km": 0.298,
+   "wind_share": 0.029,
+   "water_share": 0.0264,
+   "water_share_osm": 0.0264,
+   "water_share_wc": 0.021,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "甲",
+   "from_deg": 67.5,
+   "to_deg": 82.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": -0.3,
+     "mean_rel_elev_m": -2.1,
+     "horizon_deg": -0.32,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 0.3,
+      "mean_rel_elev_m": -1.2,
+      "horizon_deg": -0.24
+     },
+     "dtm": {
+      "max_rel_elev_m": -0.3,
+      "mean_rel_elev_m": -2.1,
+      "horizon_deg": -0.32
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 38.3,
+     "mean_rel_elev_m": 27.2,
+     "horizon_deg": 1.83,
+     "water_share": 0.031,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 43.5,
+     "mean_rel_elev_m": 18.7,
+     "horizon_deg": 0.99,
+     "water_share": 0.0149,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 36.2,
+     "mean_rel_elev_m": 0.9,
+     "horizon_deg": 0.1,
+     "water_share": null,
+     "void_share": 0.1186
+    }
+   ],
+   "water_km": 0.747,
+   "wind_share": 0.024,
+   "water_share": 0.031,
+   "water_share_osm": 0.031,
+   "water_share_wc": 0.0317,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "卯",
+   "from_deg": 82.5,
+   "to_deg": 97.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 6.3,
+     "mean_rel_elev_m": 3.7,
+     "horizon_deg": 0.5,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 6.7,
+      "mean_rel_elev_m": 4.3,
+      "horizon_deg": 0.54
+     },
+     "dtm": {
+      "max_rel_elev_m": 6.3,
+      "mean_rel_elev_m": 3.7,
+      "horizon_deg": 0.5
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 24.7,
+     "mean_rel_elev_m": 9.2,
+     "horizon_deg": 0.96,
+     "water_share": 0.0506,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 40.6,
+     "mean_rel_elev_m": 20.2,
+     "horizon_deg": 0.67,
+     "water_share": 0.0287,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 47.2,
+     "mean_rel_elev_m": 18.6,
+     "horizon_deg": 0.23,
+     "water_share": null,
+     "void_share": 0.0565
+    }
+   ],
+   "water": [
+    "Пахра"
+   ],
+   "water_km": 0.704,
+   "wind_share": 0.023,
+   "water_share": 0.0506,
+   "water_share_osm": 0.0506,
+   "water_share_wc": 0.0529,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "乙",
+   "from_deg": 97.5,
+   "to_deg": 112.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 11.0,
+     "mean_rel_elev_m": 4.1,
+     "horizon_deg": 1.21,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 11.3,
+      "mean_rel_elev_m": 5.0,
+      "horizon_deg": 1.25
+     },
+     "dtm": {
+      "max_rel_elev_m": 11.0,
+      "mean_rel_elev_m": 4.1,
+      "horizon_deg": 1.21
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 21.5,
+     "mean_rel_elev_m": 10.1,
+     "horizon_deg": 1.27,
+     "water_share": 0.1251,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 49.8,
+     "mean_rel_elev_m": 33.5,
+     "horizon_deg": 0.58,
+     "water_share": 0.0049,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 47.2,
+     "mean_rel_elev_m": 27.3,
+     "horizon_deg": 0.31,
+     "water_share": null,
+     "void_share": 0.1429
+    }
+   ],
+   "water": [
+    "Пахра"
+   ],
+   "water_km": 1.097,
+   "wind_share": 0.026,
+   "water_share": 0.1251,
+   "water_share_osm": 0.1251,
+   "water_share_wc": 0.0987,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "辰",
+   "from_deg": 112.5,
+   "to_deg": 127.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 16.5,
+     "mean_rel_elev_m": 11.5,
+     "horizon_deg": 1.84,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 16.5,
+      "mean_rel_elev_m": 12.0,
+      "horizon_deg": 1.9
+     },
+     "dtm": {
+      "max_rel_elev_m": 16.5,
+      "mean_rel_elev_m": 11.5,
+      "horizon_deg": 1.84
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 26.5,
+     "mean_rel_elev_m": 20.0,
+     "horizon_deg": 2.07,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 53.9,
+     "mean_rel_elev_m": 38.9,
+     "horizon_deg": 0.73,
+     "water_share": 0.001,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 58.9,
+     "mean_rel_elev_m": 32.1,
+     "horizon_deg": 0.31,
+     "water_share": null,
+     "void_share": 0.346
+    }
+   ],
+   "water_km": 0.147,
+   "wind_share": 0.026,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "巽",
+   "from_deg": 127.5,
+   "to_deg": 142.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 18.4,
+     "mean_rel_elev_m": 6.9,
+     "horizon_deg": 2.11,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 18.7,
+      "mean_rel_elev_m": 7.5,
+      "horizon_deg": 2.15
+     },
+     "dtm": {
+      "max_rel_elev_m": 18.4,
+      "mean_rel_elev_m": 6.9,
+      "horizon_deg": 2.11
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 28.7,
+     "mean_rel_elev_m": 24.9,
+     "horizon_deg": 2.18,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 50.1,
+     "mean_rel_elev_m": 38.3,
+     "horizon_deg": 0.83,
+     "water_share": 0.0022,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 62.4,
+     "mean_rel_elev_m": 35.2,
+     "horizon_deg": 0.3,
+     "water_share": null,
+     "void_share": 0.5028
+    }
+   ],
+   "wind_share": 0.025,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "巳",
+   "from_deg": 142.5,
+   "to_deg": 157.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 17.3,
+     "mean_rel_elev_m": 10.6,
+     "horizon_deg": 1.89,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 18.2,
+      "mean_rel_elev_m": 11.8,
+      "horizon_deg": 2.0
+     },
+     "dtm": {
+      "max_rel_elev_m": 17.3,
+      "mean_rel_elev_m": 10.6,
+      "horizon_deg": 1.89
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 29.3,
+     "mean_rel_elev_m": 26.5,
+     "horizon_deg": 2.05,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 53.3,
+     "mean_rel_elev_m": 40.7,
+     "horizon_deg": 0.86,
+     "water_share": 0.0031,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 62.2,
+     "mean_rel_elev_m": 38.3,
+     "horizon_deg": 0.32,
+     "water_share": null,
+     "void_share": 0.3071
+    }
+   ],
+   "wind_share": 0.037,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0001,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "丙",
+   "from_deg": 157.5,
+   "to_deg": 172.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 10.4,
+     "mean_rel_elev_m": 2.5,
+     "horizon_deg": 1.13,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 11.7,
+      "mean_rel_elev_m": 3.5,
+      "horizon_deg": 1.3
+     },
+     "dtm": {
+      "max_rel_elev_m": 10.4,
+      "mean_rel_elev_m": 2.5,
+      "horizon_deg": 1.13
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 33.7,
+     "mean_rel_elev_m": 26.4,
+     "horizon_deg": 1.44,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 53.4,
+     "mean_rel_elev_m": 39.2,
+     "horizon_deg": 0.94,
+     "water_share": 0.0131,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 60.7,
+     "mean_rel_elev_m": 46.1,
+     "horizon_deg": 0.33,
+     "water_share": null,
+     "void_share": 0.1186
+    }
+   ],
+   "wind_share": 0.047,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0073,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "午",
+   "from_deg": 172.5,
+   "to_deg": 187.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 4.1,
+     "mean_rel_elev_m": 0.2,
+     "horizon_deg": 0.24,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 5.2,
+      "mean_rel_elev_m": 1.1,
+      "horizon_deg": 0.37
+     },
+     "dtm": {
+      "max_rel_elev_m": 4.1,
+      "mean_rel_elev_m": 0.2,
+      "horizon_deg": 0.24
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 40.2,
+     "mean_rel_elev_m": 28.2,
+     "horizon_deg": 1.41,
+     "water_share": 0.0012,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 52.5,
+     "mean_rel_elev_m": 39.0,
+     "horizon_deg": 1.1,
+     "water_share": 0.0037,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 67.6,
+     "mean_rel_elev_m": 51.7,
+     "horizon_deg": 0.34,
+     "water_share": null,
+     "void_share": 0.0565
+    }
+   ],
+   "wind_share": 0.051,
+   "water_share": 0.0012,
+   "water_share_osm": 0.0012,
+   "water_share_wc": 0.0049,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "丁",
+   "from_deg": 187.5,
+   "to_deg": 202.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 0.7,
+     "mean_rel_elev_m": -1.5,
+     "horizon_deg": -0.54,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 0.1,
+      "mean_rel_elev_m": -1.7,
+      "horizon_deg": -0.58
+     },
+     "dtm": {
+      "max_rel_elev_m": 0.7,
+      "mean_rel_elev_m": -1.5,
+      "horizon_deg": -0.54
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 40.9,
+     "mean_rel_elev_m": 30.3,
+     "horizon_deg": 1.29,
+     "water_share": 0.0105,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 59.4,
+     "mean_rel_elev_m": 36.6,
+     "horizon_deg": 1.11,
+     "water_share": 0.0036,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 77.9,
+     "mean_rel_elev_m": 55.7,
+     "horizon_deg": 0.43,
+     "water_share": null,
+     "void_share": 0.1429
+    }
+   ],
+   "water_km": 0.171,
+   "wind_share": 0.057,
+   "water_share": 0.0105,
+   "water_share_osm": 0.0105,
+   "water_share_wc": 0.0074,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "未",
+   "from_deg": 202.5,
+   "to_deg": 217.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 0.6,
+     "mean_rel_elev_m": -1.2,
+     "horizon_deg": -0.32,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": -0.3,
+      "mean_rel_elev_m": -1.9,
+      "horizon_deg": -0.51
+     },
+     "dtm": {
+      "max_rel_elev_m": 0.6,
+      "mean_rel_elev_m": -1.2,
+      "horizon_deg": -0.32
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 37.2,
+     "mean_rel_elev_m": 28.6,
+     "horizon_deg": 1.4,
+     "water_share": 0.0081,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 54.2,
+     "mean_rel_elev_m": 24.1,
+     "horizon_deg": 1.02,
+     "water_share": 0.006,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 78.9,
+     "mean_rel_elev_m": 46.5,
+     "horizon_deg": 0.43,
+     "water_share": null,
+     "void_share": 0.346
+    }
+   ],
+   "water_km": 0.223,
+   "wind_share": 0.055,
+   "water_share": 0.0081,
+   "water_share_osm": 0.0081,
+   "water_share_wc": 0.0052,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "坤",
+   "from_deg": 217.5,
+   "to_deg": 232.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 4.2,
+     "mean_rel_elev_m": 2.4,
+     "horizon_deg": 1.95,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 3.4,
+      "mean_rel_elev_m": 1.6,
+      "horizon_deg": 1.3
+     },
+     "dtm": {
+      "max_rel_elev_m": 4.2,
+      "mean_rel_elev_m": 2.4,
+      "horizon_deg": 1.95
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 36.5,
+     "mean_rel_elev_m": 25.6,
+     "horizon_deg": 1.42,
+     "water_share": 0.0108,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 53.6,
+     "mean_rel_elev_m": 31.9,
+     "horizon_deg": 0.7,
+     "water_share": 0.0035,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 72.9,
+     "mean_rel_elev_m": 49.5,
+     "horizon_deg": 0.37,
+     "water_share": null,
+     "void_share": 0.5028
+    }
+   ],
+   "water_km": 0.123,
+   "wind_share": 0.07,
+   "water_share": 0.0108,
+   "water_share_osm": 0.0108,
+   "water_share_wc": 0.0045,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "申",
+   "from_deg": 232.5,
+   "to_deg": 247.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 7.4,
+     "mean_rel_elev_m": 4.7,
+     "horizon_deg": 0.97,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 6.9,
+      "mean_rel_elev_m": 4.3,
+      "horizon_deg": 0.83
+     },
+     "dtm": {
+      "max_rel_elev_m": 7.4,
+      "mean_rel_elev_m": 4.7,
+      "horizon_deg": 0.97
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 29.4,
+     "mean_rel_elev_m": 19.8,
+     "horizon_deg": 1.14,
+     "water_share": 0.0091,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 49.9,
+     "mean_rel_elev_m": 32.2,
+     "horizon_deg": 0.73,
+     "water_share": 0.0386,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 78.2,
+     "mean_rel_elev_m": 53.9,
+     "horizon_deg": 0.38,
+     "water_share": null,
+     "void_share": 0.3071
+    }
+   ],
+   "water_km": 0.228,
+   "wind_share": 0.073,
+   "water_share": 0.0091,
+   "water_share_osm": 0.0091,
+   "water_share_wc": 0.0038,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "庚",
+   "from_deg": 247.5,
+   "to_deg": 262.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 10.7,
+     "mean_rel_elev_m": 8.9,
+     "horizon_deg": 2.21,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 10.6,
+      "mean_rel_elev_m": 8.7,
+      "horizon_deg": 1.86
+     },
+     "dtm": {
+      "max_rel_elev_m": 10.7,
+      "mean_rel_elev_m": 8.9,
+      "horizon_deg": 2.21
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 23.9,
+     "mean_rel_elev_m": 7.0,
+     "horizon_deg": 0.83,
+     "water_share": 0.0218,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 53.3,
+     "mean_rel_elev_m": 42.1,
+     "horizon_deg": 0.79,
+     "water_share": 0.0046,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 77.7,
+     "mean_rel_elev_m": 56.3,
+     "horizon_deg": 0.36,
+     "water_share": null,
+     "void_share": 0.1186
+    }
+   ],
+   "water_km": 0.648,
+   "wind_share": 0.063,
+   "water_share": 0.0218,
+   "water_share_osm": 0.0218,
+   "water_share_wc": 0.0005,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "酉",
+   "from_deg": 262.5,
+   "to_deg": 277.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 13.1,
+     "mean_rel_elev_m": 11.3,
+     "horizon_deg": 1.99,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 13.3,
+      "mean_rel_elev_m": 11.9,
+      "horizon_deg": 2.02
+     },
+     "dtm": {
+      "max_rel_elev_m": 13.1,
+      "mean_rel_elev_m": 11.3,
+      "horizon_deg": 1.99
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 13.4,
+     "mean_rel_elev_m": 3.4,
+     "horizon_deg": 0.78,
+     "water_share": 0.067,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 51.4,
+     "mean_rel_elev_m": 33.2,
+     "horizon_deg": 0.9,
+     "water_share": 0.0003,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 70.1,
+     "mean_rel_elev_m": 40.7,
+     "horizon_deg": 0.37,
+     "water_share": null,
+     "void_share": 0.0565
+    }
+   ],
+   "water": [
+    "Пахра",
+    "Моча"
+   ],
+   "water_km": 1.576,
+   "wind_share": 0.062,
+   "water_share": 0.067,
+   "water_share_osm": 0.067,
+   "water_share_wc": 0.0062,
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
+  },
+  {
+   "mountain": "辛",
+   "from_deg": 277.5,
+   "to_deg": 292.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 14.6,
+     "mean_rel_elev_m": 12.7,
+     "horizon_deg": 3.11,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 15.3,
+      "mean_rel_elev_m": 12.8,
+      "horizon_deg": 2.84
+     },
+     "dtm": {
+      "max_rel_elev_m": 14.6,
+      "mean_rel_elev_m": 12.7,
+      "horizon_deg": 3.11
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 26.3,
+     "mean_rel_elev_m": 14.4,
+     "horizon_deg": 1.38,
+     "water_share": 0.0116,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 49.6,
+     "mean_rel_elev_m": 29.0,
+     "horizon_deg": 0.72,
+     "water_share": 0.0022,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 76.4,
+     "mean_rel_elev_m": 56.8,
+     "horizon_deg": 0.35,
+     "water_share": null,
+     "void_share": 0.1429
+    }
+   ],
+   "water_km": 0.298,
+   "wind_share": 0.05,
+   "water_share": 0.0116,
+   "water_share_osm": 0.0116,
+   "water_share_wc": 0.0004,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "戌",
+   "from_deg": 292.5,
+   "to_deg": 307.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 16.5,
+     "mean_rel_elev_m": 15.1,
+     "horizon_deg": 2.47,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 17.7,
+      "mean_rel_elev_m": 15.9,
+      "horizon_deg": 2.52
+     },
+     "dtm": {
+      "max_rel_elev_m": 16.5,
+      "mean_rel_elev_m": 15.1,
+      "horizon_deg": 2.47
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 28.1,
+     "mean_rel_elev_m": 17.8,
+     "horizon_deg": 1.81,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 52.8,
+     "mean_rel_elev_m": 40.6,
+     "horizon_deg": 0.86,
+     "water_share": 0.0003,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 72.6,
+     "mean_rel_elev_m": 42.5,
+     "horizon_deg": 0.34,
+     "water_share": null,
+     "void_share": 0.346
+    }
+   ],
+   "water_km": 0.756,
+   "wind_share": 0.049,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0005,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "乾",
+   "from_deg": 307.5,
+   "to_deg": 322.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 16.9,
+     "mean_rel_elev_m": 12.1,
+     "horizon_deg": 4.04,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 17.9,
+      "mean_rel_elev_m": 12.3,
+      "horizon_deg": 3.55
+     },
+     "dtm": {
+      "max_rel_elev_m": 16.9,
+      "mean_rel_elev_m": 12.1,
+      "horizon_deg": 4.04
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 44.2,
+     "mean_rel_elev_m": 26.6,
+     "horizon_deg": 1.78,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 50.1,
+     "mean_rel_elev_m": 35.4,
+     "horizon_deg": 1.23,
+     "water_share": 0.0217,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 71.2,
+     "mean_rel_elev_m": 40.4,
+     "horizon_deg": 0.31,
+     "water_share": null,
+     "void_share": 0.5028
+    }
+   ],
+   "water_km": 0.178,
+   "wind_share": 0.043,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "亥",
+   "from_deg": 322.5,
+   "to_deg": 337.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 16.6,
+     "mean_rel_elev_m": 14.2,
+     "horizon_deg": 2.13,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 17.4,
+      "mean_rel_elev_m": 14.9,
+      "horizon_deg": 2.23
+     },
+     "dtm": {
+      "max_rel_elev_m": 16.6,
+      "mean_rel_elev_m": 14.2,
+      "horizon_deg": 2.13
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 39.1,
+     "mean_rel_elev_m": 26.0,
+     "horizon_deg": 1.64,
+     "water_share": 0.0,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 43.9,
+     "mean_rel_elev_m": 24.1,
+     "horizon_deg": 1.12,
+     "water_share": 0.0029,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 70.7,
+     "mean_rel_elev_m": 37.0,
+     "horizon_deg": 0.25,
+     "water_share": null,
+     "void_share": 0.3071
+    }
+   ],
+   "wind_share": 0.036,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
+   "water_share_wc": 0.0,
+   "water_share_confidence": "high"
+  },
+  {
+   "mountain": "壬",
+   "from_deg": 337.5,
+   "to_deg": 352.5,
+   "rings": [
+    {
+     "r_km": [
+      0.0,
+      0.5
+     ],
+     "max_rel_elev_m": 14.8,
+     "mean_rel_elev_m": 11.4,
+     "horizon_deg": 2.5,
+     "water_share": null,
+     "dsm": {
+      "max_rel_elev_m": 15.8,
+      "mean_rel_elev_m": 12.9,
+      "horizon_deg": 2.55
+     },
+     "dtm": {
+      "max_rel_elev_m": 14.8,
+      "mean_rel_elev_m": 11.4,
+      "horizon_deg": 2.5
+     },
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      0.5,
+      2.0
+     ],
+     "max_rel_elev_m": 29.8,
+     "mean_rel_elev_m": 18.6,
+     "horizon_deg": 1.42,
+     "water_share": 0.0179,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      2.0,
+      8.0
+     ],
+     "max_rel_elev_m": 42.0,
+     "mean_rel_elev_m": 16.2,
+     "horizon_deg": 0.74,
+     "water_share": 0.0189,
+     "void_share": 0.0
+    },
+    {
+     "r_km": [
+      8.0,
+      50.0
+     ],
+     "max_rel_elev_m": 124.0,
+     "mean_rel_elev_m": 46.1,
+     "horizon_deg": 0.36,
+     "water_share": null,
+     "void_share": 0.1186
+    }
+   ],
+   "water_km": 0.53,
+   "wind_share": 0.035,
+   "water_share": 0.0179,
+   "water_share_osm": 0.0179,
+   "water_share_wc": 0.0126,
+   "water_share_confidence": "high"
+  }
+ ],
+ "point": {
+  "dem_layer": "dtm",
+  "slope_deg": 3.3,
+  "aspect_deg": 120.6,
+  "shape": "склон",
+  "elev_m": 133.3,
+  "lift_over_200m_m": -1.3
+ },
+ "four_spirits": {
+  "dem_layer": "dtm",
+  "back": {
+   "rel_elev_m": 59.4,
+   "dist_km": 7.86,
+   "continuity": 1.0,
+   "azimuth_deg": 195.7
+  },
+  "front": {
+   "rel_elev_m": 48.5,
+   "dist_km": 7.25,
+   "continuity": 1.0,
+   "azimuth_deg": 50.8
+  },
+  "left": {
+   "rel_elev_m": 53.3,
+   "dist_km": 6.2,
+   "continuity": 1.0,
+   "azimuth_deg": 257.4
+  },
+  "right": {
+   "rel_elev_m": 54.0,
+   "dist_km": 5.3,
+   "continuity": 1.0,
+   "azimuth_deg": 113.4
+  },
+  "left_vs_right": -0.7
+ },
+ "dragon_vein": {
+  "dem_layer": "dtm",
+  "length_km": 2.5,
+  "drop_m": 45.8,
+  "bends": 0,
+  "saddles": null,
+  "path": [
+   [
+    37.4897,
+    55.4383
+   ],
+   [
+    37.466863,
+    55.450725
+   ],
+   [
+    37.461152,
+    55.453831
+   ]
+  ],
+  "alive": false
+ },
+ "water": [
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#325452157-lake",
+   "name": "Пахра",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 121.6,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 91.5,
+   "nearest_mountain": "卯",
+   "area_m2": 48831.5,
+   "site_inside": false,
+   "riverbank_of": "osm-пахра-river",
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-пахра-river",
+   "name": "Пахра",
+   "names": [
+    "Пахра",
+    "Pahra"
+   ],
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "river",
+   "order": 4,
+   "discharge_m3s": 10.489,
+   "hydro_distance_m": 520.9,
+   "in_mountain": "戌",
+   "out_mountain": "乙",
+   "nearest_m": 133.9,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "tidal_reason": "no_tag_no_limit_record",
+   "confluences": [
+    {
+     "with": "osm-десна-river",
+     "dist_m": 736.6,
+     "mountain": "甲",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#1106031140-stream",
+     "dist_m": 1500.2,
+     "mountain": "乙",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-моча-river",
+     "dist_m": 1678.3,
+     "mountain": "酉",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-шепчинка-river",
+     "dist_m": 2720.2,
+     "mountain": "卯",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 146.9,
+   "nearest_mountain": "巳",
+   "water_mouth": {
+    "dem_layer": "dtm",
+    "mountain": "甲",
+    "closure_index": 0.025,
+    "closure_reason": null,
+    "closure_confidence": "low",
+    "enclosure": 0.025,
+    "width_m": 3300.0,
+    "left_hill_m": 45.5,
+    "right_hill_m": 38.2,
+    "width_capped": false,
+    "capped_sides": 0
+   },
+   "outflow_visible": false,
+   "curvature_radius_m": 214.6,
+   "bend_kind": "loop",
+   "loop": {
+    "gap_m": 313.3,
+    "along_m": 1948.9,
+    "ratio": 6.22,
+    "turn_deg": 189.3,
+    "area_m2": 310985,
+    "area_k": 3.169,
+    "mountain": "辛",
+    "site_position": "outside_convex",
+    "margin": {
+     "ratio": 1.074,
+     "turn": 0.052,
+     "area": 62.382
+    },
+    "confidence": "low"
+   },
+   "site_position": "outside_convex",
+   "between_branches": true,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 4,
+   "crossing_angle_deg": 151.4,
+   "length_2km_m": 5751.5,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 5,
+   "flow_confidence": "medium",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-rel8283875000-lake",
+   "name": "Пахра",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 334.3,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 60.9,
+   "nearest_mountain": "寅",
+   "area_m2": 63035.5,
+   "site_inside": false,
+   "riverbank_of": "osm-пахра-river",
+   "source": "osm_relation"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-десна-river",
+   "name": "Десна",
+   "names": [
+    "Десна",
+    "Desna"
+   ],
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "river",
+   "in_mountain": "亥",
+   "out_mountain": "甲",
+   "nearest_m": 496.2,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "tidal_reason": "no_tag_no_limit_record",
+   "confluences": [
+    {
+     "with": "osm-пахра-river",
+     "dist_m": 736.6,
+     "mountain": "甲",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#307050890-stream",
+     "dist_m": 1343.9,
+     "mountain": "癸",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#307050888-stream",
+     "dist_m": 1475.8,
+     "mountain": "丑",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#326570982-stream",
+     "dist_m": 1620.8,
+     "mountain": "癸",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-rel8283875000-lake#442",
+     "dist_m": 736.6,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 13.2,
+   "nearest_mountain": "癸",
+   "water_mouth": {
+    "dem_layer": "dtm",
+    "mountain": "亥",
+    "closure_index": 0.054,
+    "closure_reason": null,
+    "closure_confidence": "medium",
+    "enclosure": 0.058,
+    "width_m": 1250.0,
+    "left_hill_m": 33.5,
+    "right_hill_m": 38.5,
+    "width_capped": false,
+    "capped_sides": 0
+   },
+   "outflow_visible": false,
+   "curvature_radius_m": 66.1,
+   "bend_kind": "loop",
+   "loop": {
+    "gap_m": 61.8,
+    "along_m": 1576.2,
+    "ratio": 25.52,
+    "turn_deg": 186.3,
+    "area_m2": 152095,
+    "area_k": 39.878,
+    "mountain": "壬",
+    "site_position": "outside_concave",
+    "margin": {
+     "ratio": 7.507,
+     "turn": 0.035,
+     "area": 796.552
+    },
+    "confidence": "low"
+   },
+   "site_position": "outside_concave",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 1,
+   "crossing_angle_deg": 106.4,
+   "length_2km_m": 3134.5,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 5,
+   "flow_confidence": "medium",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#81251698-lake",
+   "name": "Десна",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 690.0,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 347.2,
+   "nearest_mountain": "壬",
+   "area_m2": 11317.7,
+   "site_inside": false,
+   "riverbank_of": "osm-десна-river",
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#308132311-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 713.8,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 44.4,
+   "nearest_mountain": "艮",
+   "outflow_visible": null,
+   "curvature_radius_m": 117.5,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 2.8,
+   "length_2km_m": 276.9,
+   "same_mountain_reason": "короткий кусок",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#156389500-lake",
+   "name": "Пахра",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 742.4,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 89.3,
+   "nearest_mountain": "卯",
+   "area_m2": 69597.7,
+   "site_inside": false,
+   "riverbank_of": "osm-пахра-river",
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1558113078-lake",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 929.8,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 189.1,
+   "nearest_mountain": "丁",
+   "area_m2": 22.5,
+   "site_inside": false,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#677294166-lake",
+   "name": "Пахра",
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "lake",
+   "nearest_m": 993.2,
+   "tidal": null,
+   "geom": "area",
+   "nearest_azimuth_deg": 267.8,
+   "nearest_mountain": "酉",
+   "area_m2": 35349.5,
+   "site_inside": false,
+   "riverbank_of": "osm-пахра-river",
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#308090978-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "甲",
+   "out_mountain": "卯",
+   "nearest_m": 993.8,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1297780444-stream",
+     "dist_m": 1249.1,
+     "mountain": "甲",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 91.2,
+   "nearest_mountain": "卯",
+   "outflow_visible": null,
+   "curvature_radius_m": 343.3,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 23.3,
+   "length_2km_m": 524.0,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1297780444-stream",
+   "pieces": 1,
+   "hidden_share": 1.0,
+   "visible": false,
+   "kind": "culvert",
+   "nearest_m": 1249.1,
+   "straight_at_site": true,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#308090978-stream",
+     "dist_m": 1249.1,
+     "mountain": "甲",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#1297780443-stream",
+     "dist_m": 1256.6,
+     "mountain": "甲",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 68.8,
+   "nearest_mountain": "甲",
+   "outflow_visible": null,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.3,
+   "length_2km_m": 10.1,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 0,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1297780443-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 1256.6,
+   "straight_at_site": true,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1297780444-stream",
+     "dist_m": 1256.6,
+     "mountain": "甲",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 67.9,
+   "nearest_mountain": "甲",
+   "outflow_visible": null,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.9,
+   "length_2km_m": 31.8,
+   "same_mountain_reason": "короткий кусок",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#307050890-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "丑",
+   "out_mountain": "癸",
+   "nearest_m": 1267.2,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-десна-river",
+     "dist_m": 1343.9,
+     "mountain": "癸",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#441830405-lake#245",
+     "dist_m": 1343.9,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 24.9,
+   "nearest_mountain": "丑",
+   "outflow_visible": null,
+   "curvature_radius_m": 121.4,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 3.7,
+   "length_2km_m": 116.7,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1106031140-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "辰",
+   "out_mountain": "乙",
+   "nearest_m": 1467.5,
+   "bend": "outer",
+   "straight_at_site": true,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-пахра-river",
+     "dist_m": 1500.2,
+     "mountain": "乙",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#156389500-lake#78",
+     "dist_m": 1500.2,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 113.3,
+   "nearest_mountain": "辰",
+   "outflow_visible": null,
+   "curvature_radius_m": 119523.0,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 18.8,
+   "length_2km_m": 530.3,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#307050888-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "艮",
+   "out_mountain": "丑",
+   "nearest_m": 1475.8,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-десна-river",
+     "dist_m": 1475.8,
+     "mountain": "丑",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#1286914079-stream",
+     "dist_m": 1575.5,
+     "mountain": "丑",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#441830405-lake#245",
+     "dist_m": 1475.8,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 23.1,
+   "nearest_mountain": "丑",
+   "outflow_visible": null,
+   "curvature_radius_m": 156.6,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 17.5,
+   "length_2km_m": 564.3,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1286914079-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 1529.7,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#307050888-stream",
+     "dist_m": 1575.5,
+     "mountain": "丑",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 37.0,
+   "nearest_mountain": "丑",
+   "outflow_visible": null,
+   "curvature_radius_m": 87.7,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 3.7,
+   "length_2km_m": 118.9,
+   "same_mountain_reason": "короткий кусок",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#326570982-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "子",
+   "out_mountain": "癸",
+   "nearest_m": 1547.4,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-десна-river",
+     "dist_m": 1620.8,
+     "mountain": "癸",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#441830405-lake#245",
+     "dist_m": 1620.8,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 7.3,
+   "nearest_mountain": "子",
+   "outflow_visible": null,
+   "curvature_radius_m": 78.4,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 8.6,
+   "length_2km_m": 255.7,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#386920633-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "乾",
+   "out_mountain": "戌",
+   "nearest_m": 1670.5,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 312.3,
+   "nearest_mountain": "乾",
+   "outflow_visible": null,
+   "curvature_radius_m": 98.6,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 6.0,
+   "length_2km_m": 227.3,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-моча-river",
+   "name": "Моча",
+   "names": [
+    "Моча"
+   ],
+   "pieces": 2,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "river",
+   "in_mountain": "未",
+   "out_mountain": "酉",
+   "nearest_m": 1678.3,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "tidal_reason": "no_tag_no_limit_record",
+   "confluences": [
+    {
+     "with": "osm-пахра-river",
+     "dist_m": 1678.3,
+     "mountain": "酉",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#677294166-lake#267",
+     "dist_m": 1678.3,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 275.0,
+   "nearest_mountain": "酉",
+   "water_mouth": {
+    "dem_layer": "dtm",
+    "mountain": "坤",
+    "closure_index": 0.061,
+    "closure_reason": null,
+    "closure_confidence": "medium",
+    "enclosure": 0.065,
+    "width_m": 1200.0,
+    "left_hill_m": 39.4,
+    "right_hill_m": 38.1,
+    "width_capped": false,
+    "capped_sides": 0
+   },
+   "outflow_visible": false,
+   "curvature_radius_m": 43.6,
+   "bend_kind": "loop",
+   "loop": {
+    "gap_m": 1315.3,
+    "along_m": 4399.3,
+    "ratio": 3.34,
+    "turn_deg": 186.7,
+    "area_m2": 1422664,
+    "area_k": 0.822,
+    "mountain": "未",
+    "site_position": "outside_convex",
+    "margin": {
+     "ratio": 0.115,
+     "turn": 0.037,
+     "area": 15.447
+    },
+    "confidence": "low"
+   },
+   "site_position": "outside_convex",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 1,
+   "crossing_angle_deg": 61.8,
+   "length_2km_m": 893.7,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 5,
+   "flow_confidence": "medium",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#307050889-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "in_mountain": "丑",
+   "out_mountain": "癸",
+   "nearest_m": 1737.8,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-десна-river",
+     "dist_m": 1737.8,
+     "mountain": "癸",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#441830405-lake#245",
+     "dist_m": 1737.8,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 11.2,
+   "nearest_mountain": "癸",
+   "outflow_visible": null,
+   "curvature_radius_m": 184.2,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 1,
+   "crossing_angle_deg": 14.2,
+   "length_2km_m": 477.0,
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_chosen": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_confidence": "high",
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#234231764-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 1959.9,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "waterbody_links": [
+    {
+     "water": "osm-#360390105-lake#202",
+     "dist_m": 1978.5,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 251.8,
+   "nearest_mountain": "庚",
+   "outflow_visible": null,
+   "curvature_radius_m": 22.5,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.8,
+   "length_2km_m": 34.7,
+   "same_mountain_reason": "короткий кусок",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#777654411-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2307.4,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 162.1,
+   "nearest_mountain": "丙",
+   "outflow_visible": null,
+   "curvature_radius_m": 147.6,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 5.8,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_start",
+   "flow_rule": 4,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1110730768-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2367.8,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1110730770-stream",
+     "dist_m": 2386.0,
+     "mountain": "乙",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 102.4,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "curvature_radius_m": 297.5,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 2.6,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1110730769-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2381.3,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1110730770-stream",
+     "dist_m": 2386.1,
+     "mountain": "乙",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 98.1,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "curvature_radius_m": 194931.3,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 1.8,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1110730770-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 1.0,
+   "visible": false,
+   "kind": "culvert",
+   "nearest_m": 2386.0,
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1110730768-stream",
+     "dist_m": 2386.0,
+     "mountain": "乙",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#1110730769-stream",
+     "dist_m": 2386.1,
+     "mountain": "乙",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 99.8,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.2,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 0,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#984488007-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2413.8,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 168.1,
+   "nearest_mountain": "丙",
+   "outflow_visible": null,
+   "curvature_radius_m": 121.8,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 1.2,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-шепчинка-river",
+   "name": "Шепчинка",
+   "names": [
+    "Шепчинка"
+   ],
+   "pieces": 2,
+   "hidden_share": 0.25,
+   "visible": true,
+   "kind": "river",
+   "nearest_m": 2695.0,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "tidal_reason": "no_tag_no_limit_record",
+   "confluences": [
+    {
+     "with": "osm-пахра-river",
+     "dist_m": 2720.2,
+     "mountain": "卯",
+     "kind": "confluence"
+    }
+   ],
+   "waterbody_links": [
+    {
+     "water": "osm-#156389497-lake#77",
+     "dist_m": 2720.2,
+     "kind": "enters_waterbody"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 100.1,
+   "nearest_mountain": "乙",
+   "outflow_visible": null,
+   "curvature_radius_m": 64.0,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 8.4,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1106262240-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2833.5,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#356949128-stream",
+     "dist_m": 2871.5,
+     "mountain": "寅",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 68.4,
+   "nearest_mountain": "甲",
+   "outflow_visible": null,
+   "curvature_radius_m": 93.4,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 13.6,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": "downstream_toward_end",
+   "flow_rule": 3,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#356949128-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2871.5,
+   "bend": "inner",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#1106262240-stream",
+     "dist_m": 2871.5,
+     "mountain": "寅",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#356949127-stream",
+     "dist_m": 2937.9,
+     "mountain": "寅",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 65.8,
+   "nearest_mountain": "寅",
+   "outflow_visible": null,
+   "curvature_radius_m": 313.3,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 2.8,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#1284260460-stream",
+   "seasonal": true,
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2928.6,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "geom": "line",
+   "nearest_azimuth_deg": 16.0,
+   "nearest_mountain": "癸",
+   "outflow_visible": null,
+   "curvature_radius_m": 49.8,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.4,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#356949127-stream",
+   "pieces": 1,
+   "hidden_share": 1.0,
+   "visible": false,
+   "kind": "culvert",
+   "nearest_m": 2937.9,
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#356949128-stream",
+     "dist_m": 2937.9,
+     "mountain": "寅",
+     "kind": "confluence"
+    },
+    {
+     "with": "osm-#170698338-stream",
+     "dist_m": 2948.0,
+     "mountain": "寅",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 64.2,
+   "nearest_mountain": "寅",
+   "outflow_visible": null,
+   "bend_kind": "straight",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 0.4,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 0,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  },
+  {
+   "dem_layer": "dtm",
+   "id": "osm-#170698338-stream",
+   "pieces": 1,
+   "hidden_share": 0.0,
+   "visible": true,
+   "kind": "stream",
+   "nearest_m": 2948.0,
+   "bend": "outer",
+   "straight_at_site": false,
+   "tidal": null,
+   "confluences": [
+    {
+     "with": "osm-#356949127-stream",
+     "dist_m": 2948.0,
+     "mountain": "寅",
+     "kind": "confluence"
+    }
+   ],
+   "geom": "line",
+   "nearest_azimuth_deg": 63.3,
+   "nearest_mountain": "寅",
+   "outflow_visible": null,
+   "curvature_radius_m": 188.1,
+   "bend_kind": "bend",
+   "between_branches": false,
+   "flow_ways_share": 0.48,
+   "crossings_2km": 0,
+   "crossing_angle_deg": 2.1,
+   "length_2km_m": 0.0,
+   "same_mountain_reason": "вне круга выборки",
+   "flow_osm_dir": "downstream_toward_end",
+   "flow_dem_dir": null,
+   "flow_rule": 5,
+   "flow_agree": false,
+   "dem_reason": null,
+   "source": "osm_way"
+  }
+ ],
+ "sun": {
+  "source": "NOAA Solar Calculator (формула, без сети)",
+  "latitude_abs": 55.438,
+  "noons": [
+   {
+    "event": "june_solstice",
+    "date": "2026-06-21",
+    "altitude_deg": 58.0,
+    "azimuth_deg": 180.0,
+    "mountain": "午",
+    "side8": "S",
+    "utc_hour": 9.52
+   },
+   {
+    "event": "december_solstice",
+    "date": "2026-12-21",
+    "altitude_deg": 11.1,
+    "azimuth_deg": 180.0,
+    "mountain": "午",
+    "side8": "S",
+    "utc_hour": 9.46
+   },
+   {
+    "event": "equinox",
+    "date": "2026-03-20",
+    "altitude_deg": 34.1,
+    "azimuth_deg": 180.0,
+    "mountain": "午",
+    "side8": "S",
+    "utc_hour": 9.64
+   }
+  ],
+  "noon_side": {
+   "mountain": "午",
+   "side8": "S",
+   "side8_ru": "юг"
+  },
+  "days_noon_north": 0,
+  "days_noon_south": 365,
+  "by_side8": {
+   "N": 0,
+   "NE": 0,
+   "E": 0,
+   "SE": 0,
+   "S": 365,
+   "SW": 0,
+   "W": 0,
+   "NW": 0
+  },
+  "illumination": {
+   "dem_layer": "dsm_smoothed",
+   "hours_by_side": {
+    "N": 0.0,
+    "NE": 105.3,
+    "E": 640.7,
+    "SE": 915.3,
+    "S": 899.0,
+    "SW": 931.0,
+    "W": 613.7,
+    "NW": 85.0
+   },
+   "total_hours": 4411.3,
+   "blocked_hours": 221.3,
+   "step_min": 20,
+   "source": "NOAA Solar Calculator (формула, без сети)"
+  }
+ },
+ "exposure": {
+  "dem_layer": "dtm",
+  "wind_prevailing_deg": 241.6,
+  "wind_prevailing_mountain": "申",
+  "wind_speed_ms": 3.45,
+  "wind_calm_share": 0.001,
+  "wind_days": 3653,
+  "wind_seasonal": {
+   "winter": {
+    "prevailing_from_deg": 225.8,
+    "mean_speed_ms": 3.73,
+    "days": 903
+   },
+   "summer": {
+    "prevailing_from_deg": 277.0,
+    "mean_speed_ms": 2.96,
+    "days": 920
+   }
+  },
+  "wind_source": "ERA5 через Open-Meteo archive API (суточные, 10 м)",
+  "cold_wind": {
+   "season": "декабрь–февраль",
+   "months": [
+    12,
+    1,
+    2
+   ],
+   "prevailing_from_deg": 225.8,
+   "prevailing_from_mountain": "坤",
+   "mean_speed_ms": 3.73,
+   "days": 903,
+   "share_of_days": 0.247
+  }
+ },
+ "land_cover": {
+  "built": 0.1769,
+  "tree": 0.5291,
+  "water": 0.0217,
+  "open": 0.2811,
+  "water_wc": 0.0125,
+  "source": "ESA WorldCover 2021 v200",
+  "ring_km": [
+   0.5,
+   2.0
+  ]
+ },
+ "water_share_rule": "основа — OSM; WorldCover заменяет её, когда OSM воды почти не видит (osm < 0.5 % или меньше четверти показанного снимком при wc ≥ 1 %); при прочих расхождениях остаётся OSM с понижением уверенности и причиной",
+ "water_gsw": {
+  "source": "jrc-gsw",
+  "version": "v1_4_2021",
+  "license": "JRC Global Surface Water v1.4 — Copernicus, свободно с указанием (Pekel et al., 2016)",
+  "tile": "30E_60N",
+  "resolution_m": 30.0,
+  "radius_km": 8.0,
+  "share_any": 0.0057,
+  "share_permanent": 0.0018,
+  "share_seasonal": 0.0001,
+  "months_water_median": 12.0,
+  "compare": {
+   "status": "ok",
+   "osm_share": 0.011,
+   "gsw_share": 0.0018,
+   "delta": -0.0092,
+   "tolerance": 0.03,
+   "note": "OSM и снимок сходятся в пределах допуска"
+  }
+ },
+ "sea": {
+  "present": false,
+  "confidence": "medium",
+  "radius_km": 8.0,
+  "deprecated_sea_in_ring": false
+ },
+ "quality": {
+  "dem": "GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м",
+  "dem_source": "gedtm30",
+  "dem_kind": "dtm",
+  "dem_resolution_m": 30.0,
+  "dem_confidence": "high",
+  "warnings": [
+   "берег 15 км: ответ есть, но береговой линии в нём нет — расстояние не измерено",
+   "water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (устаревший OSM); причина записана, уверенность low",
+   "water.flow: low — конфликт OSM и рельефа у osm-#777654411-stream, osm-#432932604-stream, osm-#1107596763-stream",
+   "water_share — по полигонам OSM (water=*, natural=water); река, нарисованная осевой, в долю не входит, её длина — sector.water_km",
+   "рельеф — модель поверхности (DSM): уклоны и форма точки сглажены на 90 м, в плотной застройке возможны искажения",
+   "рельеф — запасной источник: GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м; числа по рельефу не сравнимы с пакетами на Copernicus"
+  ],
+  "notes": [
+   "приливность не определена у 14 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)",
+   "модель: спина к 丁 (59.4 м)",
+   "год постройки не указан: карта считается для текущего года",
+   "рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)",
+   "формы рельефа: выключены настройкой"
+  ],
+  "partial": false,
+  "valid": true,
+  "violations": []
+ },
+ "algo": {
+  "water": "8.10.0",
+  "islands": "2.0.0",
+  "terrain": "3.8.0",
+  "geocode": "1.0.0",
+  "geo": "1.1.0",
+  "climate": "1.3.0",
+  "sun": "1.1.0",
+  "landcover": "1.0.0",
+  "calibrate": "1.1.0",
+  "dtm": "1.3.0",
+  "worldnames": "1.0.0",
+  "sea": "1.1.0",
+  "gsw": "1.0.0",
+  "hydro": "1.0.0",
+  "landforms": "2.1.0",
+  "profiles": "1.0.0",
+  "buildings": "1.0.0",
+  "pack": "2.23.0"
+ },
+ "files": {
+  "water_geojson": "water.geojson",
+  "sha256": {
+   "water.geojson": "46afeb86725eb0c4b519014fabdb817ec7d14051e0d52ff6a5b5ff2fa411fa6b"
+  },
+  "land_cover": {
+   "source": "ESA WorldCover 2021 v200",
+   "license": "CC BY 4.0",
+   "resolution_m": 10.0,
+   "tile": "N54E036",
+   "cached": false
+  },
+  "dem": {
+   "source": "copernicus",
+   "kind": "dsm_smoothed",
+   "resolution_m": 90.0,
+   "license": "Copernicus DEM free licence",
+   "vertical_datum": "EGM2008"
+  },
+  "dtm": {
+   "source": "gedtm30",
+   "kind": "dtm",
+   "resolution_m": 90.0,
+   "scope": "all",
+   "license": "CC BY 4.0 (GEDTM30, OpenGeoHub)",
+   "vertical_datum": "EGM2008",
+   "datum_shift_m": 0.0
+  }
+ },
+ "summary": {
+  "total": 426,
+  "kept": 32,
+  "by_kind": {
+   "lake": 238,
+   "river": 7,
+   "stream": 131,
+   "culvert": 48,
+   "canal": 2
+  },
+  "by_in_mountain": {
+   "戌": 1,
+   "亥": 1,
+   "甲": 1,
+   "丑": 2,
+   "辰": 1,
+   "艮": 1,
+   "子": 1,
+   "乾": 1,
+   "未": 1
+  }
+ },
+ "attribution": [
+  "© OpenStreetMap contributors",
+  "produced using Copernicus WorldDEM-30 © DLR e.V.",
+  "ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)"
+ ],
+ "profiles": {
+  "algo_version": "1.0.0",
+  "dem_layer": "dtm",
+  "source": "gedtm30",
+  "source_resolution_m": 30.0,
+  "grid_resolution_m": 30.0,
+  "step_m": 15.0,
+  "noise_threshold_m": 6.0,
+  "noise_reason": "GEDTM30 на открытой местности (p95 5,73 м против AHN) — порог 6 м",
+  "point_elev_m": 137.0,
+  "reference_elev_m": 131.6,
+  "axes": [
+   {
+    "id": "back_front",
+    "from_deg": 195.0,
+    "to_deg": 15.0,
+    "half_km": 2.0,
+    "labels": [
+     "тыл 坐, Ю",
+     "фасад 向, С"
+    ],
+    "relief_m": 57.4,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 480,
+      "side": "front"
+     },
+     {
+      "kind": "river",
+      "name": "Десна",
+      "dist_m": 496,
+      "side": "front"
+     },
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 552,
+      "side": "back"
+     },
+     {
+      "kind": "lake",
+      "name": "Десна",
+      "dist_m": 1208,
+      "side": "front"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 1866,
+      "side": "front"
+     }
+    ],
+    "buildings": [
+     {
+      "s_m": -1961,
+      "base_rel_m": 40.8,
+      "top_rel_m": 82.8,
+      "height_m": 42.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1884,
+      "base_rel_m": 40.2,
+      "top_rel_m": 82.2,
+      "height_m": 42.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1647,
+      "base_rel_m": 38.2,
+      "top_rel_m": 44.2,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1558,
+      "base_rel_m": 35.7,
+      "top_rel_m": 71.7,
+      "height_m": 36.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -182,
+      "base_rel_m": 1.3,
+      "top_rel_m": 4.3,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.7
+     },
+     {
+      "s_m": -180,
+      "base_rel_m": 1.7,
+      "top_rel_m": 4.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 24.8
+     },
+     {
+      "s_m": -166,
+      "base_rel_m": 1.5,
+      "top_rel_m": 4.5,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 11.5
+     },
+     {
+      "s_m": -165,
+      "base_rel_m": 1.7,
+      "top_rel_m": 4.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 15.4
+     },
+     {
+      "s_m": -164,
+      "base_rel_m": 1.9,
+      "top_rel_m": 4.9,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.4
+     },
+     {
+      "s_m": -163,
+      "base_rel_m": 2.2,
+      "top_rel_m": 5.2,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 23.3
+     },
+     {
+      "s_m": -151,
+      "base_rel_m": 1.8,
+      "top_rel_m": 4.8,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 8.0
+     },
+     {
+      "s_m": -134,
+      "base_rel_m": 2.2,
+      "top_rel_m": 5.2,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -129,
+      "base_rel_m": 1.3,
+      "top_rel_m": 4.3,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 8.1
+     },
+     {
+      "s_m": -119,
+      "base_rel_m": 4.1,
+      "top_rel_m": 7.1,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 23.2
+     },
+     {
+      "s_m": -11,
+      "base_rel_m": 3.5,
+      "top_rel_m": 9.5,
+      "height_m": 6.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 20.2
+     },
+     {
+      "s_m": 36,
+      "base_rel_m": 4.0,
+      "top_rel_m": 7.0,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 17.7
+     },
+     {
+      "s_m": 41,
+      "base_rel_m": 4.3,
+      "top_rel_m": 9.3,
+      "height_m": 5.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 47,
+      "base_rel_m": 4.1,
+      "top_rel_m": 7.1,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 12.1
+     },
+     {
+      "s_m": 83,
+      "base_rel_m": 4.1,
+      "top_rel_m": 8.1,
+      "height_m": 4.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 1.1
+     },
+     {
+      "s_m": 205,
+      "base_rel_m": 6.8,
+      "top_rel_m": 9.8,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 254,
+      "base_rel_m": 8.7,
+      "top_rel_m": 11.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 11.7
+     },
+     {
+      "s_m": 294,
+      "base_rel_m": 8.8,
+      "top_rel_m": 14.8,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 21.9
+     },
+     {
+      "s_m": 297,
+      "base_rel_m": 9.4,
+      "top_rel_m": 15.4,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 310,
+      "base_rel_m": 9.5,
+      "top_rel_m": 12.7,
+      "height_m": 3.2,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 15.6
+     }
+    ],
+    "buildings_total": 32,
+    "back_max": {
+     "rel_m": 50.2,
+     "dist_m": 1695
+    },
+    "front_min": {
+     "rel_m": -7.2,
+     "dist_m": 1260
+    }
+   },
+   {
+    "id": "dragon_tiger",
+    "from_deg": 285.0,
+    "to_deg": 105.0,
+    "half_km": 2.0,
+    "labels": [
+     "Дракон 青龍, З",
+     "Тигр 白虎, В"
+    ],
+    "relief_m": 36.2,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 122,
+      "side": "right"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 1470,
+      "side": "right"
+     }
+    ],
+    "buildings": [
+     {
+      "s_m": -398,
+      "base_rel_m": 15.2,
+      "top_rel_m": 21.7,
+      "height_m": 6.5,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 5.7
+     },
+     {
+      "s_m": -378,
+      "base_rel_m": 13.9,
+      "top_rel_m": 28.9,
+      "height_m": 15.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.8
+     },
+     {
+      "s_m": -378,
+      "base_rel_m": 15.4,
+      "top_rel_m": 30.4,
+      "height_m": 15.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 22.6
+     },
+     {
+      "s_m": -367,
+      "base_rel_m": 14.9,
+      "top_rel_m": 22.9,
+      "height_m": 8.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -337,
+      "base_rel_m": 15.2,
+      "top_rel_m": 24.2,
+      "height_m": 9.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 5.8
+     },
+     {
+      "s_m": -283,
+      "base_rel_m": 13.4,
+      "top_rel_m": 16.4,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 4.2
+     },
+     {
+      "s_m": -261,
+      "base_rel_m": 13.7,
+      "top_rel_m": 19.2,
+      "height_m": 5.5,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 12.8
+     },
+     {
+      "s_m": -222,
+      "base_rel_m": 12.1,
+      "top_rel_m": 18.1,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 1.5
+     },
+     {
+      "s_m": -219,
+      "base_rel_m": 12.6,
+      "top_rel_m": 15.6,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 10.9
+     },
+     {
+      "s_m": -166,
+      "base_rel_m": 11.2,
+      "top_rel_m": 17.2,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 5.6
+     },
+     {
+      "s_m": -128,
+      "base_rel_m": 10.0,
+      "top_rel_m": 16.0,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 17.4
+     },
+     {
+      "s_m": -56,
+      "base_rel_m": 6.6,
+      "top_rel_m": 14.9,
+      "height_m": 8.3,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 27,
+      "base_rel_m": 3.5,
+      "top_rel_m": 9.5,
+      "height_m": 6.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 10.5
+     }
+    ],
+    "buildings_total": 13,
+    "left_max": {
+     "rel_m": 29.1,
+     "dist_m": 1425
+    },
+    "right_max": {
+     "rel_m": 20.2,
+     "dist_m": 1980
+    }
+   },
+   {
+    "id": "back_front",
+    "from_deg": 195.0,
+    "to_deg": 15.0,
+    "half_km": 10.0,
+    "labels": [
+     "тыл 坐, Ю",
+     "фасад 向, С"
+    ],
+    "relief_m": 74.7,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 480,
+      "side": "front"
+     },
+     {
+      "kind": "river",
+      "name": "Десна",
+      "dist_m": 496,
+      "side": "front"
+     },
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 552,
+      "side": "back"
+     },
+     {
+      "kind": "lake",
+      "name": "Десна",
+      "dist_m": 1208,
+      "side": "front"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 1866,
+      "side": "front"
+     },
+     {
+      "kind": "river",
+      "name": "Петрица",
+      "dist_m": 4212,
+      "side": "back"
+     },
+     {
+      "kind": "river",
+      "name": "Моча",
+      "dist_m": 4266,
+      "side": "back"
+     }
+    ],
+    "buildings": [
+     {
+      "s_m": -1961,
+      "base_rel_m": 40.8,
+      "top_rel_m": 82.8,
+      "height_m": 42.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1884,
+      "base_rel_m": 40.2,
+      "top_rel_m": 82.2,
+      "height_m": 42.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1647,
+      "base_rel_m": 38.2,
+      "top_rel_m": 44.2,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -1558,
+      "base_rel_m": 35.7,
+      "top_rel_m": 71.7,
+      "height_m": 36.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -182,
+      "base_rel_m": 1.3,
+      "top_rel_m": 4.3,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.7
+     },
+     {
+      "s_m": -180,
+      "base_rel_m": 1.7,
+      "top_rel_m": 4.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 24.8
+     },
+     {
+      "s_m": -166,
+      "base_rel_m": 1.5,
+      "top_rel_m": 4.5,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 11.5
+     },
+     {
+      "s_m": -165,
+      "base_rel_m": 1.7,
+      "top_rel_m": 4.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 15.4
+     },
+     {
+      "s_m": -164,
+      "base_rel_m": 1.9,
+      "top_rel_m": 4.9,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.4
+     },
+     {
+      "s_m": -163,
+      "base_rel_m": 2.2,
+      "top_rel_m": 5.2,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 23.3
+     },
+     {
+      "s_m": -151,
+      "base_rel_m": 1.8,
+      "top_rel_m": 4.8,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 8.0
+     },
+     {
+      "s_m": -134,
+      "base_rel_m": 2.2,
+      "top_rel_m": 5.2,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -129,
+      "base_rel_m": 1.3,
+      "top_rel_m": 4.3,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 8.1
+     },
+     {
+      "s_m": -119,
+      "base_rel_m": 4.1,
+      "top_rel_m": 7.1,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 23.2
+     },
+     {
+      "s_m": -11,
+      "base_rel_m": 3.5,
+      "top_rel_m": 9.5,
+      "height_m": 6.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 20.2
+     },
+     {
+      "s_m": 36,
+      "base_rel_m": 4.0,
+      "top_rel_m": 7.0,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 17.7
+     },
+     {
+      "s_m": 41,
+      "base_rel_m": 4.3,
+      "top_rel_m": 9.3,
+      "height_m": 5.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 47,
+      "base_rel_m": 4.1,
+      "top_rel_m": 7.1,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 12.1
+     },
+     {
+      "s_m": 83,
+      "base_rel_m": 4.1,
+      "top_rel_m": 8.1,
+      "height_m": 4.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 1.1
+     },
+     {
+      "s_m": 205,
+      "base_rel_m": 6.8,
+      "top_rel_m": 9.8,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 254,
+      "base_rel_m": 8.7,
+      "top_rel_m": 11.7,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 11.7
+     },
+     {
+      "s_m": 294,
+      "base_rel_m": 8.8,
+      "top_rel_m": 14.8,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 21.9
+     },
+     {
+      "s_m": 297,
+      "base_rel_m": 9.4,
+      "top_rel_m": 15.4,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 310,
+      "base_rel_m": 9.5,
+      "top_rel_m": 12.7,
+      "height_m": 3.2,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 15.6
+     }
+    ],
+    "buildings_total": 32,
+    "back_max": {
+     "rel_m": 67.4,
+     "dist_m": 9930
+    },
+    "front_min": {
+     "rel_m": -7.2,
+     "dist_m": 1260
+    }
+   },
+   {
+    "id": "dragon_tiger",
+    "from_deg": 285.0,
+    "to_deg": 105.0,
+    "half_km": 10.0,
+    "labels": [
+     "Дракон 青龍, З",
+     "Тигр 白虎, В"
+    ],
+    "relief_m": 60.8,
+    "within_noise": false,
+    "crossings": [
+     {
+      "kind": "lake",
+      "name": "Пахра",
+      "dist_m": 122,
+      "side": "right"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 1470,
+      "side": "right"
+     },
+     {
+      "kind": "river",
+      "name": "Шепчинка",
+      "dist_m": 2847,
+      "side": "right"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 5200,
+      "side": "left"
+     },
+     {
+      "kind": "stream",
+      "name": "без названия",
+      "dist_m": 6572,
+      "side": "left"
+     }
+    ],
+    "buildings": [
+     {
+      "s_m": -398,
+      "base_rel_m": 15.2,
+      "top_rel_m": 21.7,
+      "height_m": 6.5,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 5.7
+     },
+     {
+      "s_m": -378,
+      "base_rel_m": 13.9,
+      "top_rel_m": 28.9,
+      "height_m": 15.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 19.8
+     },
+     {
+      "s_m": -378,
+      "base_rel_m": 15.4,
+      "top_rel_m": 30.4,
+      "height_m": 15.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 22.6
+     },
+     {
+      "s_m": -367,
+      "base_rel_m": 14.9,
+      "top_rel_m": 22.9,
+      "height_m": 8.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": -337,
+      "base_rel_m": 15.2,
+      "top_rel_m": 24.2,
+      "height_m": 9.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 5.8
+     },
+     {
+      "s_m": -283,
+      "base_rel_m": 13.4,
+      "top_rel_m": 16.4,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 4.2
+     },
+     {
+      "s_m": -261,
+      "base_rel_m": 13.7,
+      "top_rel_m": 19.2,
+      "height_m": 5.5,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 12.8
+     },
+     {
+      "s_m": -222,
+      "base_rel_m": 12.1,
+      "top_rel_m": 18.1,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 1.5
+     },
+     {
+      "s_m": -219,
+      "base_rel_m": 12.6,
+      "top_rel_m": 15.6,
+      "height_m": 3.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 10.9
+     },
+     {
+      "s_m": -166,
+      "base_rel_m": 11.2,
+      "top_rel_m": 17.2,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 5.6
+     },
+     {
+      "s_m": -128,
+      "base_rel_m": 10.0,
+      "top_rel_m": 16.0,
+      "height_m": 6.0,
+      "height_source": "osm_levels",
+      "name": null,
+      "dist_m": 17.4
+     },
+     {
+      "s_m": -56,
+      "base_rel_m": 6.6,
+      "top_rel_m": 14.9,
+      "height_m": 8.3,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 0.0
+     },
+     {
+      "s_m": 27,
+      "base_rel_m": 3.5,
+      "top_rel_m": 9.5,
+      "height_m": 6.0,
+      "height_source": "osm_height",
+      "name": null,
+      "dist_m": 10.5
+     }
+    ],
+    "buildings_total": 13,
+    "left_max": {
+     "rel_m": 53.0,
+     "dist_m": 9975
+    },
+    "right_max": {
+     "rel_m": 49.4,
+     "dist_m": 8265
+    }
+   }
+  ]
+ },
+ "built_forms": {
+  "radius_m": 2000,
+  "osm_date": "2027-01-02",
+  "query": "[out:json][timeout:180];(way(around:2000,55.4383,37.4897)[\"building\"];relation(around:2000,55.4383,37.4897)[\"building\"];);out body geom;",
+  "count": 2540,
+  "with_height": 441,
+  "height_known_share": 0.174,
+  "by_side": {
+   "back": [
+    {
+     "osm_id": "way/360953685",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 168.7,
+     "side_boundary": null,
+     "height_m": 78.0,
+     "height_source": "osm_levels",
+     "confidence": "medium",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 1186,
+     "angle_deg": 5.1,
+     "rel_top_m": 104.9,
+     "mountain": "丙",
+     "side": "back"
+    }
+   ],
+   "front": [
+    {
+     "osm_id": "way/696000970",
+     "name": "Культурно-просветительский центр «Дубровицы»",
+     "name_ru": null,
+     "azimuth_deg": 343.2,
+     "side_boundary": null,
+     "height_m": 13.0,
+     "height_source": "osm_height",
+     "confidence": "high",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 112,
+     "angle_deg": 9.9,
+     "rel_top_m": 19.6,
+     "mountain": "壬",
+     "side": "front"
+    },
+    {
+     "osm_id": "way/865766848",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 20.9,
+     "side_boundary": null,
+     "height_m": 5.0,
+     "height_source": "osm_height",
+     "confidence": "high",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 62,
+     "angle_deg": 8.1,
+     "rel_top_m": 8.8,
+     "mountain": "癸",
+     "side": "front"
+    },
+    {
+     "osm_id": "way/865766827",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 47.2,
+     "side_boundary": null,
+     "height_m": 3.0,
+     "height_source": "osm_levels",
+     "confidence": "medium",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 49,
+     "angle_deg": 7.5,
+     "rel_top_m": 6.4,
+     "mountain": "艮",
+     "side": "front"
+    }
+   ],
+   "left": [
+    {
+     "osm_id": "way/857868591",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 295.9,
+     "side_boundary": null,
+     "height_m": 8.3,
+     "height_source": "osm_height",
+     "confidence": "high",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 64,
+     "angle_deg": 12.6,
+     "rel_top_m": 14.4,
+     "mountain": "戌",
+     "side": "left"
+    },
+    {
+     "osm_id": "way/857868590",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 319.0,
+     "side_boundary": null,
+     "height_m": 4.0,
+     "height_source": "osm_height",
+     "confidence": "high",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 55,
+     "angle_deg": 10.2,
+     "rel_top_m": 9.9,
+     "mountain": "乾",
+     "side": "left"
+    },
+    {
+     "osm_id": "way/360954047",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 272.0,
+     "side_boundary": null,
+     "height_m": 6.0,
+     "height_source": "osm_levels",
+     "confidence": "medium",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 125,
+     "angle_deg": 7.1,
+     "rel_top_m": 15.6,
+     "mountain": "酉",
+     "side": "left"
+    }
+   ],
+   "right": [
+    {
+     "osm_id": "way/863156819",
+     "name": null,
+     "name_ru": null,
+     "azimuth_deg": 134.1,
+     "side_boundary": null,
+     "height_m": 6.0,
+     "height_source": "osm_height",
+     "confidence": "high",
+     "height_kind": "current",
+     "source_ref": null,
+     "dist_m": 27,
+     "angle_deg": 18.7,
+     "rel_top_m": 9.1,
+     "mountain": "巽",
+     "side": "right"
+    }
+   ]
+  },
+  "host_building": null,
+  "dem_layer": "dtm",
+  "min_angle_deg": 5.0,
+  "ground_rule": "медиана земли в кольце 1–3 ячейки от контура"
+ }
+}
