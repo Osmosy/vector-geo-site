@@ -943,3 +943,13 @@ canal|drain|ditch)$"]`), а `parse_features` переносит имя и `names
 - Версии: `water 8.10.0`.
 - Тест: `tests/test_water.py::test_far_course_has_no_entry_and_exit_mountains`,
   `test_dock_channel_links_to_area_and_gets_low`.
+
+## E-058. Карта рисовала свою жилу, подпись брала из пакета
+
+- Где: `cartography._draw_vein`. Карта пересчитывала `dragon_vein` по своему (сглаженному)
+  рельефу и рисовала 2,5 км, а подпись «龍 9,0 км» шла из пакета.
+- Стало: путь жилы сохраняется в пакет — `dragon_vein.path` ([[долгота, широта], …]);
+  карта, QGIS (слой `vein` в `rings.gpkg`), отчёт и 3D берут его, а не считают заново;
+  линия обрезается рамкой, подпись остаётся. Тест: длина линии на карте = длина в подписи
+  ±2 % (`tests/test_maps_grid.py::test_vein_line_on_map_matches_pack_length`).
+- Версия: `terrain 3.6.0` (+ поле `path`), `pack 2.22.0`; примеры и эталон пересобраны.

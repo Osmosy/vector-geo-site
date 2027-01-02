@@ -358,8 +358,15 @@ def measure_site(lat: float, lon: float, *, crs: int | str, resolution_m: float,
             "рельеф: высота точки не измерена (пустота DEM) — четыре духа и жила не считаются"]
         return result
     vein = dragon_vein(macro_s, x0, y0, z0)
+    # путь жилы в пакете (долгота, широта): карта, отчёт, QGIS и 3D рисуют одно и то же
+    from pyproj import Transformer
+    inv = Transformer.from_crs(geo.crs_str(crs), "EPSG:4326", always_xy=True)
+    vx, vy = zip(*vein.path)
+    vlon, vlat = inv.transform(list(vx), list(vy))
+    vein_ll = [[round(float(lon), 6), round(float(lat), 6)] for lon, lat in zip(vlon, vlat)]
     result["dragon_vein"] = {
         "to_peak": None,
+        "path": vein_ll,
         "length_km": vein.length_km,
         "drop_m": vein.drop_m,
         "bends": vein.bends,

@@ -487,21 +487,33 @@ def _draw_mountains(frame: Frame, *, font: float, labels: Labeler) -> list[str]:
 
 
 def _draw_vein(frame: Frame, grid, x0: float, y0: float, z0: float,
-               labels: Labeler, *, label_km: float | None = None) -> tuple[list[str], object]:
-    try:
-        vein = terrain.dragon_vein(grid, x0, y0, z0)
-    except Exception:
-        return [], None
-    if len(vein.path) < 2:
-        return [], vein
-    cx, cy = frame.xy(frame.lat0, frame.lon0)
-    sc = frame.scale()
-    pts = [(cx + (x - x0) * sc, cy - (y - y0) * sc) for x, y in vein.path]
+               labels: Labeler, *, label_km: float | None = None,
+               path: list[list[float]] | None = None, uid: str = "",
+               ) -> tuple[list[str], object]:
+    """Линия жилы. Если в пакете есть `dragon_vein.path` — рисуем его, а не считаем заново:
+    карта и пакет показывают один и тот же путь (рельеф карты сглажен иначе)."""
+    vein = None
+    if path and len(path) >= 2:
+        pts = [frame.xy(lat, lon) for lon, lat in path]
+    else:
+        try:
+            vein = terrain.dragon_vein(grid, x0, y0, z0)
+        except Exception:
+            return [], None
+        if len(vein.path) < 2:
+            return [], vein
+        cx, cy = frame.xy(frame.lat0, frame.lon0)
+        sc = frame.scale()
+        pts = [(cx + (x - x0) * sc, cy - (y - y0) * sc) for x, y in vein.path]
     d = "".join(f"{'M' if i == 0 else ' L'}{px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
+    # линия обрезается рамкой, подпись остаётся (её ставим по точке внутри рамки)
     svg = [f'<path d="{d}" fill="none" stroke="#a8621b" stroke-width="2.4" stroke-opacity="0.85" '
-           f'stroke-linejoin="round"/>']
-    # подпись — в середине жилы, а не у конца: конец часто попадает под стрелку 玄武
-    mx, my = pts[len(pts) // 2]
+           f'stroke-linejoin="round" clip-path="url(#plot{uid})"/>']
+    inside = [pt for pt in pts if frame.x <= pt[0] <= frame.x + frame.side
+              and frame.y <= pt[1] <= frame.y + frame.side]
+    mid = inside[len(inside) // 2] if inside else pts[len(pts) // 2]
+    mx, my = (min(max(mid[0], frame.x + 8), frame.x + frame.side - 8),
+              min(max(mid[1], frame.y + 8), frame.y + frame.side - 8))
     _km = vein.length_km if label_km is None else label_km
     labels.add(f"龍 {_km:.1f} км".replace(".", ","), mx, my, size=14, colour="#a8621b", cadence=14)
     return svg, vein
@@ -873,9 +885,11 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         labels.add("明堂", cx + math.cos(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
                    cy - math.sin(math.radians(90 - facing)) * 1450 * plot / (2 * frame.R),
                    size=16, colour="#7d6416", family="Noto Serif CJK SC, serif", cadence=16)
-        _vein_pack = (pack.get("dragon_vein") or {}).get("length_km")
+        _vein_pack = pack.get("dragon_vein") or {}
+        _vein_km = _vein_pack.get("length_km")
         vein_svg, vein = _draw_vein(frame, grid_s, x0, y0, float(grid_s.point_value(x0, y0)), labels,
-                                    label_km=float(_vein_pack) if _vein_pack is not None else None)
+                                    label_km=float(_vein_km) if _vein_km is not None else None,
+                                    path=_vein_pack.get("path"), uid=uid)
         add('<g id="layer-vein">')
         parts.extend(vein_svg)
         add("</g>")
@@ -1006,6 +1020,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         Path(out_svg).parent.mkdir(parents=True, exist_ok=True)
         Path(out_svg).write_text(svg, encoding="utf-8")
     return {"mode": mode, "radius_km": radius_km, "water": water_stats, "flow_arrows": flow_count,
-            "roads": road_count, "buildings": buildings, "vein_km": getattr(vein, "length_km", None),
+            "roads": road_count, "buildings": buildings,
+            "vein_km": (pack.get("dragon_vein") or {}).get("length_km"),
             "paleo": paleo_drawn, "fields": FIELD, "svg_bytes": len(svg.encode()),
             "label_stats": labels.stats(), "out": str(out_svg) if out_svg else None}

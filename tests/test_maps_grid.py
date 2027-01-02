@@ -145,3 +145,26 @@ def test_inset_caption_sums_lengths_by_river_name() -> None:
     root = Path(__file__).resolve().parents[1]
     water = cartography._features(root / "examples" / "giza-khufu", ("water25.geojson", "water.geojson"))
     assert cartography._inset_caption(water) == "Нил"
+
+
+def test_vein_line_on_map_matches_pack_length(tmp_path) -> None:
+    """Ревью #90: линия жилы на карте — путь из пакета, её длина совпадает с подписью (±2 %)."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    out = tmp_path / "map.svg"
+    cartography.render(root / "examples" / "giza-khufu", mode="landscape", radius_km=9.0,
+                       out_svg=out, width=1040)
+    svg = out.read_text(encoding="utf-8")
+    m = re.search(r'<g id="layer-vein">\s*<path d="([^"]+)"', svg)
+    assert m, "нет линии жилы"
+    pts = [(float(a), float(b)) for a, b in re.findall(r"[ML](-?[\d.]+),(-?[\d.]+)", m.group(1))]
+    px = sum(((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5 for (x0, y0), (x1, y1) in zip(pts[:-1], pts[1:]))
+    clip = re.search(r'<clipPath id="plot[^"]*"><rect x="[\d.]+" y="[\d.]+" width="([\d.]+)"', svg)
+    assert clip, "нет рамки карты"
+    plot = float(clip.group(1))
+    km = px * (2 * 9000.0 / plot) / 1000.0
+    label = re.search(r"龍 ([\d,]+) км", svg)
+    assert label, "нет подписи жилы"
+    assert abs(km - float(label.group(1).replace(",", "."))) / 9.0 < 0.02, (km, label.group(1))

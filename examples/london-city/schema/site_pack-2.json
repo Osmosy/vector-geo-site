@@ -287,6 +287,24 @@
           ],
           "title": "Saddles"
         },
+        "path": {
+          "anyOf": [
+            {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
         "alive": {
           "anyOf": [
             {

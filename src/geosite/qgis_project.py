@@ -119,6 +119,15 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
                   {"mountain": sector.get("mountain"), "mid_deg": round(mid, 1),
                    "label": sector.get("mountain") or ""},
                   extent=(label_xy[0], label_xy[1], label_xy[0], label_xy[1]))
+    vein_path = (pack.get("dragon_vein") or {}).get("path") or []
+    if len(vein_path) >= 2:
+        vpts = [tuple(to_xy.transform(plon, plat)) for plon, plat in vein_path]
+        rings.layer("vein", "linestring", {"length_km": float},
+                    description="жила 龍 — путь из пакета (dragon_vein.path)")
+        rings.add("vein", gpkg.wkb_line(vpts),
+                  {"length_km": (pack.get("dragon_vein") or {}).get("length_km")},
+                  extent=(min(p[0] for p in vpts), min(p[1] for p in vpts),
+                          max(p[0] for p in vpts), max(p[1] for p in vpts)))
     rings.write()
     written.append("rings.gpkg")
     specs += [
@@ -129,6 +138,9 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
         LayerSpec("sector_labels", "layers/rings.gpkg|layername=sector_labels", "Подписи гор",
                   "24 горы", "point", "labels.qml"),
     ]
+    if len((pack.get("dragon_vein") or {}).get("path") or []) >= 2:
+        specs.append(LayerSpec("vein", "layers/rings.gpkg|layername=vein", "Жила 龍 (путь пакета)",
+                               "Ось и стороны", "line", "vein.qml"))
 
     # --- Вода -----------------------------------------------------------
     water_path = Path(site_pack_path).parent / (pack.get("files", {}).get("water_geojson") or "")
@@ -476,6 +488,7 @@ def _write_styles(styles_dir: Path) -> list[str]:
         "sides.qml": ("line", None, "120,60,120,200"),
         "sun.qml": ("line", None, "230,150,20,200"),
         "features.qml": ("point", None, "40,120,150,255"),
+        "vein.qml": ("line", None, "200,100,20,220"),
     }
     written = []
     for name, (kind, fill, stroke) in palette.items():
