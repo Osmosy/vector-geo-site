@@ -23,7 +23,7 @@ import numpy as np
 from . import geo, hydronym, tides, worldnames
 
 CACHE_DIR = Path(os.environ.get("GEOSITE_CACHE", Path.home() / ".cache" / "vector-geo-site")) / "osm"
-ALGO_VERSION = "8.9.0"
+ALGO_VERSION = "8.10.0"
 
 USER_AGENT = "vector-geo-site/0.1 (fengshui landform measurement; https://github.com/Osmosy/vector-geo-site)"
 
@@ -1509,6 +1509,11 @@ def measure_feature(feature, *, site_xy: np.ndarray, lat: float, lon: float, crs
             flow_conf = None
             flow_chosen = None
     # русло, не зашедшее в круг 2 км, не приносит и не уносит воду: пару 來水/去水 не пишем
+    if 0.0 < length_2km < 500.0 and in_m and in_m == out_m:
+        # обрывок в круге короче 500 м с одинаковыми горами — течение не измерено
+        in_m = out_m = None
+        flow_conf = None
+        flow_chosen = None
     if length_2km <= 0.0 and kind in ("river", "stream", "canal", "culvert"):
         in_m = out_m = None
         flow_conf = None

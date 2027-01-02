@@ -81,10 +81,10 @@ def _conf_ru(conf: Any) -> str:
 
 
 def _side8(azimuth: float | None) -> str:
-    """Сторона света по азимуту: 0° — север, по часовой."""
-    if azimuth is None:
-        return "—"
-    return SIDE8[int(round((azimuth % 360) / 45.0)) % 8]
+    """Сторона света по азимуту — из geo.side8 (одна функция для карт и отчёта)."""
+    from .. import geo
+
+    return geo.side8(azimuth)
 
 
 def _sector_side(sector: dict) -> str:
@@ -192,7 +192,7 @@ def _sec_object(tb: TextBook, pack: dict) -> str:
                         f'WMM, {_conf_ru(orient.get("declination_confidence"))})')],
         ["Магнитный азимут фасада",
          _num_cell("—" if orient.get("facing_mag_deg") is None else f'{_num(orient.get("facing_mag_deg"))}°')],
-        ["Сетка", _esc(str(site.get("grid_crs") or f'EPSG:{site.get("utm_epsg")}'))],
+        ["Сетка", _grid_label(site)],
         ["Год карты", f'{_esc(year.get("value") or "—")} ({_esc(YEARS_RU.get(str(year.get("source")), year.get("source") or "—"))})'],
         ["Форма точки",
          f'{_esc(point.get("shape") or "—")}, уклон {_num(point.get("slope_deg"))}°, '
@@ -262,11 +262,13 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
         if alive and (vein.get("drop_m") or 0) < VEIN_FLAT_DROP_M:
             note = " Пометка: жила пологая (перепад меньше 100 м на 50 км)."
         parts.append("<h3>3.3. Жила 龍</h3>")
+        saddles = vein.get("saddles")
+        saddles_txt = "сёдел не измеряется" if saddles is None else f"сёдел {saddles}"
         parts.append(
-            '<p>Длина <b class="n">{:}</b>, подъём <b class="n">{:}</b>, изгибов {}, сёдел {}. '
-            'Критерий: длина, перепад, непрерывность, сёдла.{}</p>'.format(
+            '<p>Длина <b class="n">{:}</b>, подъём <b class="n">{:}</b>, изгибов {}, {}. '
+            'Критерий: длина, перепад, непрерывность, изгибы.{}</p>'.format(
                 _num(vein.get("length_km"), 1) + " км", _metre(vein.get("drop_m")),
-                _esc(vein.get("bends", "—")), _esc(vein.get("saddles", "—")), note))
+                _esc(vein.get("bends", "—")), saddles_txt, note))
     point = pack.get("point") or {}
     if point:
         parts.append("<h3>3.4. 穴 — точка</h3>")
@@ -363,7 +365,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
                 if r.get("side_boundary"):
                     side_cell += f' (у границы: {r["side_boundary"]})'
                 rows.append([_esc(side_cell),
-                             _esc(r.get("name") or "без названия"),
+                             _esc(r.get("name_ru") or r.get("name") or "без названия"),
                              _num_cell(height_cell), _esc(source),
                              _num_cell(_metre(r.get("dist_m"))),
                              _num_cell(_num(r.get("angle_deg")) + "°")])
@@ -386,7 +388,7 @@ def _sec_form(tb: TextBook, pack: dict) -> str:
             if host.get("source_ref"):
                 host_src = f' — {_esc(str(host.get("source_ref")))}'
             parts.append(f'<p class="meta">Точка стоит внутри здания '
-                         f'{_esc(host.get("name") or "без названия")} '
+                         f'{_esc(host.get("name_ru") or host.get("name") or "без названия")} '
                          f'(высота {_metre(host.get("height_m"))}{host_src}) — из 砂 исключено.</p>')
         axes_b = block.get("axes") or []
         if any(a.get("buildings") for a in axes_b):
@@ -567,6 +569,21 @@ def _md_lite(text: str) -> str:
     return "".join(out)
 
 
+def _grid_label(site: dict) -> str:
+    """Читаемая строка о сетке; полная запись — в приложении."""
+    crs = str(site.get("grid_crs") or f'EPSG:{site.get("utm_epsg")}')
+    kind = str(site.get("grid_crs_kind") or "")
+    if kind == "aeqd" or (crs.startswith("+proj=aeqd")):
+        return "местная сетка с центром в точке (aeqd)"
+    if kind == "utm" or crs.startswith("EPSG:326") or crs.startswith("EPSG:327"):
+        num = crs.split(":")[1] if ":" in crs else ""
+        zone = ""
+        if num.isdigit():
+            zone = f' {int(num) - 32600} с. ш.' if num.startswith("326") else f' {int(num) - 32700} ю. ш.'
+        return f"UTM{zone} (EPSG:{num})" if num else "UTM"
+    return "UTM" if kind == "utm" else crs
+
+
 def _sec_appendix(tb: TextBook, pack: dict) -> str:
     parts = [f"<p>{tb.or_missing('appendix')}</p>"]
     for name, text in pack.get("_dossier") or []:
@@ -575,6 +592,9 @@ def _sec_appendix(tb: TextBook, pack: dict) -> str:
     rows = [[_esc(k), _esc(str(v))] for k, v in files.items() if not isinstance(v, dict)]
     if rows:
         parts.append(_table(["Файл", "Значение"], rows))
+    site = pack.get("site") or {}
+    crs = str(site.get("grid_crs") or f'EPSG:{site.get("utm_epsg")}')
+    parts.append(_table(["Сетка координат (полная запись)"], [[_esc(crs)]]))
     return "".join(parts)
 
 

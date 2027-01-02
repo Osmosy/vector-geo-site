@@ -151,7 +151,7 @@ class DragonVein(BaseModel):
     length_km: float
     drop_m: float
     bends: int
-    saddles: int
+    saddles: int | None
     alive: bool | None = None
 
 

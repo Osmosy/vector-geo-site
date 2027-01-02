@@ -865,9 +865,10 @@ def test_dock_channel_links_to_area_and_gets_low():
     line = next(m for m in metrics if m.geom == "line")
     assert area.kind == "dock"
     assert line.dock_channel_of == area.id, (line.dock_channel_of, area.id)
-    assert line.in_mountain == line.out_mountain
+    # ревью #90: в круге меньше 500 м и обе горы совпали — течение не определено, а не «низкая»
+    assert line.in_mountain is None and line.out_mountain is None
+    assert line.flow_confidence is None and line.flow_chosen is None
     assert line.same_mountain_reason, line.same_mountain_reason
-    assert line.flow_confidence == "low", line.flow_confidence
 
 
 def test_far_course_has_no_entry_and_exit_mountains():

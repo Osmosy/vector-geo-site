@@ -277,8 +277,15 @@
           "type": "integer"
         },
         "saddles": {
-          "title": "Saddles",
-          "type": "integer"
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Saddles"
         },
         "alive": {
           "anyOf": [

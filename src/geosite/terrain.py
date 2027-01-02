@@ -13,7 +13,7 @@ import numpy as np
 from . import geo
 from .dem import DemGrid, gradient, smooth
 
-ALGO_VERSION = "3.5.0"
+ALGO_VERSION = "3.6.0"
 
 EYE_M = 2.0          # высота глаз для угла горизонта
 RINGS_KM = [(0.0, 0.5), (0.5, 2.0), (2.0, 8.0), (8.0, 50.0)]
@@ -163,7 +163,7 @@ class VeinResult:
     length_km: float
     drop_m: float
     bends: int
-    saddles: int
+    saddles: int | None
     peak_xy: tuple[float, float] | None
     peak_elev: float
     path: list[tuple[float, float]]
@@ -225,7 +225,7 @@ def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
     peak_z = grid.point_value(*path[-1])
     return VeinResult(round(total_len / 1000.0, 2),
                       round(float(peak_z - z0), 1) if not math.isnan(peak_z) else 0.0,
-                      bends, 0, (path[-1][0], path[-1][1]),
+                      bends, None, (path[-1][0], path[-1][1]),
                       round(float(peak_z), 1) if not math.isnan(peak_z) else 0.0, path)
 
 
