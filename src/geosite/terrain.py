@@ -13,7 +13,7 @@ import numpy as np
 from . import geo
 from .dem import DemGrid, gradient, smooth
 
-ALGO_VERSION = "3.7.0"
+ALGO_VERSION = "3.8.0"
 
 EYE_M = 2.0          # высота глаз для угла горизонта
 RINGS_KM = [(0.0, 0.5), (0.5, 2.0), (2.0, 8.0), (8.0, 50.0)]
@@ -188,6 +188,9 @@ def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
     Раньше на пологом склоне разрешались «плоские» шаги, путь уходил вниз на полметра,
     счётчик сбрасывался и жила наматывала 50 км по кругу (ложные изгибы, «живой дракон»).
     Длина считается по фактическим шагам, изгибы — с гистерезисом 60°.
+    Выбранный дальний шаг (2 км) дробим по 500 м вдоль того же луча и берём самую высокую
+    точку луча: иначе путь перелетает вершину и разворачивается назад (Лондон: 9,5 вместо
+    8,5 км, ревью #94).
     """
     path = [(x0, y0)]
     x, y, z_prev = x0, y0, z0
@@ -217,15 +220,30 @@ def dragon_vein(grid: DemGrid, x0: float, y0: float, z0: float, *,
         if best is None:
             break                                  # выше некуда (или всё пройдено) — вершина
         dx, dy, z_new, step, nx, ny = best
-        direction = geo.azimuth_xy(dx, dy, geo.offset_for_grid(grid, x0, y0))
+        if step > min(steps_m):
+            # дробим луч: из 2000 м берём ту точку через 500 м, где выше (вершина может
+            # быть на 1500 м; без этого жила перелетает и разворачивается назад)
+            n_sub = int(round(step / min(steps_m)))
+            z_best, x_best, y_best = z_new, nx, ny
+            for k in range(1, n_sub):
+                sx, sy = x + dx * k / n_sub, y + dy * k / n_sub
+                if _cell(sx, sy) in visited:
+                    continue
+                zz = grid.point_value(sx, sy)
+                if math.isnan(zz) or zz < z_prev + min_climb_m:
+                    continue
+                if zz > z_best + 1e-6:
+                    z_best, x_best, y_best = zz, sx, sy
+            z_new, nx, ny = z_best, x_best, y_best
+        direction = geo.azimuth_xy(nx - x, ny - y, geo.offset_for_grid(grid, x0, y0))
         if prev_dir is not None:
             turn_accum += geo.angle_distance(direction, prev_dir)
             if turn_accum >= 60.0:
                 bends += 1
                 turn_accum = 0.0
         prev_dir = direction
+        total_len += math.hypot(nx - x, ny - y)
         x, y, z_prev = nx, ny, z_new
-        total_len += step
         path.append((x, y))
         visited.add(_cell(x, y))
         if total_len > max_km * 1000:

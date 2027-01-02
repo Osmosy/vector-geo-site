@@ -112,6 +112,22 @@ def test_dragon_vein_on_gentle_cone_goes_straight_to_peak():
     assert math.hypot(px - peak_x, py - peak_y) < 1000
 
 
+def test_dragon_vein_does_not_overshoot_and_turn_back():
+    """Ревью #94: вершина на 1500 м — шаг 2 км не перелетает её (Лондон: 8,5, не 9,5 км)."""
+    res, n = 100.0, 401
+    cx, cy = n * res / 2, n * res / 2
+    px, py = cx + 1500, cy
+    g = grid_from_height(lambda x, y: 100 + 80 * np.exp(-((x - px) ** 2 + (y - py) ** 2) / (2 * 700 ** 2))
+                         + 0.002 * (x - cx), n=n, res=res)
+    z0 = g.point_value(cx, cy)
+    vein = terrain.dragon_vein(g, cx, cy, z0, max_km=30)
+    ex, ey = vein.path[-1]
+    assert abs(ex - px) < 60 and abs(ey - py) < 60, vein.path
+    assert abs(vein.length_km - 1.5) < 0.08, vein.length_km
+    # без дробления было бы 2 км на север-восток и 0,5 назад (2,5 км) — см. историю
+    assert vein.length_km < 1.8
+
+
 def test_dragon_vein_does_not_wander_on_flat():
     g = flat_grid(50.0, n=201, res=100.0)
     vein = terrain.dragon_vein(g, 10_000, 10_000, 50.0, max_km=10)
