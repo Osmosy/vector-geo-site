@@ -42,6 +42,16 @@ def mountain_from_range_deg(lo: float, hi: float) -> str:
     return mountain_name((lo + width / 2.0) % 360.0)
 
 
+SIDE8_RU = ("С", "СВ", "В", "ЮВ", "Ю", "ЮЗ", "З", "СЗ")
+
+
+def side8(azimuth: float | None) -> str:
+    """Сторона света по азимуту: 0° — север, по часовой (одна функция для карт и отчёта)."""
+    if azimuth is None:
+        return "—"
+    return SIDE8_RU[int(round((float(azimuth) % 360) / 45.0)) % 8]
+
+
 def mountain_center(name: str) -> float:
     """Азимут центра сектора горы; для 子 — 0°, а не 180°."""
     return normalize_deg(MOUNTAINS.index(name) * SECTOR_DEG)

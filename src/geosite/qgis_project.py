@@ -43,12 +43,10 @@ class LayerSpec:
 
 
 def _crs_of(pack: dict) -> CRS:
-    epsg = (pack.get("site") or {}).get("utm_epsg")
-    if epsg:
-        return CRS.from_epsg(int(epsg))
-    lat = float((pack.get("site") or {}).get("lat", 0.0))
-    lon = float((pack.get("site") or {}).get("lon", 0.0))
-    return CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m +no_defs")
+    """Та же сетка, что у рельефа и карт: site.grid_crs (aeqd у Лондона, UTM у Гизы)."""
+    from . import gridframe
+
+    return CRS.from_user_input(gridframe.grid_crs(pack))
 
 
 def _lonlat_transform(pack: dict) -> tuple[CRS, Transformer]:
@@ -62,9 +60,11 @@ def _circumference(cx: float, cy: float, radius_m: float, steps: int = 180):
     return [(cx + radius_m * math.cos(a), cy + radius_m * math.sin(a)) for a in angles]
 
 
-def _azimuth_point(cx: float, cy: float, azimuth_deg: float, distance_m: float):
-    # азимут от севера по часовой стрелке; ось Y — север
-    rad = math.radians(azimuth_deg)
+def _azimuth_point(cx: float, cy: float, azimuth_deg: float, distance_m: float, *,
+                   conv: float = 0.0):
+    # азимут от севера по часовой стрелке; ось Y — север. В UTM сетка повёрнута на
+    # сходимость меридианов: из истинного азимута её вычитаем (ревью #88, п. 3)
+    rad = math.radians(azimuth_deg - conv)
     return cx + distance_m * math.sin(rad), cy + distance_m * math.cos(rad)
 
 
@@ -74,6 +74,11 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
     site = pack.get("site") or {}
     lat, lon = float(site.get("lat", 0.0)), float(site.get("lon", 0.0))
     crs, to_xy = _lonlat_transform(pack)
+    from . import gridframe
+
+    # код зоны надёжнее proj-строки: без EPSG is_utm() мог не узнать UTM и γ молча стала бы 0
+    _epsg = crs.to_epsg()
+    conv = gridframe.convergence_deg(lat, lon, f"EPSG:{_epsg}" if _epsg else "EPSG:4326")
     cx, cy = to_xy.transform(lon, lat)
     out_dir = Path(out_dir)
     layers_dir = out_dir / "layers"
@@ -104,12 +109,12 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
                          description="подписи 24 гор на внешнем кольце")
     for sector in sectors:
         mid = _sector_mid(sector)
-        end = _azimuth_point(cx, cy, mid, RING_RADII_M[-1])
+        end = _azimuth_point(cx, cy, mid, RING_RADII_M[-1], conv=conv)
         rings.add("sectors", gpkg.wkb_line([(cx, cy), end]),
                   {"mountain": sector.get("mountain"), "from_deg": sector.get("from_deg"),
                    "to_deg": sector.get("to_deg"), "mid_deg": round(mid, 1)},
                   extent=(min(cx, end[0]), min(cy, end[1]), max(cx, end[0]), max(cy, end[1])))
-        label_xy = _azimuth_point(cx, cy, mid, RING_RADII_M[-1] * 1.04)
+        label_xy = _azimuth_point(cx, cy, mid, RING_RADII_M[-1] * 1.04, conv=conv)
         rings.add("sector_labels", gpkg.wkb_point(*label_xy),
                   {"mountain": sector.get("mountain"), "mid_deg": round(mid, 1),
                    "label": sector.get("mountain") or ""},
@@ -159,7 +164,7 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
     else:
         for side, delta in (("front", 0.0), ("back", 180.0), ("left", -90.0), ("right", 90.0)):
             azimuth = (float(facing) + delta) % 360.0
-            end = _azimuth_point(cx, cy, azimuth, RING_RADII_M[1])
+            end = _azimuth_point(cx, cy, azimuth, RING_RADII_M[1], conv=conv)
             axis.add("sides", gpkg.wkb_line([(cx, cy), end]),
                      {"side": side, "azimuth_deg": round(azimuth, 1), "length_km": 2.0},
                      extent=(min(cx, end[0]), min(cy, end[1]), max(cx, end[0]), max(cy, end[1])))
@@ -181,7 +186,7 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
         azimuth = noon.get("azimuth_deg")
         if azimuth is None:
             continue
-        end = _azimuth_point(cx, cy, float(azimuth), RING_RADII_M[1])
+        end = _azimuth_point(cx, cy, float(azimuth), RING_RADII_M[1], conv=conv)
         sun.add("noons", gpkg.wkb_line([(cx, cy), end]),
                 {"event": noon.get("event"), "date": noon.get("date"),
                  "azimuth_deg": float(azimuth),
@@ -348,6 +353,12 @@ def _attr(meta: dict) -> dict:
 def _write_features(pack: dict, layers_dir: Path, crs: CRS, cx: float, cy: float,
                     to_xy: Transformer) -> LayerSpec | None:
     """Особые точки: ближайшая вода каждого вида и море, если оно есть."""
+    from . import gridframe
+
+    _site = pack.get("site") or {}
+    _epsg = crs.to_epsg()
+    conv = gridframe.convergence_deg(float(_site.get("lat", 0.0)), float(_site.get("lon", 0.0)),
+                                     f"EPSG:{_epsg}" if _epsg else "EPSG:4326")
     water = pack.get("water") or []
     if not water:
         return None
@@ -366,7 +377,7 @@ def _write_features(pack: dict, layers_dir: Path, crs: CRS, cx: float, cy: float
         if nearest is None or azimuth is None:
             continue
         seen.add(kind)
-        x, y = _azimuth_point(cx, cy, float(azimuth), float(nearest))
+        x, y = _azimuth_point(cx, cy, float(azimuth), float(nearest), conv=conv)
         gp.add("features", gpkg.wkb_point(x, y),
                {"kind": kind, "name": item.get("name"), "nearest_m": float(nearest),
                 "mountain": item.get("nearest_mountain"), "role": "nearest_water"},

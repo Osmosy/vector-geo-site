@@ -18,8 +18,13 @@ GIZA = Path(__file__).resolve().parents[1] / "out" / "giza-khufu-north"
 
 
 def test_side_covers_all_24_mountains() -> None:
-    assert set(cartography.SIDE) == set(geo.MOUNTAINS)
-    assert len(cartography.SIDE) == 24
+    """Сторона света — из geo.side8 по середине сектора: по 3 горы на сторону (ревью #88)."""
+    sides = {name: geo.side8(geo.mountain_center(name)) for name in geo.MOUNTAINS}
+    assert len(sides) == 24
+    assert set(sides.values()) <= set(geo.SIDE8_RU)
+    from collections import Counter
+
+    assert Counter(sides.values()) == {s: 3 for s in geo.SIDE8_RU}
 
 
 def test_field_map_names_pack_fields() -> None:
