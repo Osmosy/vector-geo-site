@@ -809,9 +809,8 @@
   }
  },
  "sea": {
-  "present": null,
-  "confidence": "low",
-  "note": "признаки моря не получены (нет --coast-wide-file): «не смотрели» не равно «моря нет»",
+  "present": false,
+  "confidence": "medium",
   "radius_km": 8.0,
   "deprecated_sea_in_ring": false
  },
@@ -1912,7 +1911,7 @@
   "dem_resolution_m": 30.0,
   "dem_confidence": "medium",
   "warnings": [
-   "море: признаки не получены полностью (нет --coast-wide-file) — ответ будет неполным: «не смотрели» не равно «моря нет» (W2/E-041, E-045)",
+   "берег 15 км: ответ есть, но береговой линии в нём нет — расстояние не измерено",
    "water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (осушка); причина записана, уверенность low",
    "water.flow: low — конфликт OSM и рельефа у osm-#7833362-river",
    "water_share — по полигонам OSM (water=*, natural=water); река, нарисованная осевой, в долю не входит, её длина — sector.water_km",

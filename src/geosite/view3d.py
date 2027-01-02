@@ -939,13 +939,27 @@ border:1px solid #c9bda8;white-space:nowrap;}}
   map.on("error", (e) => errors.push(String(e && e.error ? e.error.message : e)));
   const scaleOf = {{k: 1}};
   let bldGeo = null;
-  let hiddenInfo = {{total: 0, shown: 0}};
+  let hiddenInfo = {{total: 0, shown: 0, all: false}};
   const setNote = () => {{
-    document.getElementById("note").textContent = hiddenInfo.total > hiddenInfo.shown
-      ? `Показано ${{hiddenInfo.shown}} из ${{hiddenInfo.total}} домов: ближние 500 м и самые высокие. Остальные — по кнопке.`
-      : (hiddenInfo.total ? `Показаны все дома: ${{hiddenInfo.total}}.` : "Домов в пакете нет.");
-    document.getElementById("foot-note").textContent = hiddenInfo.total > hiddenInfo.shown
-      ? `домов показано ${{hiddenInfo.shown}} из ${{hiddenInfo.total}}` : "";
+    const n = hiddenInfo.shown, total = hiddenInfo.total;
+    let txt;
+    if (!total) txt = "Домов в пакете нет.";
+    else if (hiddenInfo.all) txt = `Показаны все дома: в кадре ${{n}} из ${{total}}.`;
+    else if (n < total) txt = `Показано ${{n}} из ${{total}} домов: ближние 500 м и самые высокие. Остальные — по кнопке.`;
+    else txt = `Показаны все дома: ${{total}}.`;
+    document.getElementById("note").textContent = txt;
+    document.getElementById("foot-note").textContent = total ? `домов показано ${{n}} из ${{total}}` : "";
+  }};
+  // «показано» — то, что действительно нарисовано (ревью #94: фильтр !get прятал дома,
+  // а счётчик считал данные)
+  const updateRendered = () => {{
+    if (!map || !map.getLayer("buildings-flat")) return;
+    const layers = ["buildings-flat", "buildings-extrude", "roof-steps"].filter(id => map.getLayer(id));
+    const fs = map.queryRenderedFeatures({{layers}});
+    const ids = new Set();
+    for (const f of fs) if (f.properties && f.properties.osm_id) ids.add(f.properties.osm_id);
+    hiddenInfo.shown = ids.size;
+    setNote();
   }};
   const rescaleBuildings = () => {{
     if (!bldGeo) return;
@@ -1042,9 +1056,9 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       hiddenInfo.total = bldGeo.features.length;
       hiddenInfo.shown = LAYERS.shown;
       addSrc("buildings", bldGeo);
-      const shownFilter = ["any", ["get", "near"], ["get", "tall"]];
+      const shownFilter = ["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]];
       rescaleBuildings();
-      const notPyramid = ["!", ["get", "pyramidal"]];
+      const notPyramid = ["!", ["has", "pyramidal"]];
       map.addLayer({{id: "buildings-flat", type: "fill", source: "buildings",
         filter: ["all", shownFilter, notPyramid, ["!", ["has", "top_k"]]],
         paint: {{"fill-color": "#d9cfc0", "fill-opacity": 0.85, "fill-outline-color": "#8f8371"}}}});
@@ -1148,19 +1162,36 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     map.easeTo({{pitch: 0, bearing: 0, duration: 600}});
   }});
   document.getElementById("showmarks").addEventListener("click", () => {{
-    const ms = (LAYERS.labels || []);
+    const ms = (LAYERS.labels || []).filter(m => m.kind === "mountain" || m.kind === "guard");
     if (!ms.length) return;
     const lons = ms.map(m => m.lon), lats = ms.map(m => m.lat);
+    const panel = document.getElementById("panel");
+    // панель слева не должна закрывать 青龍 и 朱雀: +140 — половина ширины подписи
+    const left = panel && !panel.classList.contains("closed")
+      ? (panel.offsetWidth + 140) : 40;
+    // maxBounds (края вшитых тайлов) не даёт сдвинуть центр вправо — на время подбора
+    // вида снимаем его и возвращаем расширенным на показанный прямоугольник
+    map.setMaxBounds(null);
     map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
-                  {{padding: 40, duration: 600}});
+                  {{padding: {{top: 40, right: 40, bottom: 40, left}}, duration: 600}});
+    map.once("moveend", () => {{
+      try {{
+        const b = map.getBounds();
+        map.setMaxBounds([
+          [Math.min(BOUNDS[0], b.getWest()), Math.min(BOUNDS[1], b.getSouth())],
+          [Math.max(BOUNDS[2], b.getEast()), Math.max(BOUNDS[3], b.getNorth())]]);
+      }} catch (e) {{ errors.push(String(e)); }}
+    }});
   }});
+  map.on("idle", updateRendered);
+  map.on("moveend", updateRendered);
   document.getElementById("showall").addEventListener("click", () => {{
     if (!map.getSource("buildings")) return;
     for (const id of ["buildings-flat", "buildings-extrude"]) {{
-      if (map.getLayer(id)) map.setFilter(id, ["!", ["get", "pyramidal"]]);
+      if (map.getLayer(id)) map.setFilter(id, ["!", ["has", "pyramidal"]]);
     }}
-    hiddenInfo.shown = hiddenInfo.total;
-    setNote();
+    hiddenInfo.all = true;
+    setTimeout(updateRendered, 250);
   }});
   const distM = (lat1, lon1, lat2, lon2) => {{
     const R = 6371008.8, p1 = lat1 * Math.PI / 180, p2 = lat2 * Math.PI / 180;
@@ -1232,9 +1263,14 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         rel = map.queryTerrainElevation([POINT.lon, POINT.lat]);
         abs = (rel === null || rel === undefined) ? null : rel + map.transform.elevation;
       }} catch (e) {{ errors.push(String(e)); }}
+      updateRendered();
+      const perLayer = {{}};
+      for (const id of ["buildings-flat", "buildings-extrude", "roof-steps"]) {{
+        if (map.getLayer(id)) perLayer[id] = map.queryRenderedFeatures({{layers: [id]}}).length;
+      }}
       show({{ok: errors.length === 0 && ready, errors, elev_rel: rel, elev_abs: abs,
              terrain: map.getTerrain() ? map.getTerrain().exaggeration : null,
-             buildings: hiddenInfo, vein_km: LAYERS.vein_km, edge_tiles: edgeMisses,
+             buildings: hiddenInfo, rendered_layers: perLayer, vein_km: LAYERS.vein_km, edge_tiles: edgeMisses,
              flattened: LAYERS.flattened,
              roofs: roofsGeo ? {{features: roofsGeo.features.length,
                                  pyramids: roofsGeo.features.filter(f => f.properties.roof_shape === "pyramidal"

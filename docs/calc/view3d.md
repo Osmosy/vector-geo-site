@@ -211,3 +211,25 @@ Firefox и Safari на этой машине не проверены (Firefox в
   `fill-extrusion-vertical-gradient: false`; подписи высот горизонталей — HTML-маркеры
   (без `glyphs`).
 - Примеры пересобраны: `terrain 3.7.0`, `pack 2.23.0`.
+
+
+## Ревью #94, второй заход: дома, море, панель
+
+- **Дома вернулись.** `["!", ["get", "pyramidal"]]` MapLibre считает ошибкой у домов без
+  этого поля и прячет их; заменено на `["!", ["has", "pyramidal"]]` в `buildings-flat`,
+  `buildings-extrude` и кнопке «Показать все дома». Заодно `shownFilter`:
+  `["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]]` — прежний
+  `["get", "near"]` тоже ломался на отсутствующем поле. Проверка в Chrome
+  (queryRenderedFeatures): Гиза — `buildings-flat` 36, `buildings-extrude` 28,
+  `roof-steps` 241; Лондон — 215 / 333 / 303 (до правки было 0 / 0 / 241 и 0 / 0 / 303).
+  `rendered_layers` и число «показано» в состоянии и подписи берутся из
+  `queryRenderedFeatures` (уникальные `osm_id`), а не из данных; число обновляется на
+  `idle`/`moveend`. Гиза: «Показано 72 из 582» при 72 нарисованных; Лондон — 562 из 12609.
+- **Море Лондона.** Пересборка без `--coast-wide-file` снова давала `sea.present: null`;
+  точные команды трёх примеров теперь в `scripts/rebuild_examples.sh` (pack с
+  `--osm-file` и `--coast-wide-file` для Лондона и компаса, затем profile и buildings).
+  Скрипт сверяет снимок пакета до/после (`scripts/rebuild_guard.py`) и останавливается
+  при неожиданном изменении или `sea.present: null`; сейчас: Гиза/Лондон/компас —
+  `sea.present: false, confidence: medium`, вода 18/47/47, домов 582/12609/12609.
+- **«Все горы и стражи».** `fitBounds` получает `padding.left = ширина панели + 70`,
+  если панель раскрыта: 青龍 и 朱雀 больше не под панелью.

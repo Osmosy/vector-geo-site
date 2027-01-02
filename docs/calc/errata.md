@@ -968,3 +968,17 @@ canal|drain|ditch)$"]`), а `parse_features` переносит имя и `names
 - Версии: `terrain 3.7.0`, `pack 2.23.0`; три примера пересобраны.
 - Тест: `tests/test_terrain.py::test_spirit_azimuth_points_to_hill` (холм в 30° от оси —
   `azimuth_deg` 30°±3, не 0°), `tests/test_view3d.py::test_mountains_guards_contours_paleo`.
+
+## E-060. Море Лондона снова «неизвестно» после ручной пересборки
+
+- Где: процесс пересборки примеров, не код расчёта. `geosite pack` для Лондона без
+  `--coast-wide-file` пишет `sea.present: null` («не смотрели»); так случилось второй раз
+  (первый раз — ранее в этом журнале, см. записи о флагах морей; забыт также `--osm-file` для площадей-relation.)
+- Стало: `scripts/rebuild_examples.sh` — единственные команды сборки трёх примеров
+  (Гиза; Лондон и Лондон-компас с `--osm-file fixtures/osm-water.json.gz` и
+  `--coast-wide-file fixtures/coast-wide.json.gz`), затем `profile` и `buildings`; перед и
+  после — снимок пакета (`scripts/rebuild_guard.py`), останов при неожиданном изменении,
+  при `sea.present: null` или отсутствии `built_forms`; `geosite validate` всех трёх.
+- Проверка: `bash scripts/rebuild_examples.sh` → «готово: три примера пересобраны и
+  проверены», море `false/medium`, вода 18/47/47, домов 582/12609/12609.
+- Версии расчёта не менялись (данные восстановлены флагами).

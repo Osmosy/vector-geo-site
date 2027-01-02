@@ -68,6 +68,11 @@ def test_click_and_fallback_rules_in_page(giza_page) -> None:
     assert 'id="fallback"' in html and "<svg" in html
     assert "queryTerrainElevation" in html and "map.transform.elevation" in html
     assert "сектор" in html and "азимут" in html
+    # ревью #94: фильтр не должен прятать дома без поля pyramidal (get вместо has)
+    assert html.count('["!", ["has", "pyramidal"]]') >= 2
+    assert '["any", ["==", ["get", "near"], true], ["==", ["get", "tall"], true]]' in html
+    assert "queryRenderedFeatures" in html and "rendered_layers" in html
+    assert 'fill-extrusion-vertical-gradient": false' in html
     # ревью #93: основание 0, верх = h × k (бугор убран из тайлов, а не из дома)
     assert "p.base_k = 0" in html
     assert "p.top_k = p.h * k" in html
