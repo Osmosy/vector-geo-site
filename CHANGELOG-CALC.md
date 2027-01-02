@@ -1240,3 +1240,12 @@ E-047: река в OSM часто разрезана на куски без `nam
 - Дом ближе 2° к границе сторон — «у границы: тыл / лев» (Хефрен 224,4° — тыл).
 - Строка «Сетка» в отчёте показывает `grid_crs`.
 - Карты и qgis_project — issue #86 (PR 4).
+
+## view3d — проба В1
+
+- `scripts/probe_view3d.py`: один HTML без сервера и интернета; MapLibre GL JS 4.7.1
+  (BSD-3, `src/geosite/view3d_assets/`), тайлы Terrain RGB вшиты base64 (z13, 9 тайлов на
+  радиус 3 км), worker из blob, `addProtocol("probe")`.
+- Chrome headless: `ok:true`, ошибок нет, `resources: []`, рельеф отрисован.
+- Firefox headless не создаёт WebGL (проверка в обычном окне); Safari на Linux нет.
+- `docs/calc/view3d.md`.
