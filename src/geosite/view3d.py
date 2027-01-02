@@ -28,7 +28,7 @@ from .cartography import _png_rgba
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = Path(__file__).resolve().parent / "view3d_assets"
 ZOOM = 13
-VIEW_VERSION = "1.0.0"   # не входит в pack.ALGO: страница строится из пакета, пакет её не знает
+VIEW_VERSION = "1.1.0"   # не входит в pack.ALGO: страница строится из пакета, пакет её не знает
 MAX_BYTES = 10 * 1024 * 1024
 NEAR_M = 500.0
 TALLEST = 60
@@ -171,6 +171,41 @@ def _iter_polygons(geom: dict):
         yield from geom["coordinates"]
 
 
+def _pyramid_steps(geom: dict, *, wall_h: float, roof_h: float, base_props: dict,
+                   n_steps: int = 24) -> list[dict]:
+    """Ступени пирамидальной крыши: n слоёв, каждый следующий контур меньше к центру.
+
+    Низ дома — стены до wall_h, верх — скат roof_h слоями; последний слой сходится почти
+    в точку (1/n), общая высота wall_h + roof_h = h. Форма из OSM `roof:shape=pyramidal`
+    и `roof:height`; для не-пирамидальных крыш не вызывается.
+    """
+    out: list[dict] = []
+    for poly in _iter_polygons(geom):
+        ring = _ring_points(poly[0])
+        if len(ring) < 4:
+            continue
+        pts = ring[:-1] if ring[0] == ring[-1] else ring
+        cx = sum(p[0] for p in pts) / len(pts)
+        cy = sum(p[1] for p in pts) / len(pts)
+        if wall_h > 0.01:
+            out.append({"type": "Feature",
+                        "geometry": {"type": "Polygon", "coordinates": [[list(p) for p in ring]]},
+                        "properties": {**base_props, "base": 0.0, "top": round(wall_h, 2)}})
+        for i in range(n_steps):
+            f0, f1 = i / n_steps, (i + 1) / n_steps
+            sm = 1.0 - (f0 + f1) / 2.0          # середина слоя — почти точка наверху
+            scaled = [[round(cx + (x - cx) * sm, 6), round(cy + (y - cy) * sm, 6)] for x, y in pts]
+            scaled.append(scaled[0])
+            out.append({"type": "Feature",
+                        "geometry": {"type": "Polygon", "coordinates": [scaled]},
+                        "properties": {**base_props, "base": round(wall_h + roof_h * f0, 2),
+                                       "top": round(wall_h + roof_h * f1, 2)}})
+    return out
+
+
+FLATTEN_THRESHOLD_M = 6.0
+
+
 def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_m: float) -> dict:
     from .buildings import _ground_around
 
@@ -220,7 +255,7 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
                         flow_feats.append(arrow)
 
     # ── здания: высота из buildings.geojson; руины — тонкий контур из near.geojson ──
-    bld_feats, ruin_feats = [], []
+    bld_feats, ruin_feats, roof_feats = [], [], []
     host = (pack.get("built_forms") or {}).get("host_building") or {}
     bg_path = pack_dir / "buildings.geojson"
     near_marked: list[tuple[dict, float]] = []
@@ -245,12 +280,17 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             g = _ground_around(grid, ring_utm, float(grid.transform.a))
             ground = float(g) if g is not None else _ground_at(grid, to_grid, cx, cy)
             dem_center = _ground_at(grid, to_grid, cx, cy)
+            roof_shape = props.get("roof:shape")
+            roof_h = None
+            if props.get("roof:height") not in (None, ""):
+                try:
+                    roof_h = float(props["roof:height"])
+                except (TypeError, ValueError):
+                    roof_h = None
             note = None
-            if props.get("historic") == "tomb":
-                # формы пирамид в OSM и досье нет: коробка честнее выдуманных слоёв
-                # в сыром OSM roof:shape=pyramidal (у всех трёх), building:part нет;
-                # ступени из roof:shape — следующим PR
-                note = "форма условная (в OSM roof:shape=pyramidal; ступени — следующим PR)"
+            if props.get("historic") == "tomb" and roof_shape != "pyramidal":
+                # формы нет ни в roof:shape, ни в досье — коробка с честной пометкой
+                note = "форма условная"
             dossier_h = None
             if host and host.get("osm_id") == props.get("osm_id") and host.get("height_m") is not None \
                     and h is not None and abs(float(host["height_m"]) - float(h)) > 0.05:
@@ -260,16 +300,44 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
                 return [round(x, 5) for x in c] if isinstance(c, (list, tuple)) and c and isinstance(c[0], (int, float)) \
                     else [_rnd(x) for x in c]
 
+            # компактно: пустые поля не пишем (12 609 домов × null = сотни КБ)
+            bp: dict = {"osm_id": props.get("osm_id"), "h": (float(h) if h is not None else None),
+                        "d": round(dist)}
+            name = props.get("name_ru") or props.get("name")
+            if name:
+                bp["name"] = name
+            if props.get("class"):
+                bp["cls"] = props.get("class")
+            if props.get("height_source"):
+                bp["src"] = props.get("height_source")
+            if dossier_h is not None:
+                bp["dossier_h"] = dossier_h
+            if note:
+                bp["note"] = note
+            if roof_shape == "pyramidal":
+                bp["roof_shape"] = "pyramidal"
+            if (dem_center - ground) > FLATTEN_THRESHOLD_M and h is not None:
+                bp["ground_m"] = round(ground, 1)
+                bp["dem_center_m"] = round(dem_center, 1)
             feat = {"type": "Feature", "geometry": {"type": geom["type"], "coordinates": _rnd(geom["coordinates"])},
-                    "properties": {"osm_id": props.get("osm_id"), "name": props.get("name_ru") or props.get("name"),
-                                   "cls": props.get("class"), "h": (float(h) if h is not None else None),
-                                   "src": props.get("height_source"),
-                                   "ground_m": round(ground, 1), "dem_center_m": round(dem_center, 1),
-                                   "dossier_h": dossier_h, "note": note, "d": round(dist)}}
+                    "properties": bp}
+            if roof_shape == "pyramidal" and h is not None:
+                hh = float(h)
+                rh = roof_h if (roof_h is not None and 0 < roof_h <= hh) else hh
+                wall_h = max(0.0, hh - rh)
+                feat["properties"].update({"pyramidal": True, "wall_h": round(wall_h, 2),
+                                           "roof_h": round(rh, 2)})
+                # в ступенях только то, что нужно для отрисовки/поиска; остальное — по osm_id
+                base_props = {"osm_id": feat["properties"].get("osm_id"),
+                              "h": feat["properties"].get("h"),
+                              "roof_shape": "pyramidal"}
+                roof_feats.extend(_pyramid_steps(feat["geometry"], wall_h=wall_h, roof_h=rh,
+                                                 base_props=base_props))
             near_marked.append((feat, dist))
         near_marked.sort(key=lambda x: x[1])
         for i, (feat, dist) in enumerate(near_marked):
-            feat["properties"]["near"] = dist <= NEAR_M
+            if dist <= NEAR_M:
+                feat["properties"]["near"] = True
         with_h = sorted([f for f, _ in near_marked if f["properties"]["h"]],
                         key=lambda f: -f["properties"]["h"])[:TALLEST]
         for f in with_h:
@@ -316,6 +384,60 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
         az = geo.mountain_center(name) if name in geo.MOUNTAINS else None
         sectors.append({"name": name, "az": az, "side": geo.side8(az)})
 
+    # ── 24 горы и четыре стража: подписи со стороной света ──
+    def _ll(az: float, dist_m: float):
+        a = math.radians(az)
+        return (round(lon0 + dist_m * math.sin(a) / (111_320.0 * math.cos(math.radians(lat0))), 6),
+                round(lat0 + dist_m * math.cos(a) / 110_540.0, 6))
+    labels: list[dict] = []
+    for sec in sectors:
+        if sec.get("az") is None:
+            continue
+        lon, lat = _ll(float(sec["az"]), 2800.0)
+        labels.append({"kind": "mountain", "text": f"{sec['name']} ({sec['side']})",
+                       "lon": lon, "lat": lat})
+    spirits = pack.get("four_spirits") or {}
+    for key, name, rel in (("back", "玄武", 180.0), ("front", "朱雀", 0.0),
+                           ("left", "青龍", -90.0), ("right", "白虎", 90.0)):
+        it = spirits.get(key) or {}
+        if it.get("rel_elev_m") is None and it.get("dist_km") is None:
+            continue
+        bearing = (facing + rel) % 360.0
+        dist_km = it.get("dist_km")
+        if it.get("rel_elev_m") is None or dist_km is None:
+            continue
+        lon, lat = _ll(bearing, float(dist_km) * 1000.0)
+        elev = float(it["rel_elev_m"])
+        sign = "+" if elev >= 0 else "−"
+        labels.append({"kind": "guard", "text": f"{name} ({geo.side8(bearing)}) · "
+                       f"{str(dist_km).replace('.', ',')} км · {sign}{abs(elev):.1f} м".replace(".", ","),
+                       "lon": lon, "lat": lat})
+
+    # ── горизонтали из DTM и палеорусло из paleo.geojson ──
+    contour_feats = _contour_features(grid, to_grid, lat0, lon0, radius_m)
+    paleo_feats: list[dict] = []
+    pg_path = pack_dir / "paleo.geojson"
+    if pg_path.exists():
+        try:
+            pg = json.loads(pg_path.read_text(encoding="utf-8"))
+        except Exception:                                  # noqa: BLE001
+            pg = {}
+        for f in pg.get("features") or []:
+            pr = f.get("properties") or {}
+            if pr.get("kind") not in ("paleochannel", "palaeochannel", "paleoriver"):
+                continue
+            geom = f.get("geometry") or {}
+            if geom.get("type") != "LineString":
+                continue
+            pts = _ring_points(geom["coordinates"])
+            if not any(inside(lon, lat) for lon, lat in pts):
+                continue
+            paleo_feats.append({"type": "Feature",
+                                "geometry": {"type": "LineString",
+                                             "coordinates": [[round(lon, 6), round(lat, 6)] for lon, lat in pts]},
+                                "properties": {"name": pr.get("name"), "confidence": pr.get("confidence"),
+                                               "flow": pr.get("flow")}})
+
     # тон за краем вшитого рельефа: за границей тайлов земля ровная — помечаем другим тоном
     def _rect(km: float):
         dl = km * 1000.0 / (111_320.0 * math.cos(math.radians(lat0)))
@@ -329,10 +451,13 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             "water": {"type": "FeatureCollection", "features": water_feats},
             "flow": {"type": "FeatureCollection", "features": flow_feats},
             "buildings": {"type": "FeatureCollection", "features": bld_feats},
+            "roofs": {"type": "FeatureCollection", "features": roof_feats},
             "ruins": {"type": "FeatureCollection", "features": ruin_feats},
             "axis": axis_geo, "site": site_geo,
             "vein": vein_geo, "vein_km": vein.get("length_km"),
-            "sectors": sectors, "facing": facing,
+            "sectors": sectors, "facing": facing, "labels": labels,
+            "contours": {"type": "FeatureCollection", "features": contour_feats},
+            "paleo": {"type": "FeatureCollection", "features": paleo_feats},
             "shown": sum(1 for f in bld_feats if f["properties"].get("near") or f["properties"].get("tall")),
             "total": len(bld_feats)}
 
@@ -357,7 +482,58 @@ def _gz_b64(obj) -> str:
     return base64.b64encode(gzip.compress(raw, 6)).decode("ascii")
 
 
-FLATTEN_THRESHOLD_M = 6.0
+def _contour_features(grid, to_grid, lat0: float, lon0: float, radius_m: float,
+                      interval_m: float = 10.0, simplify_m: float = 40.0) -> list[dict]:
+    """Горизонтали из DTM пакета: линии через interval_m, упрощены simplify_m, в lon/lat."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from shapely.geometry import LineString
+    from pyproj import Transformer
+
+    data = np.asarray(grid.data, dtype="float64")
+    res = float(grid.transform.a)
+    rows_n, cols_n = data.shape
+    xs = grid.transform.c + (np.arange(cols_n) + 0.5) * res
+    ys = grid.transform.f - (np.arange(rows_n) + 0.5) * res
+    if not np.isfinite(data).any():
+        return []
+    zmin, zmax = float(np.nanmin(data)), float(np.nanmax(data))
+    lo = math.floor(zmin / interval_m) * interval_m
+    levels = [v for v in np.arange(lo, zmax + interval_m, interval_m) if v > zmin]
+    if not levels:
+        return []
+    to_ll = Transformer.from_crs(grid.crs, "EPSG:4326", always_xy=True)
+    dlon = radius_m / (111_320.0 * math.cos(math.radians(lat0)))
+    dlat = radius_m / 110_540.0
+    feats: list[dict] = []
+    fig, ax = plt.subplots()
+    try:
+        cs = ax.contour(xs, ys, data, levels=levels)
+        for lev, segs in zip(cs.levels, cs.allsegs):
+            for seg in segs:
+                if len(seg) < 4:
+                    continue
+                line = LineString(seg).simplify(simplify_m)
+                coords = list(line.coords)
+                if len(coords) < 3:
+                    continue
+                out = []
+                inside_any = False
+                for x, y in coords:
+                    lon, lat = to_ll.transform(x, y)
+                    if abs(lon - lon0) <= dlon and abs(lat - lat0) <= dlat:
+                        inside_any = True
+                    out.append([round(lon, 5), round(lat, 5)])
+                if not inside_any:
+                    continue
+                # точки вне рамки оставляем: линия обрезается рамкой карты визуально
+                feats.append({"type": "Feature",
+                              "geometry": {"type": "LineString", "coordinates": out},
+                              "properties": {"elev": float(lev)}})
+    finally:
+        plt.close(fig)
+    return feats
 
 
 def flatten_bumps(grid, layers: dict, to_grid) -> dict:
@@ -410,6 +586,10 @@ def flatten_bumps(grid, layers: dict, to_grid) -> dict:
                     data[r, c] = ground * w + orig * (1.0 - w)
         pr["flattened"] = True
         pr["dem_before_m"] = center
+        for rf in (layers.get("roofs") or {}).get("features") or []:
+            if rf["properties"].get("osm_id") == pr.get("osm_id"):
+                rf["properties"]["flattened"] = True
+                rf["properties"]["dem_before_m"] = center
         done += 1
     return {"grid": _wrap_grid(grid, data), "count": done}
 
@@ -540,10 +720,14 @@ border:1px solid #c9bda8;white-space:nowrap;}}
 <label><input type="checkbox" id="cb-ruins" checked> Руины (тонкий контур)</label>
 <label><input type="checkbox" id="cb-vein" checked> Жила 龍</label>
 <label><input type="checkbox" id="cb-axis" checked> 穴 и ось 坐向</label>
+<label><input type="checkbox" id="cb-contours" checked> Горизонтали</label>
+<label><input type="checkbox" id="cb-paleo" checked> Палеорусло</label>
+<label><input type="checkbox" id="cb-marks" checked> 24 горы и 4 стража</label>
 <div class="row"><span>Высота:</span>
 <select id="scale"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select>
 <button id="topview" type="button">Вид сверху, север вверх</button></div>
 <div class="row"><button id="showall" type="button">Показать все дома</button></div>
+<div class="row"><button id="showmarks" type="button">Все горы и стражи</button></div>
 <div id="note"></div>
 </div>
 </div>
@@ -653,6 +837,16 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     }}
     map.getSource("buildings").setData(bldGeo);
   }};
+  let roofsGeo = null;
+  const rescaleRoofs = () => {{
+    if (!roofsGeo) return;
+    const k = scaleOf.k;
+    for (const f of roofsGeo.features) {{
+      f.properties.base_k = f.properties.base * k;
+      f.properties.top_k = f.properties.top * k;
+    }}
+    map.getSource("roofs").setData(roofsGeo);
+  }};
   let ready = false;
   map.on("load", () => {{
     try {{
@@ -662,6 +856,26 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       if (LAYERS.ruins.features.length) addSrc("ruins", LAYERS.ruins);
       addSrc("axis", LAYERS.axis);
       addSrc("site", LAYERS.site);
+      if (LAYERS.contours && LAYERS.contours.features.length) {{
+        addSrc("contours", LAYERS.contours);
+        map.addLayer({{id: "contours", type: "line", source: "contours",
+          paint: {{"line-color": "#b39a75", "line-width": 0.7, "line-opacity": 0.6}}}});
+      }}
+      if (LAYERS.paleo && LAYERS.paleo.features.length) {{
+        addSrc("paleo", LAYERS.paleo);
+        map.addLayer({{id: "paleo", type: "line", source: "paleo",
+          paint: {{"line-color": "#2f8f86", "line-width": 2.4, "line-dasharray": [5, 2.5],
+                   "line-opacity": 0.9}}}});
+      }}
+      if (LAYERS.roofs && LAYERS.roofs.features.length) {{
+        roofsGeo = LAYERS.roofs;
+        addSrc("roofs", roofsGeo);
+        rescaleRoofs();
+        map.addLayer({{id: "roof-steps", type: "fill-extrusion", source: "roofs",
+          paint: {{"fill-extrusion-color": ["interpolate", ["linear"], ["get", "h"], 5, "#dcd0bd", 30, "#c2a97c", 120, "#9c7d4e", 300, "#6f5635"],
+                   "fill-extrusion-height": ["get", "top_k"], "fill-extrusion-base": ["get", "base_k"],
+                   "fill-extrusion-opacity": 0.95}}}});
+      }}
       addSrc("edge", LAYERS.edge);
       if (LAYERS.vein) addSrc("vein", LAYERS.vein);
       // ── тон за краем вшитого рельефа: там земля ровная, помечаем фоном ──
@@ -705,11 +919,12 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       addSrc("buildings", bldGeo);
       const shownFilter = ["any", ["get", "near"], ["get", "tall"]];
       rescaleBuildings();
+      const notPyramid = ["!", ["get", "pyramidal"]];
       map.addLayer({{id: "buildings-flat", type: "fill", source: "buildings",
-        filter: ["all", shownFilter, ["!", ["has", "top_k"]]],
+        filter: ["all", shownFilter, notPyramid, ["!", ["has", "top_k"]]],
         paint: {{"fill-color": "#d9cfc0", "fill-opacity": 0.85, "fill-outline-color": "#8f8371"}}}});
       map.addLayer({{id: "buildings-extrude", type: "fill-extrusion", source: "buildings",
-        filter: ["all", shownFilter, ["has", "top_k"]],
+        filter: ["all", shownFilter, notPyramid, ["has", "top_k"]],
         paint: {{"fill-extrusion-color": ["interpolate", ["linear"], ["get", "h"], 5, "#e6dccb", 30, "#c9b590", 120, "#a6885a", 300, "#7a5f3c"],
                  "fill-extrusion-height": ["get", "top_k"], "fill-extrusion-base": ["get", "base_k"],
                  "fill-extrusion-opacity": 0.92}}}});
@@ -740,6 +955,24 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         new maplibregl.Marker({{element: label("龍 " + String(LAYERS.vein_km).replace(".", ",") + " км")}})
           .setLngLat(mid).addTo(map);
       }}
+      // ── 24 горы и четыре стража: подписи со стороной света ──
+      const markEls = [];
+      for (const m of (LAYERS.labels || [])) {{
+        const el = label(m.text);
+        el.style.font = m.kind === "guard" ? "600 12px sans-serif" : "11px sans-serif";
+        if (m.kind === "guard") el.style.background = "#f3e6cfcc";
+        new maplibregl.Marker({{element: el, offset: m.kind === "guard" ? [0, -16] : [0, 0]}})
+          .setLngLat([m.lon, m.lat]).addTo(map);
+        markEls.push(el);
+      }}
+      window.__v3dMarks = markEls;
+      if (LAYERS.paleo && LAYERS.paleo.features.length) {{
+        const pf = LAYERS.paleo.features[0];
+        const pc = pf.geometry.coordinates;
+        const el = label("палеорусло: " + (pf.properties.name || "—"));
+        el.style.font = "11px sans-serif";
+        new maplibregl.Marker({{element: el}}).setLngLat(pc[Math.floor(pc.length / 2)]).addTo(map);
+      }}
       setNote();
       ready = true;
     }} catch (e) {{ errors.push(String(e && e.message ? e.message : e)); fail3d(String(e)); return; }}
@@ -756,25 +989,38 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     el.addEventListener("change", () => toggle(ids, el.checked));
   }};
   bind("cb-water", ["water-fill", "water-line", "flow-arrows"]);
-  bind("cb-buildings", ["buildings-flat", "buildings-extrude"]);
+  bind("cb-buildings", ["buildings-flat", "buildings-extrude", "roof-steps"]);
   bind("cb-ruins", ["ruins"]);
   bind("cb-vein", ["vein"]);
   bind("cb-axis", ["axis", "gun-dot"]);
+  bind("cb-contours", ["contours"]);
+  bind("cb-paleo", ["paleo"]);
+  document.getElementById("cb-marks").addEventListener("change", (ev) => {{
+    for (const el of (window.__v3dMarks || [])) el.style.display = ev.target.checked ? "" : "none";
+  }});
   document.getElementById("scale").addEventListener("change", (ev) => {{
     const k = Number(ev.target.value) || 1;
     scaleOf.k = k;
     try {{
       map.setTerrain({{source: "demTerrain", exaggeration: k}});
       rescaleBuildings();
+      rescaleRoofs();
     }} catch (e) {{ errors.push(String(e)); }}
   }});
   document.getElementById("topview").addEventListener("click", () => {{
     map.easeTo({{pitch: 0, bearing: 0, duration: 600}});
   }});
+  document.getElementById("showmarks").addEventListener("click", () => {{
+    const ms = (LAYERS.labels || []);
+    if (!ms.length) return;
+    const lons = ms.map(m => m.lon), lats = ms.map(m => m.lat);
+    map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]],
+                  {{padding: 40, duration: 600}});
+  }});
   document.getElementById("showall").addEventListener("click", () => {{
     if (!map.getSource("buildings")) return;
     for (const id of ["buildings-flat", "buildings-extrude"]) {{
-      if (map.getLayer(id)) map.setFilter(id, null);
+      if (map.getLayer(id)) map.setFilter(id, ["!", ["get", "pyramidal"]]);
     }}
     hiddenInfo.shown = hiddenInfo.total;
     setNote();
@@ -803,6 +1049,7 @@ border:1px solid #c9bda8;white-space:nowrap;}}
   }};
   map.on("click", (ev) => {{
     if (!ready) return;
+    let bldNow = {{}};
     const lngLat = ev.lngLat;
     const rel = map.queryTerrainElevation([lngLat.lng, lngLat.lat]);
     const abs = (rel === null || rel === undefined) ? null : rel + map.transform.elevation;
@@ -812,9 +1059,13 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     let html = `<b>Земля:</b> ${{abs === null ? "нет данных" : abs.toFixed(1) + " м"}} · ` +
                `${{dist < 1000 ? dist.toFixed(0) + " м" : (dist / 1000).toFixed(2) + " км"}} · азимут ${{az.toFixed(1)}}°`;
     if (sec) html += ` · сектор ${{sec.name}} (${{sec.side}})`;
-    const feats = map.queryRenderedFeatures(ev.point, {{layers: ["buildings-extrude", "buildings-flat"]}});
+    const feats = map.queryRenderedFeatures(ev.point, {{layers: ["buildings-extrude", "buildings-flat", "roof-steps"]}});
     if (feats.length) {{
-      const p = feats[0].properties;
+      let p = feats[0].properties;
+      const iso = p.osm_id;
+      const bf = iso && bldGeo ? bldGeo.features.find(f => f.properties.osm_id === iso) : null;
+      if (bf) p = Object.assign({{}}, bf.properties, {{roof_shape: p.roof_shape}});
+      bldNow = p;
       let hh = "неизвестна";
       if (p.h != null) {{
         hh = p.h + " м";
@@ -829,13 +1080,13 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     hud.innerHTML = html; hud.style.display = "block";
     window.__view3dLastClick = {{elev: abs, dist_m: Math.round(dist), az_deg: Math.round(az * 10) / 10,
                                  sector: sec ? sec.name : null,
-                                 building: feats.length ? {{name: feats[0].properties.name || null,
-                                                            h: feats[0].properties.h ?? null,
-                                                            src: feats[0].properties.src || null,
-                                                            dossier_h: feats[0].properties.dossier_h ?? null,
-                                                            flattened: !!feats[0].properties.flattened,
-                                                            dem_before_m: feats[0].properties.dem_before_m ?? null,
-                                                            note: feats[0].properties.note || null}} : null}};
+                                 building: feats.length ? {{name: bldNow.name || null,
+                                                            h: bldNow.h ?? null,
+                                                            src: bldNow.src || null,
+                                                            dossier_h: bldNow.dossier_h ?? null,
+                                                            flattened: !!bldNow.flattened,
+                                                            dem_before_m: bldNow.dem_before_m ?? null,
+                                                            note: bldNow.note || null}} : null}};
   }});
   map.once("idle", () => {{
     setTimeout(() => {{
@@ -848,6 +1099,10 @@ border:1px solid #c9bda8;white-space:nowrap;}}
              terrain: map.getTerrain() ? map.getTerrain().exaggeration : null,
              buildings: hiddenInfo, vein_km: LAYERS.vein_km, edge_tiles: edgeMisses,
              flattened: LAYERS.flattened,
+             roofs: roofsGeo ? {{features: roofsGeo.features.length,
+                                 pyramids: roofsGeo.features.filter(f => f.properties.roof_shape === "pyramidal"
+                                   && f.properties.base === 0).length,
+                                 top_max: Math.max(...roofsGeo.features.map(f => f.properties.top))}} : null,
              height_check: (() => {{
                const withH = bldGeo ? bldGeo.features.filter(f => f.properties.h != null) : [];
                const k = scaleOf.k;

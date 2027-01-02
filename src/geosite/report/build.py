@@ -781,7 +781,7 @@ def _page(body: str) -> str:
 
 def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None = None,
           dossier: str | Path | None = None, pdf: bool = False,
-          view3d: bool = True, figures: bool = True) -> dict:
+          view3d: bool = False, figures: bool = True) -> dict:
     """Собрать отчёт. Возвращает содержимое report.json."""
     pack_dir, out_dir = Path(pack_dir), Path(out_dir)
     pack_path = pack_dir / "site_pack.json"
@@ -868,10 +868,24 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
             fig_html[f["id"]] = _figure(f["id"], f["title"], f["svg"], cap,
                                         {k: v for k, v in f.items() if k != "svg"})
 
+    # 3D-вид: собираем рядом с отчётом; не собрался — отчёт без ссылки, причина в report.json
+    if view3d:
+        try:
+            from .. import view3d as view3d_mod
+            v3d_info = view3d_mod.build(pack_dir, out_dir / "view3d.html")
+            v3d = {"built": True, "path": "view3d.html", "bytes": v3d_info.get("bytes"),
+                   "under_10mb": v3d_info.get("under_10mb")}
+        except Exception as exc:                           # noqa: BLE001
+            v3d = {"built": False, "reason": f"3D-вид не собрался: {exc}"}
+    else:
+        v3d = {"built": False, "reason": "3D-вид не собирался (--no-view3d или view3d=False)"}
+
     parts: list[str] = []
+    link_3d = ('<p class="meta"><a href="view3d.html">Посмотреть место в 3D</a></p>'
+               if v3d.get("built") else "")
     head = (f'<p class="meta">vector-geo-site · отчёт по объекту · шаблон {TEMPLATE_VERSION}</p>'
             f"<h1>{_esc(title)}</h1>"
-            + (f'<p class="meta">{meta}</p>' if meta else ""))
+            + (f'<p class="meta">{meta}</p>' if meta else "") + link_3d)
     parts.append(_page(head + _sec_verdict(tb, pack) + fig_html.get("map-landscape", "")))
     for sid in SECTION_ORDER[1:]:
         if sid == "time":
@@ -917,8 +931,6 @@ document.querySelectorAll('input.prof-pos').forEach(function(el){
     html_path.write_text(html, encoding="utf-8")
 
     pdf_info = _pdf(out_dir, html_path) if pdf else {"built": False, "reason": "ключ --pdf не задан"}
-    v3d = ({"built": False, "reason": "3D-вид идёт отдельным PR (блок В); отчёт собран без него"}
-           if view3d else {"built": False, "reason": "отключён ключом --no-view3d"})
     report = {
         "template": TEMPLATE_VERSION,
         "pack": {"dir": str(pack_dir), "sha256": _sha256(pack_path)},
