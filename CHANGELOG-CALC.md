@@ -1249,15 +1249,6 @@ E-047: река в OSM часто разрезана на куски без `nam
 - `qgis_project._crs_of` — CRS проекта из `grid_crs`.
 - `tests/test_maps_grid.py`; картинки до/после — `docs/review/pr4-maps/`.
 
-## view3d — проба В1
-
-- `scripts/probe_view3d.py`: один HTML без сервера и интернета; MapLibre GL JS 4.7.1
-  (BSD-3, `src/geosite/view3d_assets/`), тайлы Terrain RGB вшиты base64 (z13, 9 тайлов на
-  радиус 3 км), worker из blob, `addProtocol("probe")`.
-- Chrome headless: `ok:true`, ошибок нет, `resources: []`, рельеф отрисован.
-- Firefox headless не создаёт WebGL (проверка в обычном окне); Safari на Linux нет.
-- `docs/calc/view3d.md`.
-
 ## Карты и QGIS — ревью #88 (шесть пунктов)
 
 - **Охват:** основная карта строится из растра ±9 км, врезка — из отдельного ±25 км; раньше
