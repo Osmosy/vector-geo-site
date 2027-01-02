@@ -78,3 +78,70 @@ def test_sector_sides_follow_center_azimuth() -> None:
     for name, side in (("丑", "СВ"), ("甲", "В"), ("辰", "ЮВ"), ("丙", "Ю"),
                        ("未", "ЮЗ"), ("庚", "З"), ("戌", "СЗ"), ("壬", "С")):
         assert geo.side8(geo.mountain_center(name)) == side, name
+
+
+def test_relief_image_is_placed_at_true_scale(tmp_path, monkeypatch) -> None:
+    """Ревью #88 (2-й заход): растр с запасом 2 % не сжимается в рамку — холм в 5 км
+    стоит на 5 км по линейке (раньше 4,90). Проверяем по числам в самом SVG."""
+    import math
+    import re
+
+    import numpy as np
+    from affine import Affine
+    from pyproj import Transformer
+
+    from geosite import geo
+    from geosite.dem import DemGrid
+
+    lat0, lon0 = 29.979098, 31.134238
+    crs = geo.AEQD.format(lat=lat0, lon=lon0)
+    _pack(tmp_path, lat=lat0, lon=lon0, utm=32636, kind="aeqd", crs=crs)
+    x0, y0 = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform(lon0, lat0)
+
+    def fake_grid(lat, lon, *, crs, radius_km, resolution_m=30.0):
+        half = radius_km * 1000.0 * 1.02                      # запас 2 %, как в dtm.target_grid
+        size = int(math.ceil(2.0 * half / resolution_m))
+        tr = Affine(resolution_m, 0.0, x0 - size * resolution_m / 2.0,
+                    0.0, -resolution_m, y0 + size * resolution_m / 2.0)
+        data = np.zeros((size, size), dtype="float32")
+        col, row = ~tr @ (x0 + 5000.0, y0)                   # холм в 5 км к востоку
+        data[int(row), int(col)] = 50.0
+        g = DemGrid(data, tr, str(crs), resolution_m)
+        g.kind = "dtm"
+        return g, {"source": "тест", "name": "тест", "kind": "dtm", "resolution_m": resolution_m}
+
+    monkeypatch.setattr("geosite.dtm.grid", fake_grid)
+    out = tmp_path / "map.svg"
+    try:
+        cartography.render(tmp_path, mode="landscape", out_svg=out)
+    except SystemExit:
+        pass
+    svg = out.read_text(encoding="utf-8")
+    m = re.search(r'<image x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"', svg)
+    assert m, "нет растра в SVG"
+    img_x, _, img_w, _ = map(float, m.groups())
+    # размеры кадра — как в render(): pad_side=50, gap=26, врезка 30 % от (width-2*50-26)/1.30
+    inner = 1040 - 2 * 50 - 26
+    plot = inner - inner * 0.30 / 1.30
+    hill_svg_x = img_x + (0.5 + 0.5) / 1.0                 # заполняется ниже
+    # столбец холма: (x0+5000 − левая граница растра) / ячейка = (half + 5000)/res
+    half = 9000.0 * 1.02
+    cols = int(math.ceil(2.0 * half / 30.0))
+    col = (half + 5000.0) / 30.0
+    hill_svg_x = img_x + (col + 0.5) / cols * img_w
+    expected = 50 + plot * (5000.0 + 9000.0) / 18000.0
+    assert img_w > plot                                    # растр больше рамки, не сжат
+    assert abs(hill_svg_x - expected) < 1.5, (hill_svg_x, expected)
+
+
+def test_inset_caption_sums_lengths_by_river_name() -> None:
+    """Ревью #88: подпись врезки — главная река по сумме длин всех кусков имени.
+
+    В Гизе кусков Нила много (183), а рукав Дамьетта длиннее любого отдельного куска —
+    если брать самый длинный кусок, под врезкой окажется «Дамьеттское русло».
+    """
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    water = cartography._features(root / "examples" / "giza-khufu", ("water25.geojson", "water.geojson"))
+    assert cartography._inset_caption(water) == "Нил"

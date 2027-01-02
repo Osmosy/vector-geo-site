@@ -76,7 +76,9 @@ def build(site_pack_path: Path, out_dir: Path, *, dem_window: dict | None = None
     crs, to_xy = _lonlat_transform(pack)
     from . import gridframe
 
-    conv = gridframe.convergence_deg(lat, lon, crs.to_proj4() if crs.is_projected else "EPSG:4326")
+    # код зоны надёжнее proj-строки: без EPSG is_utm() мог не узнать UTM и γ молча стала бы 0
+    _epsg = crs.to_epsg()
+    conv = gridframe.convergence_deg(lat, lon, f"EPSG:{_epsg}" if _epsg else "EPSG:4326")
     cx, cy = to_xy.transform(lon, lat)
     out_dir = Path(out_dir)
     layers_dir = out_dir / "layers"
@@ -354,8 +356,9 @@ def _write_features(pack: dict, layers_dir: Path, crs: CRS, cx: float, cy: float
     from . import gridframe
 
     _site = pack.get("site") or {}
+    _epsg = crs.to_epsg()
     conv = gridframe.convergence_deg(float(_site.get("lat", 0.0)), float(_site.get("lon", 0.0)),
-                                     crs.to_proj4() if crs.is_projected else "EPSG:4326")
+                                     f"EPSG:{_epsg}" if _epsg else "EPSG:4326")
     water = pack.get("water") or []
     if not water:
         return None

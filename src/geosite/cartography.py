@@ -657,8 +657,41 @@ def _draw_buildings(frame: Frame, feats: list[dict], *, uid: str = ""
 
 # ── сборка ───────────────────────────────────────────────────────────────────
 
+def _raster_rect(grid, frame: Frame, x0: float, y0: float) -> tuple[float, float, float, float]:
+    """Куда класть растр в SVG: по его настоящему размеру, без сжатия в рамку.
+
+    `dtm.grid` даёт запас 2 % (растр ±9,18 км на охват ±9 км) — если растянуть его в рамку
+    9 км, холм в 5 км встанет на 4,90 км. Лишнее сверх рамки срежет clip-path.
+    """
+    tr = grid.transform
+    cols, rows = grid.data.shape[1], grid.data.shape[0]
+    left, right = tr.c, tr.c + cols * tr.a
+    top, bottom = tr.f, tr.f + rows * tr.e
+    s = frame.scale()
+    ix = frame.x + (left - (x0 - frame.R)) * s
+    iy = frame.y + ((y0 + frame.R) - top) * s
+    return ix, iy, (right - left) * s, (top - bottom) * s
+
+
+def _wrap_svg(text: str, size: float, max_w: float) -> list[str]:
+    """Разбить строку по словам, чтобы влезла в max_w (без обрезки по краю листа)."""
+    words = text.split()
+    lines: list[str] = []
+    cur = ""
+    for word in words:
+        cand = f"{cur} {word}".strip()
+        if cur and text_width(cand, size) > max_w:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = cand
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def _inset_caption(water: list[dict]) -> str:
-    """Подпись врезки — из данных: самая длинная река пакета (в пределах 25 км), иначе «окрестность»."""
+    """Подпись врезки — из данных: река с наибольшей суммой длин по имени (главная, не рукав)."""
     def _km(geom: dict) -> float:
         total = 0.0
         for line in _lines(geom):
@@ -666,11 +699,14 @@ def _inset_caption(water: list[dict]) -> str:
                 total += math.hypot((x1 - x0) * math.cos(math.radians(y0)), y1 - y0) * 111.32
         return total
 
-    rivers = [w for w in water if w["props"].get("kind") == "river" and w["props"].get("name")]
-    if not rivers:
+    lengths: dict[str, float] = {}
+    for w in water:
+        name = w["props"].get("name")
+        if w["props"].get("kind") == "river" and name:
+            lengths[str(name)] = lengths.get(str(name), 0.0) + _km(w["geom"])
+    if not lengths:
         return "окрестность"
-    best = max(rivers, key=lambda w: _km(w["geom"]))
-    name = str(best["props"]["name"])
+    name = max(lengths, key=lengths.get)
     return TRANSLIT.get(name, name)
 
 
@@ -719,6 +755,7 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     frame = Frame(lat0=lat0, lon0=lon0, radius_m=radius_km * 1000, x=pad_side, y=pad_top, side=plot)
     labels = Labeler((pad_side + 2, pad_top + 2, pad_side + plot - 2, pad_top + plot - 2))
 
+    water_raw = _features(pack_dir, ("water25.geojson", "water.geojson"))
     water = _dedupe(_features(pack_dir, ("water.geojson", "water25.geojson")))
     if mode == "landscape":
         roads = _features(pack_dir, ("roads25.geojson",))
@@ -741,7 +778,8 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         + '</defs>')
     add(f'<rect width="{width}" height="{height}" fill="#fffdf7"/>')
     add(f'<rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" fill="#fbf7ec"/>')
-    add(f'<image x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" clip-path="url(#plot{uid})" '
+    r_x, r_y, r_w, r_h = _raster_rect(grid_s, frame, x0, y0)
+    add(f'<image x="{r_x:.1f}" y="{r_y:.1f}" width="{r_w:.1f}" height="{r_h:.1f}" clip-path="url(#plot{uid})" '
         f'href="{relief_uri(grid_s, contours=(mode != "near"))}" preserveAspectRatio="none"/>')
     add(f'<rect x="{pad_side}" y="{pad_top}" width="{plot}" height="{plot}" fill="none" stroke="#c9bda8"/>')
     add(f'<g clip-path="url(#plot{uid})">')
@@ -861,7 +899,16 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add('<g id="layer-inset">')
         add(f'<rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" fill="#fdfaf1" '
             f'stroke="#8d7a5c" stroke-width="1.4"/>')
-        add(f'<image x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}" '
+        # растр врезки — по настоящему размеру (в нём те же 2 % запаса), обрезка clip-path
+        rtr = (grid_inset or grid_s).transform
+        icols, irows = (grid_inset or grid_s).data.shape[1], (grid_inset or grid_s).data.shape[0]
+        ileft, iright = rtr.c, rtr.c + icols * rtr.a
+        itop, ibottom = rtr.f, rtr.f + irows * rtr.e
+        isc = iframe.scale()
+        imx = iframe.x + (ileft - (x0 - iframe.R)) * isc
+        imy = iframe.y + ((y0 + iframe.R) - itop) * isc
+        add(f'<image x="{imx:.1f}" y="{imy:.1f}" width="{(iright - ileft) * isc:.1f}" '
+            f'height="{(itop - ibottom) * isc:.1f}" clip-path="url(#insetClip{uid})" '
             f'href="{relief_uri(grid_inset or grid_s, contours=False, shade_alpha=0.13)}" preserveAspectRatio="none"/>')
         add(f'<clipPath id="insetClip{uid}"><rect x="{ix:.0f}" y="{iy:.0f}" width="{iw:.0f}" height="{iw:.0f}"/></clipPath>')
         add(f'<g clip-path="url(#insetClip{uid})">')
@@ -879,10 +926,11 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
         add(f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="3" fill="#b03a2e"/>')
         add("</g>")
         add(f'<text x="{ix:.0f}" y="{iy - 8:.0f}" font-size="14" fill="#5b4c39">Врезка 25 км</text>')
-        add(f'<text x="{ix:.0f}" y="{iy + iw + 18:.0f}" font-size="12.5" fill="#6b6154">'
-            f'{_esc(_inset_caption(water))}; красный пунктир —</text>')
-        add(f'<text x="{ix:.0f}" y="{iy + iw + 34:.0f}" font-size="12.5" fill="#6b6154">'
-            f'охват основной карты ({radius_km:g} км)</text>')
+        cap_lines = _wrap_svg(f'{_inset_caption(water_raw)}; красный пунктир — охват основной карты '
+                              f'({radius_km:g} км)', 12.5, width - ix - 8)
+        for k, line in enumerate(cap_lines):
+            add(f'<text x="{ix:.0f}" y="{iy + iw + 18 + 16 * k:.0f}" font-size="12.5" '
+                f'fill="#6b6154">{_esc(line)}</text>')
         add("</g>")
 
     # север — в правом нижнем углу рамки, чтобы не спорить с врезкой
