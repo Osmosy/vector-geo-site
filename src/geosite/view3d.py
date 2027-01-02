@@ -131,6 +131,31 @@ def _azimuth_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return (math.degrees(math.atan2(y, x)) + 360.0) % 360.0
 
 
+def _flow_arrows(line: list[tuple[float, float]], flow_chosen: str, step_m: float = 1500.0) -> list[dict]:
+    """Стрелки течения по всей линии: точка и истинный азимут своего отрезка (каждые ~1,5 км)."""
+    out: list[dict] = []
+    acc = 0.0
+    next_at = 0.0
+    toward_start = flow_chosen == "downstream_toward_start"
+    for (lo1, la1), (lo2, la2) in zip(line[:-1], line[1:]):
+        seg = _haversine_m(la1, lo1, la2, lo2)
+        if seg <= 0:
+            continue
+        b = _azimuth_deg(la1, lo1, la2, lo2)     # (lat1, lon1, lat2, lon2)
+        if toward_start:
+            b = (b + 180.0) % 360.0
+        while next_at < acc + seg:
+            t = (next_at - acc) / seg
+            out.append({"type": "Feature",
+                        "geometry": {"type": "Point",
+                                     "coordinates": [round(lo1 + (lo2 - lo1) * t, 6),
+                                                     round(la1 + (la2 - la1) * t, 6)]},
+                        "properties": {"bearing": round(b, 1)}})
+            next_at += step_m
+        acc += seg
+    return out
+
+
 def _ground_at(grid, to_grid, lon: float, lat: float) -> float:
     return float(_sample(grid, np.array([lon]), np.array([lat]), to_grid)[0])
 
@@ -190,27 +215,9 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             if wid in flow_by_id and geom["type"] == "LineString" and props.get("geom") != "area":
                 line = _ring_points(geom["coordinates"])
                 if len(line) >= 2:
-                    # стрелка течения каждые ~1,5 км, на каждом отрезке длиннее 0,9 км
-                    step_m = 1500.0
-                    acc = 0.0
-                    next_at = 0.0
-                    for (lo1, la1), (lo2, la2) in zip(line[:-1], line[1:]):
-                        seg = _haversine_m(la1, lo1, la2, lo2)
-                        if seg <= 0:
-                            continue
-                        while next_at < acc + seg:
-                            t = (next_at - acc) / seg
-                            plon = lo1 + (lo2 - lo1) * t
-                            plat = la1 + (la2 - la1) * t
-                            b = _azimuth_deg(la1, lo1, lo2, la2)
-                            if flow_by_id[wid] == "downstream_toward_start":
-                                b = (b + 180.0) % 360.0
-                            flow_feats.append({"type": "Feature", "geometry": {"type": "Point",
-                                               "coordinates": [round(plon, 6), round(plat, 6)]},
-                                               "properties": {"bearing": round(b, 1),
-                                                              "name": props.get("name")}})
-                            next_at += step_m
-                        acc += seg
+                    for arrow in _flow_arrows(line, flow_by_id[wid]):
+                        arrow["properties"]["name"] = props.get("name")
+                        flow_feats.append(arrow)
 
     # ── здания: высота из buildings.geojson; руины — тонкий контур из near.geojson ──
     bld_feats, ruin_feats = [], []
@@ -241,7 +248,9 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             note = None
             if props.get("historic") == "tomb":
                 # формы пирамид в OSM и досье нет: коробка честнее выдуманных слоёв
-                note = "форма условная (данных о форме в OSM и досье нет)"
+                # в сыром OSM roof:shape=pyramidal (у всех трёх), building:part нет;
+                # ступени из roof:shape — следующим PR
+                note = "форма условная (в OSM roof:shape=pyramidal; ступени — следующим PR)"
             dossier_h = None
             if host and host.get("osm_id") == props.get("osm_id") and host.get("height_m") is not None \
                     and h is not None and abs(float(host["height_m"]) - float(h)) > 0.05:
@@ -348,6 +357,70 @@ def _gz_b64(obj) -> str:
     return base64.b64encode(gzip.compress(raw, 6)).decode("ascii")
 
 
+FLATTEN_THRESHOLD_M = 6.0
+
+
+def flatten_bumps(grid, layers: dict, to_grid) -> dict:
+    """Убрать бугор под домом из рельефа, а не из дома (ревью #93, п. 2).
+
+    Если рельеф в центре дома выше земли вокруг больше порога (6 м), ячейки внутри контура
+    опускаются до `ground_m`, кольцо 2 ячейки вне контура — плавный переход. Тогда видимая
+    высота дома = h × масштаб, основание 0, и пирамида не растёт на свой бугор.
+    """
+    from shapely.geometry import Point, Polygon
+
+    data = np.array(grid.data, dtype="float32", copy=True)
+    res = float(grid.transform.a)
+    rows_n, cols_n = data.shape
+    done = 0
+    for feat in layers["buildings"]["features"]:
+        pr = feat["properties"]
+        h, ground, center = pr.get("h"), pr.get("ground_m"), pr.get("dem_center_m")
+        if h is None or ground is None or center is None or (center - ground) <= FLATTEN_THRESHOLD_M:
+            continue
+        for poly_coords in _iter_polygons(feat["geometry"]):
+            ring = _ring_points(poly_coords[0])
+            poly = Polygon([tuple(to_grid.transform(lo, la)) for lo, la in ring])
+            if not poly.is_valid:
+                poly = poly.buffer(0)
+            if poly.is_empty:
+                continue
+            minx, miny, maxx, maxy = poly.bounds
+            c0 = max(0, int((minx - grid.transform.c) / res) - 3)
+            c1 = min(cols_n - 1, int((maxx - grid.transform.c) / res) + 3)
+            r0 = max(0, int((grid.transform.f - maxy) / res) - 3)
+            r1 = min(rows_n - 1, int((grid.transform.f - miny) / res) + 3)
+            band = 2.0 * res
+            for r in range(r0, r1 + 1):
+                for c in range(c0, c1 + 1):
+                    tf = grid.transform
+                    x = tf.a * (c + 0.5) + tf.b * (r + 0.5) + tf.c
+                    y = tf.d * (c + 0.5) + tf.e * (r + 0.5) + tf.f
+                    pt = Point(x, y)
+                    d = 0.0 if poly.contains(pt) else poly.distance(pt)
+                    if d == 0.0:
+                        w = 1.0
+                    elif d < band:
+                        w = 1.0 - d / band
+                    else:
+                        continue
+                    orig = float(data[r, c])
+                    if not math.isfinite(orig):
+                        continue
+                    data[r, c] = ground * w + orig * (1.0 - w)
+        pr["flattened"] = True
+        pr["dem_before_m"] = center
+        done += 1
+    return {"grid": _wrap_grid(grid, data), "count": done}
+
+
+def _wrap_grid(grid, data):
+    import copy
+    g = copy.copy(grid)
+    g.data = data
+    return g
+
+
 def build(pack_dir: Path | str, out_path: Path | str, *, radius_km: float = 5.0,
           final: bool = True, width: int = 900) -> dict:
     """Собрать `view3d.html` из пакета. Вернуть сводку: размер, слои, что скрыто."""
@@ -367,6 +440,10 @@ def build(pack_dir: Path | str, out_path: Path | str, *, radius_km: float = 5.0,
     # запас тайлов: наклон 55° и высокий экран смотрят за край обзора — без него MapLibre
     # просит несуществующие тайлы (ошибка «нет тайла»). Где домов мало (Гиза), тайлы
     # вдвое точнее (z14, шаг ~8 м): на крутом склоне пирамиды это держит высоту в 1 м.
+    layers = _build_layers(pack_dir, pack, grid, to_grid, site, radius_km * 1000.0)
+    # ревью #93: бугор под домом убираем из РЕЛЬЕФА (а не из высоты дома)
+    flat = flatten_bumps(grid, layers, to_grid)
+    grid = flat["grid"]
     bg_size = (pack_dir / "buildings.geojson").stat().st_size if (pack_dir / "buildings.geojson").exists() else 0
     z = ZOOM
     # Где домов мало (Гиза), тайл 512 px (шаг ~8 м): на крутом склоне пирамиды двойная
@@ -381,8 +458,8 @@ def build(pack_dir: Path | str, out_path: Path | str, *, radius_km: float = 5.0,
     ergba = np.zeros((tile_px, tile_px, 4), dtype="uint8")
     ergba[..., 0], ergba[..., 1], ergba[..., 2], ergba[..., 3] = (ev >> 16) & 255, (ev >> 8) & 255, ev & 255, 255
     edge_b64 = base64.b64encode(_png_rgba(ergba)).decode()
-    layers = _build_layers(pack_dir, pack, grid, to_grid, site, radius_km * 1000.0)
     layers["edge_tile"] = edge_b64
+    layers["flattened"] = flat["count"]
     sites = pack.get("site") or {}
     facing = layers["facing"]
     point = {"lat": site["lat"], "lon": site["lon"],
@@ -402,7 +479,8 @@ def build(pack_dir: Path | str, out_path: Path | str, *, radius_km: float = 5.0,
             "under_10mb": size <= MAX_BYTES, "tiles": len(tiles), "bounds": bounds,
             "buildings": layers["total"], "shown": layers["shown"],
             "hidden": layers["total"] - layers["shown"], "vein_km": layers["vein_km"],
-            "radius_km": radius_km, "final": final, "algo_version": VIEW_VERSION}
+            "radius_km": radius_km, "final": final, "flattened": flat["count"],
+            "algo_version": VIEW_VERSION}
 
 
 def _page(tiles: dict, bounds: list, point: dict, layers: dict, near_svg: str, land_svg: str,
@@ -567,11 +645,11 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     if (!bldGeo) return;
     const k = scaleOf.k;
     for (const f of bldGeo.features) {{
-      // MapLibre при включённом рельефе сам ставит дом на землю: основание 0, а верх —
-      // h + земля вокруг контура − рельеф в центре дома, всё × масштаб (ревью #93).
+      // MapLibre сам ставит дом на рельеф: основание 0. Бугор под домом убран из тайлов
+      // (flatten_bumps), поэтому видимая высота дома = h × масштаб (ревью #93, п. 2).
       const p = f.properties;
       p.base_k = 0;
-      if (p.h != null) p.top_k = (p.h + (p.ground_m || 0) - (p.dem_center_m || 0)) * k;
+      if (p.h != null) p.top_k = p.h * k;
     }}
     map.getSource("buildings").setData(bldGeo);
   }};
@@ -744,6 +822,7 @@ border:1px solid #c9bda8;white-space:nowrap;}}
         if (p.dossier_h != null) hh = `корпус ${{p.h}} м, с куполом ${{p.dossier_h}} м (досье)`;
       }}
       html += `<br><b>Дом:</b> ${{p.name || "без названия"}} · высота ` + hh;
+      if (p.flattened) html += ` · рельеф под зданием выровнен, в DTM было ${{p.dem_before_m}} м`;
       if (p.note) html += ` · ${{p.note}}`;
     }}
     const hud = document.getElementById("hud");
@@ -754,6 +833,8 @@ border:1px solid #c9bda8;white-space:nowrap;}}
                                                             h: feats[0].properties.h ?? null,
                                                             src: feats[0].properties.src || null,
                                                             dossier_h: feats[0].properties.dossier_h ?? null,
+                                                            flattened: !!feats[0].properties.flattened,
+                                                            dem_before_m: feats[0].properties.dem_before_m ?? null,
                                                             note: feats[0].properties.note || null}} : null}};
   }});
   map.once("idle", () => {{
@@ -766,6 +847,14 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       show({{ok: errors.length === 0 && ready, errors, elev_rel: rel, elev_abs: abs,
              terrain: map.getTerrain() ? map.getTerrain().exaggeration : null,
              buildings: hiddenInfo, vein_km: LAYERS.vein_km, edge_tiles: edgeMisses,
+             flattened: LAYERS.flattened,
+             height_check: (() => {{
+               const withH = bldGeo ? bldGeo.features.filter(f => f.properties.h != null) : [];
+               const k = scaleOf.k;
+               return {{with_h: withH.length,
+                        bad: withH.filter(f => Math.abs(f.properties.top_k - f.properties.h * k) > 1e-6
+                                                || f.properties.top_k <= 0).length}};
+             }})(),
              bearing: map.getBearing(), bounds: BOUNDS,
              gl: !!map.painter && !!map.painter.context,
              tilesLoaded: map.areTilesLoaded(), version: maplibregl.version || null,

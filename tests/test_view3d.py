@@ -68,9 +68,10 @@ def test_click_and_fallback_rules_in_page(giza_page) -> None:
     assert 'id="fallback"' in html and "<svg" in html
     assert "queryTerrainElevation" in html and "map.transform.elevation" in html
     assert "сектор" in html and "азимут" in html
-    # ревью #93: основание 0, верх = h + земля − рельеф в центре дома; досье и пометка формы
+    # ревью #93: основание 0, верх = h × k (бугор убран из тайлов, а не из дома)
     assert "p.base_k = 0" in html
-    assert "(p.h + (p.ground_m || 0) - (p.dem_center_m || 0)) * k" in html
+    assert "p.top_k = p.h * k" in html
+    assert "рельеф под зданием выровнен, в DTM было" in html
     assert "dossier_h" in html and "форма условная" in html
     assert "attributionControl: false" in html
     assert 'id="panel-toggle"' in html and "Слои" in html
@@ -107,7 +108,9 @@ def test_building_ground_and_center(giza_page) -> None:
     pr = khufu["properties"]
     assert pr["h"] == 138.8 and pr["ground_m"] is not None and pr["dem_center_m"] is not None
     assert isinstance(pr["ground_m"], float) and pr["ground_m"] != pr["dem_center_m"]
-    assert "форма условная" in pr["note"]
+    assert "форма условная" in pr["note"] and "roof:shape=pyramidal" in pr["note"]
+    # бугор пирамиды (86,7 м) убран из рельефа, в пакете — пометка и число «до»
+    assert pr["flattened"] is True and pr["dem_before_m"] == pr["dem_center_m"]
 
 
 def test_ruins_stay_out_of_heights(giza_page) -> None:
@@ -119,3 +122,22 @@ def test_ruins_stay_out_of_heights(giza_page) -> None:
     layers = json.loads(m.group(1))
     assert layers["ruins"]["features"], "руины Гизы должны быть в слое"
     assert "buildings" not in layers, "дома идут отдельным блоком BLD"
+
+
+def test_flow_arrows_follow_each_segment() -> None:
+    """Ревью #93: у стрелок на изогнутой линии разные азимуты, каждый — свой отрезок."""
+    line = [(30.0, 30.0), (30.01, 30.0), (30.01, 30.02), (30.03, 30.02)]  # Г-образная линия
+    arrows = view3d._flow_arrows(line, "downstream_toward_end", step_m=800.0)
+    assert len(arrows) >= 2
+    bearings = {a["properties"]["bearing"] for a in arrows}
+    assert len(bearings) >= 2, bearings
+    for a in arrows:
+        lon, lat = a["geometry"]["coordinates"]
+        # находим отрезок, на котором стоит стрелка, и сверяем азимут
+        exp = None
+        for (lo1, la1), (lo2, la2) in zip(line[:-1], line[1:]):
+            if min(lo1, lo2) - 1e-6 <= lon <= max(lo1, lo2) + 1e-6 and \
+                    min(la1, la2) - 1e-6 <= lat <= max(la1, la2) + 1e-6:
+                exp = view3d._azimuth_deg(la1, lo1, la2, lo2)
+        assert exp is not None, a
+        assert abs(((a["properties"]["bearing"] - exp + 540) % 360) - 180) < 1.0, (a, exp)
