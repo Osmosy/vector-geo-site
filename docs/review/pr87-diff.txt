@@ -1,0 +1,613 @@
+# diff_packs: 7fae677 → рабочее дерево (ревью #87)
+
+
+## giza-khufu
+
+```
+quality.warnings[0]: 'море: признаки не получены полностью (нет --coast-wide-file) — ответ будет неполным: «не смотрели» не равно «моря нет» (W2/E-041, E-045)' → 'берег 15 км: ответ есть, но береговой линии в нём нет — расстояние не измерено'
+sea.confidence: 'low' → 'medium'
+sea.note: 'признаки моря не получены (нет --coast-wide-file): «не смотрели» не равно «моря нет»' → '<нет>'
+sea.present: None → False
+--- изменённых полей: 4
+```
+
+
+## london-city
+
+```
+files.sha256.water.geojson: '75c3a7eb54c515f8988fea0e10edc30ac3f799a8957b30b1aa0aeca00d997f93' → 'f79e40ab4f0d0202edefbbe6a8118231ae68d5e130bcdd213cfdf9d1e12d6ab6'
+islands[island-2].area_km2: 0.0702 → '<нет>'
+islands[island-2].artificial_cut: False → '<нет>'
+islands[island-2].axis_azimuth_deg: 174.6 → '<нет>'
+islands[island-2].centroid_lat: 51.527909 → '<нет>'
+islands[island-2].centroid_lon: -0.005807 → '<нет>'
+islands[island-2].channel_width_m: 30.0 → '<нет>'
+islands[island-2].elongation: 1.87 → '<нет>'
+islands[island-2].id: 'island-2' → '<нет>'
+islands[island-2].length_km: 0.419 → '<нет>'
+islands[island-2].nearest_m: 6487.3 → '<нет>'
+islands[island-2].ring_of[0].kind: 'lake' → '<нет>'
+islands[island-2].ring_of[0].share: 0.24 → '<нет>'
+islands[island-2].ring_of[1].kind: 'river' → '<нет>'
+islands[island-2].ring_of[1].name: 'Prescott Channel' → '<нет>'
+islands[island-2].ring_of[1].share: 0.206 → '<нет>'
+islands[island-2].ring_of[2].kind: 'river' → '<нет>'
+islands[island-2].ring_of[2].name: 'Three Mills Wall River' → '<нет>'
+islands[island-2].ring_of[2].share: 0.166 → '<нет>'
+islands[island-2].ring_of[3].kind: 'river' → '<нет>'
+islands[island-2].ring_of[3].share: 0.097 → '<нет>'
+islands[island-2].sea_share: 0.0 → '<нет>'
+islands[island-2].site_inside: False → '<нет>'
+islands[island-2].width_km: 0.224 → '<нет>'
+islands[island-5].area_km2: '<нет>' → 0.0702
+islands[island-5].artificial_cut: '<нет>' → False
+islands[island-5].axis_azimuth_deg: '<нет>' → 174.6
+islands[island-5].centroid_lat: '<нет>' → 51.527909
+islands[island-5].centroid_lon: '<нет>' → -0.005807
+islands[island-5].channel_width_m: '<нет>' → 30.0
+islands[island-5].elongation: '<нет>' → 1.87
+islands[island-5].id: '<нет>' → 'island-5'
+islands[island-5].length_km: '<нет>' → 0.419
+islands[island-5].nearest_m: '<нет>' → 6487.3
+islands[island-5].ring_of[0].kind: '<нет>' → 'lake'
+islands[island-5].ring_of[0].share: '<нет>' → 0.24
+islands[island-5].ring_of[1].kind: '<нет>' → 'river'
+islands[island-5].ring_of[1].name: '<нет>' → 'Prescott Channel'
+islands[island-5].ring_of[1].share: '<нет>' → 0.206
+islands[island-5].ring_of[2].kind: '<нет>' → 'river'
+islands[island-5].ring_of[2].name: '<нет>' → 'Three Mills Wall River'
+islands[island-5].ring_of[2].share: '<нет>' → 0.166
+islands[island-5].ring_of[3].kind: '<нет>' → 'river'
+islands[island-5].ring_of[3].share: '<нет>' → 0.097
+islands[island-5].sea_share: '<нет>' → 0.0
+islands[island-5].site_inside: '<нет>' → False
+islands[island-5].width_km: '<нет>' → 0.224
+islands[island-7].area_km2: '<нет>' → 0.1233
+islands[island-7].artificial_cut: '<нет>' → False
+islands[island-7].axis_azimuth_deg: '<нет>' → 172.1
+islands[island-7].centroid_lat: '<нет>' → 51.510137
+islands[island-7].centroid_lon: '<нет>' → 0.006052
+islands[island-7].channel_width_m: '<нет>' → 60.0
+islands[island-7].elongation: '<нет>' → 2.17
+islands[island-7].id: '<нет>' → 'island-7'
+islands[island-7].length_km: '<нет>' → 0.799
+islands[island-7].nearest_m: '<нет>' → 7046.6
+islands[island-7].ring_of[0].kind: '<нет>' → 'lake'
+islands[island-7].ring_of[0].name: '<нет>' → 'River Lea'
+islands[island-7].ring_of[0].share: '<нет>' → 0.45
+islands[island-7].ring_of[1].kind: '<нет>' → 'river'
+islands[island-7].ring_of[1].name: '<нет>' → 'Bow Creek'
+islands[island-7].ring_of[1].share: '<нет>' → 0.321
+islands[island-7].ring_of[2].kind: '<нет>' → 'lake'
+islands[island-7].ring_of[2].share: '<нет>' → 0.119
+islands[island-7].ring_of[3].kind: '<нет>' → 'dock'
+islands[island-7].ring_of[3].name: '<нет>' → 'East India Dock Basin'
+islands[island-7].ring_of[3].share: '<нет>' → 0.092
+islands[island-7].sea_share: '<нет>' → 0.0
+islands[island-7].site_inside: '<нет>' → False
+islands[island-7].width_km: '<нет>' → 0.368
+land_cover.water: 0.0024 → 0.0788
+profiles.axes[back_front].crossings[2].dist_m: 906 → 725
+profiles.axes[back_front].crossings[2].kind: 'river' → 'lake'
+profiles.axes[back_front].crossings[3].dist_m: 2330 → 906
+profiles.axes[back_front].crossings[3].kind: 'culvert' → 'river'
+profiles.axes[back_front].crossings[3].name: 'River Neckinger' → 'River Thames'
+profiles.axes[back_front].crossings[4].dist_m: '<нет>' → 1045
+profiles.axes[back_front].crossings[4].kind: '<нет>' → 'lake'
+profiles.axes[back_front].crossings[4].name: '<нет>' → 'Pool of London'
+profiles.axes[back_front].crossings[4].side: '<нет>' → 'front'
+profiles.axes[dragon_tiger].crossings[0].dist_m: 585 → 464
+profiles.axes[dragon_tiger].crossings[0].kind: 'culvert' → 'lake'
+profiles.axes[dragon_tiger].crossings[0].name: 'River Fleet' → 'River Thames'
+profiles.axes[dragon_tiger].crossings[1].dist_m: 619 → 585
+profiles.axes[dragon_tiger].crossings[1].kind: 'river' → 'culvert'
+profiles.axes[dragon_tiger].crossings[1].name: 'River Thames' → 'River Fleet'
+profiles.axes[dragon_tiger].crossings[2].dist_m: 3417 → 619
+profiles.axes[dragon_tiger].crossings[2].kind: 'lake' → 'river'
+profiles.axes[dragon_tiger].crossings[2].name: 'Regents Canal' → 'River Thames'
+profiles.axes[dragon_tiger].crossings[2].side: 'left' → 'right'
+profiles.axes[dragon_tiger].crossings[3].dist_m: 3434 → 3417
+profiles.axes[dragon_tiger].crossings[3].kind: 'canal' → 'lake'
+profiles.axes[dragon_tiger].crossings[3].name: "Regent's Canal" → 'Regents Canal'
+profiles.axes[dragon_tiger].crossings[4].dist_m: 3728 → 3434
+profiles.axes[dragon_tiger].crossings[4].kind: 'culvert' → 'canal'
+profiles.axes[dragon_tiger].crossings[4].name: 'Tyburn' → "Regent's Canal"
+profiles.axes[dragon_tiger].crossings[4].side: 'right' → 'left'
+quality.notes[0]: 'острова: 1 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия' → 'острова: 2 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия'
+quality.notes[2]: 'water_share: в части клиньев выбрано значение по снимкам — OSM воды там не видит (осевая линия); правило: основа — OSM; WorldCover заменяет её, когда OSM воды почти не видит (osm < 0.5 % или меньше четверти показанного снимком при wc ≥ 1 %); при прочих расхождениях остаётся OSM с понижением уверенности и причиной' → 'модель: спина к 乾 (104.9 м)'
+quality.notes[3]: 'модель: спина к 乾 (104.9 м)' → 'рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)'
+quality.notes[4]: 'рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)' → '<нет>'
+quality.warnings[1]: 'water_share: расхождение OSM и WorldCover выше допуска в 9 клин(ах) из 24 (осевая река без поверхности, устаревший OSM); причина записана, уверенность low' → 'water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (осушка); причина записана, уверенность low'
+sectors[0].rings[2].water_share: 0.0172 → 0.0197
+sectors[0].water_share_confidence: 'medium' → 'high'
+sectors[10].rings[1].water_share: 0.0 → 0.1052
+sectors[10].rings[2].water_share: 0.0 → 0.0028
+sectors[10].water_share: 0.0835 → 0.1052
+sectors[10].water_share_confidence: 'low' → 'high'
+sectors[10].water_share_osm: 0.0 → 0.1052
+sectors[10].water_share_reason: 'axis_line' → '<нет>'
+sectors[11].rings[1].water_share: 0.0 → 0.0401
+sectors[11].rings[2].water_share: 0.0 → 0.0023
+sectors[11].water_share: 0.0371 → 0.0401
+sectors[11].water_share_confidence: 'low' → 'high'
+sectors[11].water_share_osm: 0.0 → 0.0401
+sectors[11].water_share_reason: 'stale_osm' → '<нет>'
+sectors[12].rings[1].water_share: 0.0 → 0.0277
+sectors[12].rings[2].water_share: 0.0004 → 0.0015
+sectors[12].water_share: 0.0 → 0.0277
+sectors[12].water_share_confidence: 'medium' → 'high'
+sectors[12].water_share_osm: 0.0 → 0.0277
+sectors[13].rings[1].water_share: 0.0 → 0.0301
+sectors[13].water_share: 0.0333 → 0.0301
+sectors[13].water_share_confidence: 'low' → 'high'
+sectors[13].water_share_osm: 0.0 → 0.0301
+sectors[13].water_share_reason: 'stale_osm' → '<нет>'
+sectors[14].rings[1].water_share: 0.0 → 0.053
+sectors[14].rings[2].water_share: 0.001 → 0.0423
+sectors[14].water_share: 0.0334 → 0.053
+sectors[14].water_share_confidence: 'low' → 'high'
+sectors[14].water_share_osm: 0.0 → 0.053
+sectors[14].water_share_reason: 'stale_osm' → '<нет>'
+sectors[15].rings[1].water_share: 0.0 → 0.1423
+sectors[15].rings[2].water_share: 0.0003 → 0.1284
+sectors[15].water_share: 0.118 → 0.1423
+sectors[15].water_share_confidence: 'low' → 'high'
+sectors[15].water_share_osm: 0.0 → 0.1423
+sectors[15].water_share_reason: 'axis_line' → '<нет>'
+sectors[16].rings[1].water_share: 0.0 → 0.6439
+sectors[16].rings[2].water_share: 0.0025 → 0.0577
+sectors[16].water_share: 0.5823 → 0.6439
+sectors[16].water_share_osm: 0.0 → 0.6439
+sectors[16].water_share_reason: 'axis_line' → 'tidal_flat'
+sectors[17].rings[1].water_share: 0.0 → 0.126
+sectors[17].rings[2].water_share: 0.006 → 0.0216
+sectors[17].water_share: 0.1113 → 0.126
+sectors[17].water_share_confidence: 'low' → 'high'
+sectors[17].water_share_osm: 0.0 → 0.126
+sectors[17].water_share_reason: 'stale_osm' → '<нет>'
+sectors[18].rings[2].water_share: 0.0041 → 0.0054
+sectors[18].water_share_confidence: 'medium' → 'high'
+sectors[19].rings[2].water_share: 0.0064 → 0.0152
+sectors[19].water_share_confidence: 'medium' → 'high'
+sectors[1].rings[1].water_share: 0.0013 → 0.0015
+sectors[1].rings[2].water_share: 0.0124 → 0.0336
+sectors[1].water[0]: 'Wenlock Basin' → 'Barbican Lake'
+sectors[1].water[1]: '<нет>' → 'Wenlock Basin'
+sectors[1].water_share: 0.0013 → 0.0015
+sectors[1].water_share_confidence: 'medium' → 'high'
+sectors[1].water_share_osm: 0.0013 → 0.0015
+sectors[20].rings[2].water_share: 0.0022 → 0.0034
+sectors[20].water_share_confidence: 'medium' → 'high'
+sectors[21].rings[2].water_share: 0.0058 → 0.0105
+sectors[21].water_share_confidence: 'medium' → 'high'
+sectors[22].rings[2].water_share: 0.009 → 0.0106
+sectors[22].water_share_confidence: 'medium' → 'high'
+sectors[23].water_share_confidence: 'medium' → 'high'
+sectors[2].rings[1].water_share: 0.0051 → 0.0169
+sectors[2].rings[2].water_share: 0.025 → 0.0446
+sectors[2].water_share: 0.0051 → 0.0169
+sectors[2].water_share_confidence: 'medium' → 'high'
+sectors[2].water_share_osm: 0.0051 → 0.0169
+sectors[3].rings[1].water_share: 0.0 → 0.0017
+sectors[3].water_share: 0.0 → 0.0017
+sectors[3].water_share_confidence: 'medium' → 'high'
+sectors[3].water_share_osm: 0.0 → 0.0017
+sectors[4].rings[2].water_share: 0.0215 → 0.0273
+sectors[4].water_share_confidence: 'medium' → 'high'
+sectors[5].rings[2].water_share: 0.0213 → 0.0242
+sectors[5].water_share_confidence: 'medium' → 'high'
+sectors[6].rings[2].water_share: 0.043 → 0.0809
+sectors[6].water_share_confidence: 'medium' → 'high'
+sectors[7].rings[2].water_share: 0.1338 → 0.3102
+sectors[7].water_share_confidence: 'medium' → 'high'
+sectors[8].rings[1].water_share: 0.0092 → 0.4599
+sectors[8].rings[2].water_share: 0.1404 → 0.1961
+sectors[8].water[2]: 'Tower Dock' → 'Pool of London'
+sectors[8].water[3]: 'Central Basin' → 'Tower Dock'
+sectors[8].water_share: 0.4144 → 0.4599
+sectors[8].water_share_osm: 0.0092 → 0.4599
+sectors[8].water_share_reason: 'stale_osm' → 'tidal_flat'
+sectors[9].rings[1].water_share: 0.0 → 0.2007
+sectors[9].water_share: 0.1763 → 0.2007
+sectors[9].water_share_confidence: 'low' → 'high'
+sectors[9].water_share_osm: 0.0 → 0.2007
+sectors[9].water_share_reason: 'axis_line' → '<нет>'
+summary.by_kind.dock: 63 → 68
+summary.by_kind.lake: 471 → 526
+summary.kept: 44 → 47
+summary.total: 750 → 810
+water[osm-#1059661300-stream].waterbody_links[0].dist_m: '<нет>' → 2089.0
+water[osm-#1059661300-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#1059661300-stream].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-#1479888244-river].waterbody_links[0].dist_m: '<нет>' → 2021.0
+water[osm-#1479888244-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#1479888244-river].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-#468556820-stream].waterbody_links[0].dist_m: '<нет>' → 2327.8
+water[osm-#468556820-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#468556820-stream].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-#5122307-canal].waterbody_links[0].water: 'osm-#373395041-lake#415' → 'osm-#373395041-lake#416'
+water[osm-#5928830-canal].waterbody_links[0].water: 'osm-#166466093-dock#257' → 'osm-#166466093-dock#258'
+water[osm-#8364384-canal].waterbody_links[0].dist_m: '<нет>' → 2853.4
+water[osm-#8364384-canal].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#8364384-canal].waterbody_links[0].water: '<нет>' → 'osm-rel3297055000-lake#856'
+water[osm-barbican lake-lake].area_m2: '<нет>' → 6759.6
+water[osm-barbican lake-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-barbican lake-lake].geom: '<нет>' → 'area'
+water[osm-barbican lake-lake].hidden_share: '<нет>' → 0.0
+water[osm-barbican lake-lake].id: '<нет>' → 'osm-barbican lake-lake'
+water[osm-barbican lake-lake].kind: '<нет>' → 'lake'
+water[osm-barbican lake-lake].name: '<нет>' → 'Barbican Lake'
+water[osm-barbican lake-lake].names[0]: '<нет>' → 'Barbican Lake'
+water[osm-barbican lake-lake].nearest_azimuth_deg: '<нет>' → 27.6
+water[osm-barbican lake-lake].nearest_m: '<нет>' → 669.4
+water[osm-barbican lake-lake].nearest_mountain: '<нет>' → '丑'
+water[osm-barbican lake-lake].seasonal: '<нет>' → False
+water[osm-barbican lake-lake].site_inside: '<нет>' → False
+water[osm-barbican lake-lake].source: '<нет>' → 'osm_relation'
+water[osm-barbican lake-lake].tidal: '<нет>' → None
+water[osm-barbican lake-lake].visible: '<нет>' → True
+water[osm-fleet-river].waterbody_links[0].dist_m: '<нет>' → 603.1
+water[osm-fleet-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-fleet-river].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-neckinger-canal].waterbody_links[0].dist_m: '<нет>' → 2327.8
+water[osm-neckinger-canal].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-neckinger-canal].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].area_m2: '<нет>' → 866190.7
+water[osm-pool of london-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-pool of london-lake].geom: '<нет>' → 'area'
+water[osm-pool of london-lake].hidden_share: '<нет>' → 0.0
+water[osm-pool of london-lake].id: '<нет>' → 'osm-pool of london-lake'
+water[osm-pool of london-lake].kind: '<нет>' → 'lake'
+water[osm-pool of london-lake].name: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].names[0]: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].nearest_azimuth_deg: '<нет>' → 124.6
+water[osm-pool of london-lake].nearest_m: '<нет>' → 947.9
+water[osm-pool of london-lake].nearest_mountain: '<нет>' → '辰'
+water[osm-pool of london-lake].site_inside: '<нет>' → False
+water[osm-pool of london-lake].source: '<нет>' → 'osm_relation'
+water[osm-pool of london-lake].tidal: '<нет>' → None
+water[osm-pool of london-lake].visible: '<нет>' → True
+water[osm-regent's canal-canal].waterbody_links[0].water: 'osm-#243916283-lake#340' → 'osm-#243916283-lake#341'
+water[osm-regent's canal-canal].waterbody_links[1].dist_m: 3390.5 → 2894.2
+water[osm-regent's canal-canal].waterbody_links[1].water: 'osm-#373395041-lake#415' → 'osm-rel3297055000-lake#856'
+water[osm-regent's canal-canal].waterbody_links[2].dist_m: 4218.4 → 3390.5
+water[osm-regent's canal-canal].waterbody_links[2].water: 'osm-#199827370-lake#316' → 'osm-#373395041-lake#416'
+water[osm-regent's canal-canal].waterbody_links[3].dist_m: 4284.9 → 3902.8
+water[osm-regent's canal-canal].waterbody_links[3].water: 'Limehouse Basin' → 'osm-rel3297055000-lake#856'
+water[osm-rel28934000-lake].area_m2: '<нет>' → 2428704.6
+water[osm-rel28934000-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-rel28934000-lake].geom: '<нет>' → 'area'
+water[osm-rel28934000-lake].hidden_share: '<нет>' → 0.0
+water[osm-rel28934000-lake].id: '<нет>' → 'osm-rel28934000-lake'
+water[osm-rel28934000-lake].kind: '<нет>' → 'lake'
+water[osm-rel28934000-lake].name: '<нет>' → 'River Thames'
+water[osm-rel28934000-lake].nearest_azimuth_deg: '<нет>' → 196.1
+water[osm-rel28934000-lake].nearest_m: '<нет>' → 340.0
+water[osm-rel28934000-lake].nearest_mountain: '<нет>' → '丁'
+water[osm-rel28934000-lake].riverbank_of: '<нет>' → 'osm-thames-river'
+water[osm-rel28934000-lake].seasonal: '<нет>' → False
+water[osm-rel28934000-lake].site_inside: '<нет>' → False
+water[osm-rel28934000-lake].source: '<нет>' → 'osm_relation'
+water[osm-rel28934000-lake].tidal: '<нет>' → True
+water[osm-rel28934000-lake].tidal_source: '<нет>' → 'osm_tag'
+water[osm-rel28934000-lake].visible: '<нет>' → True
+water[osm-thames-river].waterbody_links[0].dist_m: '<нет>' → 592.8
+water[osm-thames-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[1].dist_m: '<нет>' → 825.1
+water[osm-thames-river].waterbody_links[1].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[1].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[2].dist_m: '<нет>' → 989.5
+water[osm-thames-river].waterbody_links[2].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[2].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[3].dist_m: '<нет>' → 1479.6
+water[osm-thames-river].waterbody_links[3].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[3].water: '<нет>' → 'Pool of London'
+water[osm-tyburn-stream].waterbody_links[0].dist_m: '<нет>' → 4684.0
+water[osm-tyburn-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-tyburn-stream].waterbody_links[0].water: '<нет>' → 'The Boating Lake'
+water[osm-walbrook-stream].waterbody_links[0].dist_m: '<нет>' → 685.3
+water[osm-walbrook-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-walbrook-stream].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water_gsw.compare.delta: 0.0102 → -0.0173
+water_gsw.compare.osm_share: 0.0186 → 0.0461
+--- изменённых полей: 296
+```
+
+
+## london-city-compass
+
+```
+built_forms.host_building.height_m: 35.0 → 111.0
+built_forms.host_building.height_source: 'osm_height' → 'literature'
+built_forms.host_building.source_ref: None → "Wikipedia, St Paul's Cathedral: с куполом ≈111 м, корпус ≈35 м"
+files.sha256.water.geojson: '75c3a7eb54c515f8988fea0e10edc30ac3f799a8957b30b1aa0aeca00d997f93' → 'f79e40ab4f0d0202edefbbe6a8118231ae68d5e130bcdd213cfdf9d1e12d6ab6'
+islands[island-2].area_km2: 0.0702 → '<нет>'
+islands[island-2].artificial_cut: False → '<нет>'
+islands[island-2].axis_azimuth_deg: 174.6 → '<нет>'
+islands[island-2].centroid_lat: 51.527909 → '<нет>'
+islands[island-2].centroid_lon: -0.005807 → '<нет>'
+islands[island-2].channel_width_m: 30.0 → '<нет>'
+islands[island-2].elongation: 1.87 → '<нет>'
+islands[island-2].id: 'island-2' → '<нет>'
+islands[island-2].length_km: 0.419 → '<нет>'
+islands[island-2].nearest_m: 6487.3 → '<нет>'
+islands[island-2].ring_of[0].kind: 'lake' → '<нет>'
+islands[island-2].ring_of[0].share: 0.24 → '<нет>'
+islands[island-2].ring_of[1].kind: 'river' → '<нет>'
+islands[island-2].ring_of[1].name: 'Prescott Channel' → '<нет>'
+islands[island-2].ring_of[1].share: 0.206 → '<нет>'
+islands[island-2].ring_of[2].kind: 'river' → '<нет>'
+islands[island-2].ring_of[2].name: 'Three Mills Wall River' → '<нет>'
+islands[island-2].ring_of[2].share: 0.166 → '<нет>'
+islands[island-2].ring_of[3].kind: 'river' → '<нет>'
+islands[island-2].ring_of[3].share: 0.097 → '<нет>'
+islands[island-2].sea_share: 0.0 → '<нет>'
+islands[island-2].site_inside: False → '<нет>'
+islands[island-2].width_km: 0.224 → '<нет>'
+islands[island-5].area_km2: '<нет>' → 0.0702
+islands[island-5].artificial_cut: '<нет>' → False
+islands[island-5].axis_azimuth_deg: '<нет>' → 174.6
+islands[island-5].centroid_lat: '<нет>' → 51.527909
+islands[island-5].centroid_lon: '<нет>' → -0.005807
+islands[island-5].channel_width_m: '<нет>' → 30.0
+islands[island-5].elongation: '<нет>' → 1.87
+islands[island-5].id: '<нет>' → 'island-5'
+islands[island-5].length_km: '<нет>' → 0.419
+islands[island-5].nearest_m: '<нет>' → 6487.3
+islands[island-5].ring_of[0].kind: '<нет>' → 'lake'
+islands[island-5].ring_of[0].share: '<нет>' → 0.24
+islands[island-5].ring_of[1].kind: '<нет>' → 'river'
+islands[island-5].ring_of[1].name: '<нет>' → 'Prescott Channel'
+islands[island-5].ring_of[1].share: '<нет>' → 0.206
+islands[island-5].ring_of[2].kind: '<нет>' → 'river'
+islands[island-5].ring_of[2].name: '<нет>' → 'Three Mills Wall River'
+islands[island-5].ring_of[2].share: '<нет>' → 0.166
+islands[island-5].ring_of[3].kind: '<нет>' → 'river'
+islands[island-5].ring_of[3].share: '<нет>' → 0.097
+islands[island-5].sea_share: '<нет>' → 0.0
+islands[island-5].site_inside: '<нет>' → False
+islands[island-5].width_km: '<нет>' → 0.224
+islands[island-7].area_km2: '<нет>' → 0.1233
+islands[island-7].artificial_cut: '<нет>' → False
+islands[island-7].axis_azimuth_deg: '<нет>' → 172.1
+islands[island-7].centroid_lat: '<нет>' → 51.510137
+islands[island-7].centroid_lon: '<нет>' → 0.006052
+islands[island-7].channel_width_m: '<нет>' → 60.0
+islands[island-7].elongation: '<нет>' → 2.17
+islands[island-7].id: '<нет>' → 'island-7'
+islands[island-7].length_km: '<нет>' → 0.799
+islands[island-7].nearest_m: '<нет>' → 7046.6
+islands[island-7].ring_of[0].kind: '<нет>' → 'lake'
+islands[island-7].ring_of[0].name: '<нет>' → 'River Lea'
+islands[island-7].ring_of[0].share: '<нет>' → 0.45
+islands[island-7].ring_of[1].kind: '<нет>' → 'river'
+islands[island-7].ring_of[1].name: '<нет>' → 'Bow Creek'
+islands[island-7].ring_of[1].share: '<нет>' → 0.321
+islands[island-7].ring_of[2].kind: '<нет>' → 'lake'
+islands[island-7].ring_of[2].share: '<нет>' → 0.119
+islands[island-7].ring_of[3].kind: '<нет>' → 'dock'
+islands[island-7].ring_of[3].name: '<нет>' → 'East India Dock Basin'
+islands[island-7].ring_of[3].share: '<нет>' → 0.092
+islands[island-7].sea_share: '<нет>' → 0.0
+islands[island-7].site_inside: '<нет>' → False
+islands[island-7].width_km: '<нет>' → 0.368
+land_cover.water: 0.0024 → 0.0788
+profiles.axes[back_front].crossings[0].dist_m: 468 → 345
+profiles.axes[back_front].crossings[0].kind: 'river' → 'lake'
+profiles.axes[back_front].crossings[1].dist_m: 2073 → 468
+profiles.axes[back_front].crossings[1].kind: 'dock' → 'river'
+profiles.axes[back_front].crossings[1].name: 'City Road Basin' → 'River Thames'
+profiles.axes[back_front].crossings[1].side: 'back' → 'front'
+profiles.axes[back_front].crossings[2].dist_m: 2095 → 2073
+profiles.axes[back_front].crossings[2].kind: 'canal' → 'dock'
+profiles.axes[back_front].crossings[2].name: "Regent's Canal" → 'City Road Basin'
+profiles.axes[back_front].crossings[3].dist_m: 2136 → 2095
+profiles.axes[back_front].crossings[3].kind: 'culvert' → 'canal'
+profiles.axes[back_front].crossings[3].name: 'River Neckinger' → "Regent's Canal"
+profiles.axes[back_front].crossings[3].side: 'front' → 'back'
+profiles.axes[back_front].crossings[4].dist_m: 6658 → 2136
+profiles.axes[back_front].crossings[4].kind: 'lake' → 'culvert'
+profiles.axes[back_front].crossings[4].name: 'New River' → 'River Neckinger'
+profiles.axes[back_front].crossings[4].side: 'back' → 'front'
+profiles.axes[dragon_tiger].crossings[3].dist_m: 4345 → 4337
+profiles.axes[dragon_tiger].crossings[3].kind: 'canal' → 'lake'
+quality.notes[0]: 'острова: 1 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия' → 'острова: 2 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия'
+quality.notes[2]: 'water_share: в части клиньев выбрано значение по снимкам — OSM воды там не видит (осевая линия); правило: основа — OSM; WorldCover заменяет её, когда OSM воды почти не видит (osm < 0.5 % или меньше четверти показанного снимком при wc ≥ 1 %); при прочих расхождениях остаётся OSM с понижением уверенности и причиной' → 'рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)'
+quality.notes[3]: 'рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)' → '<нет>'
+quality.warnings[1]: 'water_share: расхождение OSM и WorldCover выше допуска в 9 клин(ах) из 24 (осевая река без поверхности, устаревший OSM); причина записана, уверенность low' → 'water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (осушка); причина записана, уверенность low'
+sectors[0].rings[2].water_share: 0.0172 → 0.0197
+sectors[0].water_share_confidence: 'medium' → 'high'
+sectors[10].rings[1].water_share: 0.0 → 0.1052
+sectors[10].rings[2].water_share: 0.0 → 0.0028
+sectors[10].water_share: 0.0835 → 0.1052
+sectors[10].water_share_confidence: 'low' → 'high'
+sectors[10].water_share_osm: 0.0 → 0.1052
+sectors[10].water_share_reason: 'axis_line' → '<нет>'
+sectors[11].rings[1].water_share: 0.0 → 0.0401
+sectors[11].rings[2].water_share: 0.0 → 0.0023
+sectors[11].water_share: 0.0371 → 0.0401
+sectors[11].water_share_confidence: 'low' → 'high'
+sectors[11].water_share_osm: 0.0 → 0.0401
+sectors[11].water_share_reason: 'stale_osm' → '<нет>'
+sectors[12].rings[1].water_share: 0.0 → 0.0277
+sectors[12].rings[2].water_share: 0.0004 → 0.0015
+sectors[12].water_share: 0.0 → 0.0277
+sectors[12].water_share_confidence: 'medium' → 'high'
+sectors[12].water_share_osm: 0.0 → 0.0277
+sectors[13].rings[1].water_share: 0.0 → 0.0301
+sectors[13].water_share: 0.0333 → 0.0301
+sectors[13].water_share_confidence: 'low' → 'high'
+sectors[13].water_share_osm: 0.0 → 0.0301
+sectors[13].water_share_reason: 'stale_osm' → '<нет>'
+sectors[14].rings[1].water_share: 0.0 → 0.053
+sectors[14].rings[2].water_share: 0.001 → 0.0423
+sectors[14].water_share: 0.0334 → 0.053
+sectors[14].water_share_confidence: 'low' → 'high'
+sectors[14].water_share_osm: 0.0 → 0.053
+sectors[14].water_share_reason: 'stale_osm' → '<нет>'
+sectors[15].rings[1].water_share: 0.0 → 0.1423
+sectors[15].rings[2].water_share: 0.0003 → 0.1284
+sectors[15].water_share: 0.118 → 0.1423
+sectors[15].water_share_confidence: 'low' → 'high'
+sectors[15].water_share_osm: 0.0 → 0.1423
+sectors[15].water_share_reason: 'axis_line' → '<нет>'
+sectors[16].rings[1].water_share: 0.0 → 0.6439
+sectors[16].rings[2].water_share: 0.0025 → 0.0577
+sectors[16].water_share: 0.5823 → 0.6439
+sectors[16].water_share_osm: 0.0 → 0.6439
+sectors[16].water_share_reason: 'axis_line' → 'tidal_flat'
+sectors[17].rings[1].water_share: 0.0 → 0.126
+sectors[17].rings[2].water_share: 0.006 → 0.0216
+sectors[17].water_share: 0.1113 → 0.126
+sectors[17].water_share_confidence: 'low' → 'high'
+sectors[17].water_share_osm: 0.0 → 0.126
+sectors[17].water_share_reason: 'stale_osm' → '<нет>'
+sectors[18].rings[2].water_share: 0.0041 → 0.0054
+sectors[18].water_share_confidence: 'medium' → 'high'
+sectors[19].rings[2].water_share: 0.0064 → 0.0152
+sectors[19].water_share_confidence: 'medium' → 'high'
+sectors[1].rings[1].water_share: 0.0013 → 0.0015
+sectors[1].rings[2].water_share: 0.0124 → 0.0336
+sectors[1].water[0]: 'Wenlock Basin' → 'Barbican Lake'
+sectors[1].water[1]: '<нет>' → 'Wenlock Basin'
+sectors[1].water_share: 0.0013 → 0.0015
+sectors[1].water_share_confidence: 'medium' → 'high'
+sectors[1].water_share_osm: 0.0013 → 0.0015
+sectors[20].rings[2].water_share: 0.0022 → 0.0034
+sectors[20].water_share_confidence: 'medium' → 'high'
+sectors[21].rings[2].water_share: 0.0058 → 0.0105
+sectors[21].water_share_confidence: 'medium' → 'high'
+sectors[22].rings[2].water_share: 0.009 → 0.0106
+sectors[22].water_share_confidence: 'medium' → 'high'
+sectors[23].water_share_confidence: 'medium' → 'high'
+sectors[2].rings[1].water_share: 0.0051 → 0.0169
+sectors[2].rings[2].water_share: 0.025 → 0.0446
+sectors[2].water_share: 0.0051 → 0.0169
+sectors[2].water_share_confidence: 'medium' → 'high'
+sectors[2].water_share_osm: 0.0051 → 0.0169
+sectors[3].rings[1].water_share: 0.0 → 0.0017
+sectors[3].water_share: 0.0 → 0.0017
+sectors[3].water_share_confidence: 'medium' → 'high'
+sectors[3].water_share_osm: 0.0 → 0.0017
+sectors[4].rings[2].water_share: 0.0215 → 0.0273
+sectors[4].water_share_confidence: 'medium' → 'high'
+sectors[5].rings[2].water_share: 0.0213 → 0.0242
+sectors[5].water_share_confidence: 'medium' → 'high'
+sectors[6].rings[2].water_share: 0.043 → 0.0809
+sectors[6].water_share_confidence: 'medium' → 'high'
+sectors[7].rings[2].water_share: 0.1338 → 0.3102
+sectors[7].water_share_confidence: 'medium' → 'high'
+sectors[8].rings[1].water_share: 0.0092 → 0.4599
+sectors[8].rings[2].water_share: 0.1404 → 0.1961
+sectors[8].water[2]: 'Tower Dock' → 'Pool of London'
+sectors[8].water[3]: 'Central Basin' → 'Tower Dock'
+sectors[8].water_share: 0.4144 → 0.4599
+sectors[8].water_share_osm: 0.0092 → 0.4599
+sectors[8].water_share_reason: 'stale_osm' → 'tidal_flat'
+sectors[9].rings[1].water_share: 0.0 → 0.2007
+sectors[9].water_share: 0.1763 → 0.2007
+sectors[9].water_share_confidence: 'low' → 'high'
+sectors[9].water_share_osm: 0.0 → 0.2007
+sectors[9].water_share_reason: 'axis_line' → '<нет>'
+summary.by_kind.dock: 63 → 68
+summary.by_kind.lake: 471 → 526
+summary.kept: 44 → 47
+summary.total: 750 → 810
+water[osm-#1059661300-stream].waterbody_links[0].dist_m: '<нет>' → 2089.0
+water[osm-#1059661300-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#1059661300-stream].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-#1479888244-river].waterbody_links[0].dist_m: '<нет>' → 2021.0
+water[osm-#1479888244-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#1479888244-river].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-#468556820-stream].waterbody_links[0].dist_m: '<нет>' → 2327.8
+water[osm-#468556820-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#468556820-stream].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-#5122307-canal].waterbody_links[0].water: 'osm-#373395041-lake#415' → 'osm-#373395041-lake#416'
+water[osm-#5928830-canal].waterbody_links[0].water: 'osm-#166466093-dock#257' → 'osm-#166466093-dock#258'
+water[osm-#8364384-canal].waterbody_links[0].dist_m: '<нет>' → 2853.4
+water[osm-#8364384-canal].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-#8364384-canal].waterbody_links[0].water: '<нет>' → 'osm-rel3297055000-lake#856'
+water[osm-barbican lake-lake].area_m2: '<нет>' → 6759.6
+water[osm-barbican lake-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-barbican lake-lake].geom: '<нет>' → 'area'
+water[osm-barbican lake-lake].hidden_share: '<нет>' → 0.0
+water[osm-barbican lake-lake].id: '<нет>' → 'osm-barbican lake-lake'
+water[osm-barbican lake-lake].kind: '<нет>' → 'lake'
+water[osm-barbican lake-lake].name: '<нет>' → 'Barbican Lake'
+water[osm-barbican lake-lake].names[0]: '<нет>' → 'Barbican Lake'
+water[osm-barbican lake-lake].nearest_azimuth_deg: '<нет>' → 27.6
+water[osm-barbican lake-lake].nearest_m: '<нет>' → 669.4
+water[osm-barbican lake-lake].nearest_mountain: '<нет>' → '丑'
+water[osm-barbican lake-lake].seasonal: '<нет>' → False
+water[osm-barbican lake-lake].site_inside: '<нет>' → False
+water[osm-barbican lake-lake].source: '<нет>' → 'osm_relation'
+water[osm-barbican lake-lake].tidal: '<нет>' → None
+water[osm-barbican lake-lake].visible: '<нет>' → True
+water[osm-fleet-river].waterbody_links[0].dist_m: '<нет>' → 603.1
+water[osm-fleet-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-fleet-river].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-neckinger-canal].waterbody_links[0].dist_m: '<нет>' → 2327.8
+water[osm-neckinger-canal].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-neckinger-canal].waterbody_links[0].water: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].area_m2: '<нет>' → 866190.7
+water[osm-pool of london-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-pool of london-lake].geom: '<нет>' → 'area'
+water[osm-pool of london-lake].hidden_share: '<нет>' → 0.0
+water[osm-pool of london-lake].id: '<нет>' → 'osm-pool of london-lake'
+water[osm-pool of london-lake].kind: '<нет>' → 'lake'
+water[osm-pool of london-lake].name: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].names[0]: '<нет>' → 'Pool of London'
+water[osm-pool of london-lake].nearest_azimuth_deg: '<нет>' → 124.6
+water[osm-pool of london-lake].nearest_m: '<нет>' → 947.9
+water[osm-pool of london-lake].nearest_mountain: '<нет>' → '辰'
+water[osm-pool of london-lake].site_inside: '<нет>' → False
+water[osm-pool of london-lake].source: '<нет>' → 'osm_relation'
+water[osm-pool of london-lake].tidal: '<нет>' → None
+water[osm-pool of london-lake].visible: '<нет>' → True
+water[osm-regent's canal-canal].waterbody_links[0].water: 'osm-#243916283-lake#340' → 'osm-#243916283-lake#341'
+water[osm-regent's canal-canal].waterbody_links[1].dist_m: 3390.5 → 2894.2
+water[osm-regent's canal-canal].waterbody_links[1].water: 'osm-#373395041-lake#415' → 'osm-rel3297055000-lake#856'
+water[osm-regent's canal-canal].waterbody_links[2].dist_m: 4218.4 → 3390.5
+water[osm-regent's canal-canal].waterbody_links[2].water: 'osm-#199827370-lake#316' → 'osm-#373395041-lake#416'
+water[osm-regent's canal-canal].waterbody_links[3].dist_m: 4284.9 → 3902.8
+water[osm-regent's canal-canal].waterbody_links[3].water: 'Limehouse Basin' → 'osm-rel3297055000-lake#856'
+water[osm-rel28934000-lake].area_m2: '<нет>' → 2428704.6
+water[osm-rel28934000-lake].dem_layer: '<нет>' → 'dtm'
+water[osm-rel28934000-lake].geom: '<нет>' → 'area'
+water[osm-rel28934000-lake].hidden_share: '<нет>' → 0.0
+water[osm-rel28934000-lake].id: '<нет>' → 'osm-rel28934000-lake'
+water[osm-rel28934000-lake].kind: '<нет>' → 'lake'
+water[osm-rel28934000-lake].name: '<нет>' → 'River Thames'
+water[osm-rel28934000-lake].nearest_azimuth_deg: '<нет>' → 196.1
+water[osm-rel28934000-lake].nearest_m: '<нет>' → 340.0
+water[osm-rel28934000-lake].nearest_mountain: '<нет>' → '丁'
+water[osm-rel28934000-lake].riverbank_of: '<нет>' → 'osm-thames-river'
+water[osm-rel28934000-lake].seasonal: '<нет>' → False
+water[osm-rel28934000-lake].site_inside: '<нет>' → False
+water[osm-rel28934000-lake].source: '<нет>' → 'osm_relation'
+water[osm-rel28934000-lake].tidal: '<нет>' → True
+water[osm-rel28934000-lake].tidal_source: '<нет>' → 'osm_tag'
+water[osm-rel28934000-lake].visible: '<нет>' → True
+water[osm-thames-river].waterbody_links[0].dist_m: '<нет>' → 592.8
+water[osm-thames-river].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[1].dist_m: '<нет>' → 825.1
+water[osm-thames-river].waterbody_links[1].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[1].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[2].dist_m: '<нет>' → 989.5
+water[osm-thames-river].waterbody_links[2].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[2].water: '<нет>' → 'osm-rel28934000-lake#817'
+water[osm-thames-river].waterbody_links[3].dist_m: '<нет>' → 1479.6
+water[osm-thames-river].waterbody_links[3].kind: '<нет>' → 'enters_waterbody'
+water[osm-thames-river].waterbody_links[3].water: '<нет>' → 'Pool of London'
+water[osm-tyburn-stream].waterbody_links[0].dist_m: '<нет>' → 4684.0
+water[osm-tyburn-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-tyburn-stream].waterbody_links[0].water: '<нет>' → 'The Boating Lake'
+water[osm-walbrook-stream].waterbody_links[0].dist_m: '<нет>' → 685.3
+water[osm-walbrook-stream].waterbody_links[0].kind: '<нет>' → 'enters_waterbody'
+water[osm-walbrook-stream].waterbody_links[0].water: '<нет>' → 'osm-rel28934000-lake#817'
+water_gsw.compare.delta: 0.0102 → -0.0173
+water_gsw.compare.osm_share: 0.0186 → 0.0461
+--- изменённых полей: 291
+```

@@ -1,1 +1,1 @@
-[out:json][timeout:180];(way(around:2000,51.5138,-0.0984)["building"];relation(around:2000,51.5138,-0.0984)["building"];);out body geom;
+../london-city/buildings.osm-query.txt

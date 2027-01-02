@@ -225,3 +225,16 @@ def test_axis_does_not_depend_on_hemisphere():
     north = _model_facing(measured_with_hill("午"))[0]
     south = _model_facing(measured_with_hill("午"))[0]
     assert north == south == 0.0
+
+
+def test_rebuild_stops_when_osm_water_share_drops(tmp_path) -> None:
+    """Лондон-02.01.2027: потерянные relation-контуры дали 7,9 % → 0,2 % без единого сигнала."""
+    from geosite import cli
+
+    f = tmp_path / "site_pack.json"
+    f.write_text(json.dumps({"water_gsw": {"compare": {"osm_share": 0.0461}}}), encoding="utf-8")
+    cli._water_drop_guard(f, 0.045)                     # норма: та же доля — молчим
+    with pytest.raises(SystemExit) as exc:
+        cli._water_drop_guard(f, 0.002)                 # в 23 раза меньше — стоп
+    assert "потеряны составные" in str(exc.value)
+    cli._water_drop_guard(f, 0.002, allow=True)         # явное разрешение — можно

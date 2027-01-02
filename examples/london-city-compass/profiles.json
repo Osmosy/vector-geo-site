@@ -23,6 +23,12 @@
    "within_noise": false,
    "crossings": [
     {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 345,
+     "side": "front"
+    },
+    {
      "kind": "river",
      "name": "River Thames",
      "dist_m": 468,
@@ -2663,6 +2669,12 @@
    "within_noise": false,
    "crossings": [
     {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 345,
+     "side": "front"
+    },
+    {
      "kind": "river",
      "name": "River Thames",
      "dist_m": 468,
@@ -2685,12 +2697,6 @@
      "name": "River Neckinger",
      "dist_m": 2136,
      "side": "front"
-    },
-    {
-     "kind": "lake",
-     "name": "New River",
-     "dist_m": 6658,
-     "side": "back"
     }
    ],
    "buildings": [
@@ -8294,9 +8300,9 @@
      "side": "right"
     },
     {
-     "kind": "canal",
+     "kind": "lake",
      "name": "Regent's Canal",
-     "dist_m": 4345,
+     "dist_m": 4337,
      "side": "left"
     },
     {

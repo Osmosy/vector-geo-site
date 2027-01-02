@@ -297,9 +297,10 @@ def fetch_coast(lat: float, lon: float, radius_m: int = 8000, *, allow_network: 
         payload = _ask(_query_coast(lat, lon, radius_m), retries=retries)
     except RuntimeError:
         return None
-    if payload.get("elements"):
-        CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(payload))
+    # кешируем и пустой ответ: «смотрели, береговой линии нет» — это измерение, а не «не смотрели»
+    # (иначе офлайн-пересборка Гизы снова давала null вместо false)
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload))
     return payload
 
 

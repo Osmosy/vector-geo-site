@@ -35,9 +35,21 @@
      "side": "back"
     },
     {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 725,
+     "side": "front"
+    },
+    {
      "kind": "river",
      "name": "River Thames",
      "dist_m": 906,
+     "side": "front"
+    },
+    {
+     "kind": "lake",
+     "name": "Pool of London",
+     "dist_m": 1045,
      "side": "front"
     }
    ],
@@ -1351,6 +1363,12 @@
    "relief_m": 50.1,
    "within_noise": false,
    "crossings": [
+    {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 464,
+     "side": "right"
+    },
     {
      "kind": "culvert",
      "name": "River Fleet",
@@ -2687,15 +2705,21 @@
      "side": "back"
     },
     {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 725,
+     "side": "front"
+    },
+    {
      "kind": "river",
      "name": "River Thames",
      "dist_m": 906,
      "side": "front"
     },
     {
-     "kind": "culvert",
-     "name": "River Neckinger",
-     "dist_m": 2330,
+     "kind": "lake",
+     "name": "Pool of London",
+     "dist_m": 1045,
      "side": "front"
     }
    ],
@@ -8282,6 +8306,12 @@
    "within_noise": false,
    "crossings": [
     {
+     "kind": "lake",
+     "name": "River Thames",
+     "dist_m": 464,
+     "side": "right"
+    },
+    {
      "kind": "culvert",
      "name": "River Fleet",
      "dist_m": 585,
@@ -8304,12 +8334,6 @@
      "name": "Regent's Canal",
      "dist_m": 3434,
      "side": "left"
-    },
-    {
-     "kind": "culvert",
-     "name": "Tyburn",
-     "dist_m": 3728,
-     "side": "right"
     }
    ],
    "buildings": [
