@@ -8,7 +8,7 @@
  "site": {
   "lat": 51.5138,
   "lon": -0.0984,
-  "elev_m": 26.3,
+  "elev_m": 25.4,
   "precision": "point",
   "utm_epsg": 32630,
   "hydro": {
@@ -29,11 +29,11 @@
  },
  "orientation": {
   "facing_true_deg": 180.0,
-  "declination_deg": 1.241,
-  "declination_year": 2026.91,
+  "declination_deg": 1.257,
+  "declination_year": 2027.0,
   "declination_horizontal_nt": 19550.0,
   "declination_confidence": "high",
-  "facing_mag_deg": 178.8,
+  "facing_mag_deg": 178.7,
   "facing_mountain": "午",
   "sitting_mountain": "子",
   "source": "user_compass",
@@ -50,50 +50,10 @@
    "from_deg": 352.5,
    "to_deg": 7.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 9.1,
-     "mean_rel_elev_m": 6.6,
-     "horizon_deg": 1.0,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 1.2,
-     "mean_rel_elev_m": -1.4,
-     "horizon_deg": -0.02,
-     "water_share": 0.0155,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 38.2,
-     "mean_rel_elev_m": 7.2,
-     "horizon_deg": 0.29,
-     "water_share": 0.0197,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 68.8,
-     "mean_rel_elev_m": 18.0,
-     "horizon_deg": 0.2,
-     "water_share": null,
-     "void_share": 0.0557
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":8.3,"mean_rel_elev_m":6.1,"horizon_deg":0.89,"water_share":null,"dsm":{"max_rel_elev_m":9.1,"mean_rel_elev_m":6.6,"horizon_deg":1.0},"dtm":{"max_rel_elev_m":8.3,"mean_rel_elev_m":6.1,"horizon_deg":0.89},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":0.9,"mean_rel_elev_m":-1.4,"horizon_deg":-0.03,"water_share":0.0155,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":37.2,"mean_rel_elev_m":6.3,"horizon_deg":0.28,"water_share":0.0172,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":68.8,"mean_rel_elev_m":16.9,"horizon_deg":0.2,"water_share":null,"void_share":0.0557}
    ],
    "water": [
     "City Road Basin"
@@ -102,403 +62,122 @@
    "water_share": 0.0155,
    "water_share_osm": 0.0155,
    "water_share_wc": 0.0094,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "癸",
    "from_deg": 7.5,
    "to_deg": 22.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 10.9,
-     "mean_rel_elev_m": 9.5,
-     "horizon_deg": 2.55,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 4.2,
-     "mean_rel_elev_m": -2.6,
-     "horizon_deg": 0.25,
-     "water_share": 0.0015,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 9.4,
-     "mean_rel_elev_m": -2.4,
-     "horizon_deg": 0.07,
-     "water_share": 0.0336,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 28.2,
-     "mean_rel_elev_m": -7.4,
-     "horizon_deg": 0.08,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":9.4,"mean_rel_elev_m":8.3,"horizon_deg":2.16,"water_share":null,"dsm":{"max_rel_elev_m":10.9,"mean_rel_elev_m":9.5,"horizon_deg":2.55},"dtm":{"max_rel_elev_m":9.4,"mean_rel_elev_m":8.3,"horizon_deg":2.16},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":3.9,"mean_rel_elev_m":-2.5,"horizon_deg":0.21,"water_share":0.0013,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":9.2,"mean_rel_elev_m":-2.7,"horizon_deg":0.06,"water_share":0.0124,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":26.2,"mean_rel_elev_m":-7.8,"horizon_deg":0.07,"water_share":null,"void_share":0.1305}
    ],
    "water": [
-    "Barbican Lake",
     "Wenlock Basin"
    ],
    "wind_share": 0.032,
-   "water_share": 0.0015,
-   "water_share_osm": 0.0015,
+   "water_share": 0.0013,
+   "water_share_osm": 0.0013,
    "water_share_wc": 0.0001,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "丑",
    "from_deg": 22.5,
    "to_deg": 37.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 9.8,
-     "mean_rel_elev_m": 8.3,
-     "horizon_deg": 1.63,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 9.3,
-     "mean_rel_elev_m": -2.1,
-     "horizon_deg": 0.44,
-     "water_share": 0.0169,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 5.6,
-     "mean_rel_elev_m": -9.6,
-     "horizon_deg": 0.03,
-     "water_share": 0.0446,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 94.3,
-     "mean_rel_elev_m": 20.7,
-     "horizon_deg": 0.28,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":9.1,"mean_rel_elev_m":7.8,"horizon_deg":1.52,"water_share":null,"dsm":{"max_rel_elev_m":9.8,"mean_rel_elev_m":8.3,"horizon_deg":1.63},"dtm":{"max_rel_elev_m":9.1,"mean_rel_elev_m":7.8,"horizon_deg":1.52},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":9.2,"mean_rel_elev_m":-2.0,"horizon_deg":0.43,"water_share":0.0051,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":5.5,"mean_rel_elev_m":-9.9,"horizon_deg":0.03,"water_share":0.025,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":85.1,"mean_rel_elev_m":17.8,"horizon_deg":0.25,"water_share":null,"void_share":0.3264}
    ],
    "wind_share": 0.032,
-   "water_share": 0.0169,
-   "water_share_osm": 0.0169,
+   "water_share": 0.0051,
+   "water_share_osm": 0.0051,
    "water_share_wc": 0.0035,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "艮",
    "from_deg": 37.5,
    "to_deg": 52.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 9.0,
-     "mean_rel_elev_m": 6.7,
-     "horizon_deg": 1.8,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 15.4,
-     "mean_rel_elev_m": -0.1,
-     "horizon_deg": 0.8,
-     "water_share": 0.0017,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": -2.3,
-     "mean_rel_elev_m": -12.7,
-     "horizon_deg": -0.06,
-     "water_share": 0.0167,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 69.2,
-     "mean_rel_elev_m": 11.9,
-     "horizon_deg": 0.19,
-     "water_share": null,
-     "void_share": 0.504
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":8.6,"mean_rel_elev_m":6.4,"horizon_deg":1.68,"water_share":null,"dsm":{"max_rel_elev_m":9.0,"mean_rel_elev_m":6.7,"horizon_deg":1.8},"dtm":{"max_rel_elev_m":8.6,"mean_rel_elev_m":6.4,"horizon_deg":1.68},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":14.0,"mean_rel_elev_m":-0.2,"horizon_deg":0.72,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-3.2,"mean_rel_elev_m":-13.3,"horizon_deg":-0.07,"water_share":0.0167,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":58.7,"mean_rel_elev_m":10.0,"horizon_deg":0.18,"water_share":null,"void_share":0.504}
    ],
    "water": [
     "Waterfall"
    ],
    "wind_share": 0.038,
-   "water_share": 0.0017,
-   "water_share_osm": 0.0017,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0022,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "寅",
    "from_deg": 52.5,
    "to_deg": 67.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 7.2,
-     "mean_rel_elev_m": 6.9,
-     "horizon_deg": 1.12,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 10.0,
-     "mean_rel_elev_m": -2.3,
-     "horizon_deg": 0.48,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 0.4,
-     "mean_rel_elev_m": -13.4,
-     "horizon_deg": -0.01,
-     "water_share": 0.0273,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 68.9,
-     "mean_rel_elev_m": -0.2,
-     "horizon_deg": 0.19,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":7.3,"mean_rel_elev_m":6.5,"horizon_deg":1.15,"water_share":null,"dsm":{"max_rel_elev_m":7.2,"mean_rel_elev_m":6.9,"horizon_deg":1.12},"dtm":{"max_rel_elev_m":7.3,"mean_rel_elev_m":6.5,"horizon_deg":1.15},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":8.7,"mean_rel_elev_m":-2.7,"horizon_deg":0.4,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-0.1,"mean_rel_elev_m":-14.1,"horizon_deg":-0.02,"water_share":0.0215,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":57.8,"mean_rel_elev_m":-1.2,"horizon_deg":0.16,"water_share":null,"void_share":0.3264}
    ],
    "water_km": 0.566,
    "wind_share": 0.039,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0031,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "甲",
    "from_deg": 67.5,
    "to_deg": 82.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 5.9,
-     "mean_rel_elev_m": 4.7,
-     "horizon_deg": 0.7,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 9.2,
-     "mean_rel_elev_m": -2.4,
-     "horizon_deg": 0.43,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": -1.8,
-     "mean_rel_elev_m": -16.3,
-     "horizon_deg": -0.07,
-     "water_share": 0.0242,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": -0.9,
-     "mean_rel_elev_m": -15.8,
-     "horizon_deg": -0.01,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":5.8,"mean_rel_elev_m":4.8,"horizon_deg":0.71,"water_share":null,"dsm":{"max_rel_elev_m":5.9,"mean_rel_elev_m":4.7,"horizon_deg":0.7},"dtm":{"max_rel_elev_m":5.8,"mean_rel_elev_m":4.8,"horizon_deg":0.71},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":7.2,"mean_rel_elev_m":-2.6,"horizon_deg":0.35,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-1.9,"mean_rel_elev_m":-16.7,"horizon_deg":-0.08,"water_share":0.0213,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":-1.2,"mean_rel_elev_m":-16.2,"horizon_deg":-0.01,"water_share":null,"void_share":0.1305}
    ],
    "water_km": 0.436,
    "wind_share": 0.045,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0087,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "卯",
    "from_deg": 82.5,
    "to_deg": 97.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 3.8,
-     "mean_rel_elev_m": -0.3,
-     "horizon_deg": 0.25,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 11.8,
-     "mean_rel_elev_m": 0.2,
-     "horizon_deg": 0.59,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": -6.4,
-     "mean_rel_elev_m": -18.9,
-     "horizon_deg": -0.17,
-     "water_share": 0.0809,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": -0.9,
-     "mean_rel_elev_m": -22.5,
-     "horizon_deg": -0.01,
-     "water_share": null,
-     "void_share": 0.0557
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":3.3,"mean_rel_elev_m":-0.6,"horizon_deg":0.19,"water_share":null,"dsm":{"max_rel_elev_m":3.8,"mean_rel_elev_m":-0.3,"horizon_deg":0.25},"dtm":{"max_rel_elev_m":3.3,"mean_rel_elev_m":-0.6,"horizon_deg":0.19},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":10.8,"mean_rel_elev_m":0.1,"horizon_deg":0.55,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-6.5,"mean_rel_elev_m":-18.9,"horizon_deg":-0.17,"water_share":0.043,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":-1.6,"mean_rel_elev_m":-22.0,"horizon_deg":-0.01,"water_share":null,"void_share":0.0557}
    ],
    "water_km": 0.204,
    "wind_share": 0.029,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0024,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "乙",
    "from_deg": 97.5,
    "to_deg": 112.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 2.1,
-     "mean_rel_elev_m": -1.0,
-     "horizon_deg": 0.03,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 10.3,
-     "mean_rel_elev_m": -2.8,
-     "horizon_deg": 0.52,
-     "water_share": 0.0263,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 14.9,
-     "mean_rel_elev_m": -20.4,
-     "horizon_deg": 0.13,
-     "water_share": 0.3102,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 100.6,
-     "mean_rel_elev_m": 7.6,
-     "horizon_deg": 0.45,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":2.1,"mean_rel_elev_m":-0.8,"horizon_deg":0.02,"water_share":null,"dsm":{"max_rel_elev_m":2.1,"mean_rel_elev_m":-1.0,"horizon_deg":0.03},"dtm":{"max_rel_elev_m":2.1,"mean_rel_elev_m":-0.8,"horizon_deg":0.02},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":10.4,"mean_rel_elev_m":-2.8,"horizon_deg":0.54,"water_share":0.0263,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":14.3,"mean_rel_elev_m":-20.2,"horizon_deg":0.12,"water_share":0.1338,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":98.5,"mean_rel_elev_m":6.7,"horizon_deg":0.44,"water_share":null,"void_share":0.1305}
    ],
    "water": [
     "Walbrook",
@@ -509,641 +188,208 @@
    "water_share": 0.0263,
    "water_share_osm": 0.0263,
    "water_share_wc": 0.013,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "辰",
    "from_deg": 112.5,
    "to_deg": 127.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -1.4,
-     "mean_rel_elev_m": -4.4,
-     "horizon_deg": -0.56,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 0.7,
-     "mean_rel_elev_m": -17.5,
-     "horizon_deg": -0.08,
-     "water_share": 0.4599,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 22.4,
-     "mean_rel_elev_m": -18.1,
-     "horizon_deg": 0.15,
-     "water_share": 0.1961,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 101.7,
-     "mean_rel_elev_m": 18.5,
-     "horizon_deg": 0.46,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-1.2,"mean_rel_elev_m":-4.3,"horizon_deg":-0.59,"water_share":null,"dsm":{"max_rel_elev_m":-1.4,"mean_rel_elev_m":-4.4,"horizon_deg":-0.56},"dtm":{"max_rel_elev_m":-1.2,"mean_rel_elev_m":-4.3,"horizon_deg":-0.59},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":1.1,"mean_rel_elev_m":-16.6,"horizon_deg":-0.06,"water_share":0.0092,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":20.8,"mean_rel_elev_m":-18.5,"horizon_deg":0.14,"water_share":0.1404,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":99.2,"mean_rel_elev_m":16.7,"horizon_deg":0.44,"water_share":null,"void_share":0.3264}
    ],
    "water": [
     "Wall Fountain",
     "Reflection pool",
-    "Pool of London",
-    "Tower Dock"
+    "Tower Dock",
+    "Central Basin"
    ],
    "water_km": 1.264,
    "wind_share": 0.015,
-   "water_share": 0.4599,
-   "water_share_osm": 0.4599,
+   "water_share": 0.4144,
+   "water_share_osm": 0.0092,
    "water_share_wc": 0.4144,
    "water_share_confidence": "low",
-   "water_share_reason": "tidal_flat"
+   "water_share_reason": "stale_osm"
   },
   {
    "mountain": "巽",
    "from_deg": 127.5,
    "to_deg": 142.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 0.0,
-     "mean_rel_elev_m": -4.8,
-     "horizon_deg": -1.39,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -8.9,
-     "mean_rel_elev_m": -16.5,
-     "horizon_deg": -0.38,
-     "water_share": 0.2007,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 24.0,
-     "mean_rel_elev_m": -12.8,
-     "horizon_deg": 0.18,
-     "water_share": 0.0022,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 80.5,
-     "mean_rel_elev_m": 34.8,
-     "horizon_deg": 0.28,
-     "water_share": null,
-     "void_share": 0.504
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":0.0,"mean_rel_elev_m":-4.2,"horizon_deg":-1.25,"water_share":null,"dsm":{"max_rel_elev_m":0.0,"mean_rel_elev_m":-4.8,"horizon_deg":-1.39},"dtm":{"max_rel_elev_m":0.0,"mean_rel_elev_m":-4.2,"horizon_deg":-1.25},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-8.4,"mean_rel_elev_m":-16.2,"horizon_deg":-0.38,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":20.6,"mean_rel_elev_m":-13.8,"horizon_deg":0.16,"water_share":0.0022,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":78.9,"mean_rel_elev_m":32.4,"horizon_deg":0.26,"water_share":null,"void_share":0.504}
    ],
    "water_km": 0.567,
    "wind_share": 0.017,
-   "water_share": 0.2007,
-   "water_share_osm": 0.2007,
+   "water_share": 0.1763,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.1763,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "axis_line"
   },
   {
    "mountain": "巳",
    "from_deg": 142.5,
    "to_deg": 157.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -7.5,
-     "mean_rel_elev_m": -12.5,
-     "horizon_deg": -1.89,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -11.0,
-     "mean_rel_elev_m": -18.2,
-     "horizon_deg": -0.53,
-     "water_share": 0.1052,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 54.2,
-     "mean_rel_elev_m": -4.4,
-     "horizon_deg": 0.39,
-     "water_share": 0.0028,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 131.2,
-     "mean_rel_elev_m": 36.6,
-     "horizon_deg": 0.37,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-6.6,"mean_rel_elev_m":-11.3,"horizon_deg":-1.74,"water_share":null,"dsm":{"max_rel_elev_m":-7.5,"mean_rel_elev_m":-12.5,"horizon_deg":-1.89},"dtm":{"max_rel_elev_m":-6.6,"mean_rel_elev_m":-11.3,"horizon_deg":-1.74},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-11.8,"mean_rel_elev_m":-18.2,"horizon_deg":-0.56,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":48.3,"mean_rel_elev_m":-5.8,"horizon_deg":0.34,"water_share":0.0,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":120.8,"mean_rel_elev_m":34.4,"horizon_deg":0.34,"water_share":null,"void_share":0.3264}
    ],
    "water": [
     "Queenhithe"
    ],
    "water_km": 0.345,
    "wind_share": 0.014,
-   "water_share": 0.1052,
-   "water_share_osm": 0.1052,
+   "water_share": 0.0835,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0835,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "axis_line"
   },
   {
    "mountain": "丙",
    "from_deg": 157.5,
    "to_deg": 172.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -3.1,
-     "mean_rel_elev_m": -11.6,
-     "horizon_deg": -2.07,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -15.8,
-     "mean_rel_elev_m": -18.3,
-     "horizon_deg": -0.62,
-     "water_share": 0.0401,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 63.9,
-     "mean_rel_elev_m": -1.6,
-     "horizon_deg": 0.44,
-     "water_share": 0.0023,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 136.8,
-     "mean_rel_elev_m": 53.1,
-     "horizon_deg": 0.53,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-3.2,"mean_rel_elev_m":-10.9,"horizon_deg":-2.08,"water_share":null,"dsm":{"max_rel_elev_m":-3.1,"mean_rel_elev_m":-11.6,"horizon_deg":-2.07},"dtm":{"max_rel_elev_m":-3.2,"mean_rel_elev_m":-10.9,"horizon_deg":-2.08},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-15.4,"mean_rel_elev_m":-18.5,"horizon_deg":-0.63,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":61.1,"mean_rel_elev_m":-2.8,"horizon_deg":0.42,"water_share":0.0,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":132.4,"mean_rel_elev_m":50.2,"horizon_deg":0.5,"water_share":null,"void_share":0.1305}
    ],
    "water_km": 0.111,
    "wind_share": 0.024,
-   "water_share": 0.0401,
-   "water_share_osm": 0.0401,
+   "water_share": 0.0371,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0371,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
   },
   {
    "mountain": "午",
    "from_deg": 172.5,
    "to_deg": 187.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -21.9,
-     "mean_rel_elev_m": -23.5,
-     "horizon_deg": -3.06,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -14.5,
-     "mean_rel_elev_m": -17.8,
-     "horizon_deg": -0.59,
-     "water_share": 0.0277,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 35.9,
-     "mean_rel_elev_m": -3.9,
-     "horizon_deg": 0.24,
-     "water_share": 0.0015,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 150.4,
-     "mean_rel_elev_m": 46.5,
-     "horizon_deg": 0.46,
-     "water_share": null,
-     "void_share": 0.0557
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-20.3,"mean_rel_elev_m":-21.8,"horizon_deg":-2.85,"water_share":null,"dsm":{"max_rel_elev_m":-21.9,"mean_rel_elev_m":-23.5,"horizon_deg":-3.06},"dtm":{"max_rel_elev_m":-20.3,"mean_rel_elev_m":-21.8,"horizon_deg":-2.85},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-14.2,"mean_rel_elev_m":-17.9,"horizon_deg":-0.6,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":34.6,"mean_rel_elev_m":-4.8,"horizon_deg":0.24,"water_share":0.0004,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":141.9,"mean_rel_elev_m":44.8,"horizon_deg":0.45,"water_share":null,"void_share":0.0557}
    ],
    "wind_share": 0.037,
-   "water_share": 0.0277,
-   "water_share_osm": 0.0277,
+   "water_share": 0.0,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0257,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "丁",
    "from_deg": 187.5,
    "to_deg": 202.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -0.7,
-     "mean_rel_elev_m": -12.0,
-     "horizon_deg": -1.1,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -16.1,
-     "mean_rel_elev_m": -19.0,
-     "horizon_deg": -0.61,
-     "water_share": 0.0301,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 35.6,
-     "mean_rel_elev_m": -5.1,
-     "horizon_deg": 0.24,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 98.8,
-     "mean_rel_elev_m": 23.2,
-     "horizon_deg": 0.33,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-1.2,"mean_rel_elev_m":-11.5,"horizon_deg":-1.3,"water_share":null,"dsm":{"max_rel_elev_m":-0.7,"mean_rel_elev_m":-12.0,"horizon_deg":-1.1},"dtm":{"max_rel_elev_m":-1.2,"mean_rel_elev_m":-11.5,"horizon_deg":-1.3},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-15.6,"mean_rel_elev_m":-18.8,"horizon_deg":-0.62,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":34.3,"mean_rel_elev_m":-5.5,"horizon_deg":0.23,"water_share":0.0,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":94.1,"mean_rel_elev_m":22.3,"horizon_deg":0.32,"water_share":null,"void_share":0.1305}
    ],
    "water": [
     "River Thames"
    ],
    "wind_share": 0.057,
-   "water_share": 0.0301,
-   "water_share_osm": 0.0301,
+   "water_share": 0.0333,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0333,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
   },
   {
    "mountain": "未",
    "from_deg": 202.5,
    "to_deg": 217.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -8.7,
-     "mean_rel_elev_m": -17.3,
-     "horizon_deg": -2.33,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -12.7,
-     "mean_rel_elev_m": -18.8,
-     "horizon_deg": -0.48,
-     "water_share": 0.053,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 7.2,
-     "mean_rel_elev_m": -11.0,
-     "horizon_deg": 0.04,
-     "water_share": 0.0423,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 52.2,
-     "mean_rel_elev_m": 2.4,
-     "horizon_deg": 0.14,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-8.6,"mean_rel_elev_m":-16.5,"horizon_deg":-2.32,"water_share":null,"dsm":{"max_rel_elev_m":-8.7,"mean_rel_elev_m":-17.3,"horizon_deg":-2.33},"dtm":{"max_rel_elev_m":-8.6,"mean_rel_elev_m":-16.5,"horizon_deg":-2.32},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-13.0,"mean_rel_elev_m":-18.7,"horizon_deg":-0.49,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":6.5,"mean_rel_elev_m":-11.5,"horizon_deg":0.03,"water_share":0.001,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":50.4,"mean_rel_elev_m":1.6,"horizon_deg":0.14,"water_share":null,"void_share":0.3264}
    ],
    "water_km": 0.119,
    "wind_share": 0.085,
-   "water_share": 0.053,
-   "water_share_osm": 0.053,
+   "water_share": 0.0334,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.0334,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
   },
   {
    "mountain": "坤",
    "from_deg": 217.5,
    "to_deg": 232.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 2.9,
-     "mean_rel_elev_m": -7.2,
-     "horizon_deg": 0.78,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -10.1,
-     "mean_rel_elev_m": -18.1,
-     "horizon_deg": -0.43,
-     "water_share": 0.1423,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": -4.5,
-     "mean_rel_elev_m": -18.4,
-     "horizon_deg": -0.05,
-     "water_share": 0.1284,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 38.1,
-     "mean_rel_elev_m": 0.6,
-     "horizon_deg": 0.18,
-     "water_share": null,
-     "void_share": 0.504
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":2.4,"mean_rel_elev_m":-7.0,"horizon_deg":0.35,"water_share":null,"dsm":{"max_rel_elev_m":2.9,"mean_rel_elev_m":-7.2,"horizon_deg":0.78},"dtm":{"max_rel_elev_m":2.4,"mean_rel_elev_m":-7.0,"horizon_deg":0.35},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-10.0,"mean_rel_elev_m":-17.7,"horizon_deg":-0.43,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-4.4,"mean_rel_elev_m":-18.8,"horizon_deg":-0.05,"water_share":0.0003,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":30.5,"mean_rel_elev_m":-1.0,"horizon_deg":0.14,"water_share":null,"void_share":0.504}
    ],
    "water_km": 0.358,
    "wind_share": 0.113,
-   "water_share": 0.1423,
-   "water_share_osm": 0.1423,
+   "water_share": 0.118,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.118,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "axis_line"
   },
   {
    "mountain": "申",
    "from_deg": 232.5,
    "to_deg": 247.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": -4.4,
-     "mean_rel_elev_m": -9.3,
-     "horizon_deg": -1.4,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": -6.8,
-     "mean_rel_elev_m": -20.9,
-     "horizon_deg": -0.25,
-     "water_share": 0.6439,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": -8.3,
-     "mean_rel_elev_m": -16.0,
-     "horizon_deg": -0.1,
-     "water_share": 0.0577,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 35.2,
-     "mean_rel_elev_m": -9.8,
-     "horizon_deg": 0.15,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":-3.9,"mean_rel_elev_m":-8.9,"horizon_deg":-1.29,"water_share":null,"dsm":{"max_rel_elev_m":-4.4,"mean_rel_elev_m":-9.3,"horizon_deg":-1.4},"dtm":{"max_rel_elev_m":-3.9,"mean_rel_elev_m":-8.9,"horizon_deg":-1.29},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":-6.8,"mean_rel_elev_m":-20.1,"horizon_deg":-0.25,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":-9.0,"mean_rel_elev_m":-16.4,"horizon_deg":-0.1,"water_share":0.0025,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":29.7,"mean_rel_elev_m":-11.1,"horizon_deg":0.11,"water_share":null,"void_share":0.3264}
    ],
    "water_km": 1.491,
    "wind_share": 0.105,
-   "water_share": 0.6439,
-   "water_share_osm": 0.6439,
+   "water_share": 0.5823,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.5823,
    "water_share_confidence": "low",
-   "water_share_reason": "tidal_flat"
+   "water_share_reason": "axis_line"
   },
   {
    "mountain": "庚",
    "from_deg": 247.5,
    "to_deg": 262.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 2.4,
-     "mean_rel_elev_m": -2.5,
-     "horizon_deg": 0.15,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 4.9,
-     "mean_rel_elev_m": -7.9,
-     "horizon_deg": 0.1,
-     "water_share": 0.126,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 14.1,
-     "mean_rel_elev_m": -6.7,
-     "horizon_deg": 0.24,
-     "water_share": 0.0216,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 6.7,
-     "mean_rel_elev_m": -12.9,
-     "horizon_deg": 0.01,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":2.3,"mean_rel_elev_m":-2.1,"horizon_deg":0.13,"water_share":null,"dsm":{"max_rel_elev_m":2.4,"mean_rel_elev_m":-2.5,"horizon_deg":0.15},"dtm":{"max_rel_elev_m":2.3,"mean_rel_elev_m":-2.1,"horizon_deg":0.13},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":4.4,"mean_rel_elev_m":-8.1,"horizon_deg":0.08,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":12.7,"mean_rel_elev_m":-7.5,"horizon_deg":0.2,"water_share":0.006,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":6.1,"mean_rel_elev_m":-13.4,"horizon_deg":0.01,"water_share":null,"void_share":0.1305}
    ],
    "water": [
     "Fountain Court Fountain"
    ],
    "wind_share": 0.087,
-   "water_share": 0.126,
-   "water_share_osm": 0.126,
+   "water_share": 0.1113,
+   "water_share_osm": 0.0,
    "water_share_wc": 0.1113,
-   "water_share_confidence": "high"
+   "water_share_confidence": "low",
+   "water_share_reason": "stale_osm"
   },
   {
    "mountain": "酉",
    "from_deg": 262.5,
    "to_deg": 277.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 2.3,
-     "mean_rel_elev_m": -0.5,
-     "horizon_deg": 0.04,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 9.1,
-     "mean_rel_elev_m": 4.3,
-     "horizon_deg": 0.28,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 15.9,
-     "mean_rel_elev_m": 2.8,
-     "horizon_deg": 0.28,
-     "water_share": 0.0054,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 40.1,
-     "mean_rel_elev_m": 0.2,
-     "horizon_deg": 0.16,
-     "water_share": null,
-     "void_share": 0.0557
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":2.1,"mean_rel_elev_m":-0.6,"horizon_deg":0.01,"water_share":null,"dsm":{"max_rel_elev_m":2.3,"mean_rel_elev_m":-0.5,"horizon_deg":0.04},"dtm":{"max_rel_elev_m":2.1,"mean_rel_elev_m":-0.6,"horizon_deg":0.01},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":8.4,"mean_rel_elev_m":4.1,"horizon_deg":0.24,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":14.3,"mean_rel_elev_m":2.1,"horizon_deg":0.24,"water_share":0.0041,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":37.4,"mean_rel_elev_m":-0.3,"horizon_deg":0.15,"water_share":null,"void_share":0.0557}
    ],
    "water": [
     "River Fleet"
@@ -1152,420 +398,181 @@
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "辛",
    "from_deg": 277.5,
    "to_deg": 292.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 4.8,
-     "mean_rel_elev_m": 2.2,
-     "horizon_deg": 1.12,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 13.1,
-     "mean_rel_elev_m": 6.7,
-     "horizon_deg": 0.86,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 26.0,
-     "mean_rel_elev_m": 9.0,
-     "horizon_deg": 0.24,
-     "water_share": 0.0152,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 92.6,
-     "mean_rel_elev_m": 17.6,
-     "horizon_deg": 0.29,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":4.8,"mean_rel_elev_m":2.4,"horizon_deg":1.13,"water_share":null,"dsm":{"max_rel_elev_m":4.8,"mean_rel_elev_m":2.2,"horizon_deg":1.12},"dtm":{"max_rel_elev_m":4.8,"mean_rel_elev_m":2.4,"horizon_deg":1.13},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":12.9,"mean_rel_elev_m":6.4,"horizon_deg":0.79,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":25.7,"mean_rel_elev_m":8.3,"horizon_deg":0.23,"water_share":0.0064,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":87.1,"mean_rel_elev_m":17.0,"horizon_deg":0.28,"water_share":null,"void_share":0.1305}
    ],
    "wind_share": 0.038,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "戌",
    "from_deg": 292.5,
    "to_deg": 307.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 6.2,
-     "mean_rel_elev_m": 4.1,
-     "horizon_deg": 0.92,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 13.9,
-     "mean_rel_elev_m": 4.8,
-     "horizon_deg": 0.91,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 73.3,
-     "mean_rel_elev_m": 21.0,
-     "horizon_deg": 0.53,
-     "water_share": 0.0034,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 90.8,
-     "mean_rel_elev_m": 29.4,
-     "horizon_deg": 0.5,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":5.8,"mean_rel_elev_m":3.8,"horizon_deg":0.84,"water_share":null,"dsm":{"max_rel_elev_m":6.2,"mean_rel_elev_m":4.1,"horizon_deg":0.92},"dtm":{"max_rel_elev_m":5.8,"mean_rel_elev_m":3.8,"horizon_deg":0.84},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":12.8,"mean_rel_elev_m":4.5,"horizon_deg":0.83,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":71.8,"mean_rel_elev_m":20.1,"horizon_deg":0.52,"water_share":0.0022,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":84.9,"mean_rel_elev_m":28.7,"horizon_deg":0.5,"water_share":null,"void_share":0.3264}
    ],
    "water_km": 0.171,
    "wind_share": 0.028,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0001,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "乾",
    "from_deg": 307.5,
    "to_deg": 322.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 7.8,
-     "mean_rel_elev_m": 5.7,
-     "horizon_deg": 3.37,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 4.4,
-     "mean_rel_elev_m": -1.0,
-     "horizon_deg": 0.18,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 113.9,
-     "mean_rel_elev_m": 36.9,
-     "horizon_deg": 0.81,
-     "water_share": 0.0105,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 131.6,
-     "mean_rel_elev_m": 53.2,
-     "horizon_deg": 0.81,
-     "water_share": null,
-     "void_share": 0.504
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":7.1,"mean_rel_elev_m":5.2,"horizon_deg":3.1,"water_share":null,"dsm":{"max_rel_elev_m":7.8,"mean_rel_elev_m":5.7,"horizon_deg":3.37},"dtm":{"max_rel_elev_m":7.1,"mean_rel_elev_m":5.2,"horizon_deg":3.1},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":4.0,"mean_rel_elev_m":-1.3,"horizon_deg":0.13,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":104.9,"mean_rel_elev_m":34.8,"horizon_deg":0.77,"water_share":0.0058,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":123.3,"mean_rel_elev_m":51.7,"horizon_deg":0.73,"water_share":null,"void_share":0.504}
    ],
    "water_km": 0.99,
    "wind_share": 0.028,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0039,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "亥",
    "from_deg": 322.5,
    "to_deg": 337.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 9.8,
-     "mean_rel_elev_m": 6.2,
-     "horizon_deg": 1.71,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 12.8,
-     "mean_rel_elev_m": -0.9,
-     "horizon_deg": 0.31,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 104.1,
-     "mean_rel_elev_m": 38.5,
-     "horizon_deg": 0.81,
-     "water_share": 0.0106,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 118.4,
-     "mean_rel_elev_m": 70.5,
-     "horizon_deg": 0.68,
-     "water_share": null,
-     "void_share": 0.3264
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":8.4,"mean_rel_elev_m":5.4,"horizon_deg":1.41,"water_share":null,"dsm":{"max_rel_elev_m":9.8,"mean_rel_elev_m":6.2,"horizon_deg":1.71},"dtm":{"max_rel_elev_m":8.4,"mean_rel_elev_m":5.4,"horizon_deg":1.41},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":10.9,"mean_rel_elev_m":-1.1,"horizon_deg":0.25,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":102.0,"mean_rel_elev_m":36.7,"horizon_deg":0.79,"water_share":0.009,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":116.9,"mean_rel_elev_m":69.2,"horizon_deg":0.63,"water_share":null,"void_share":0.3264}
    ],
    "water_km": 0.535,
    "wind_share": 0.023,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   },
   {
    "mountain": "壬",
    "from_deg": 337.5,
    "to_deg": 352.5,
    "rings": [
-    {
-     "r_km": [
-      0.0,
-      0.5
-     ],
-     "max_rel_elev_m": 11.2,
-     "mean_rel_elev_m": 8.8,
-     "horizon_deg": 2.84,
-     "water_share": null,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      0.5,
-      2.0
-     ],
-     "max_rel_elev_m": 12.0,
-     "mean_rel_elev_m": 1.3,
-     "horizon_deg": 0.29,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      2.0,
-      8.0
-     ],
-     "max_rel_elev_m": 70.4,
-     "mean_rel_elev_m": 20.6,
-     "horizon_deg": 0.55,
-     "water_share": 0.0,
-     "void_share": 0.0
-    },
-    {
-     "r_km": [
-      8.0,
-      50.0
-     ],
-     "max_rel_elev_m": 108.0,
-     "mean_rel_elev_m": 51.4,
-     "horizon_deg": 0.5,
-     "water_share": null,
-     "void_share": 0.1305
-    }
+    {"r_km":[0.0,0.5],"max_rel_elev_m":9.6,"mean_rel_elev_m":7.6,"horizon_deg":2.49,"water_share":null,"dsm":{"max_rel_elev_m":11.2,"mean_rel_elev_m":8.8,"horizon_deg":2.84},"dtm":{"max_rel_elev_m":9.6,"mean_rel_elev_m":7.6,"horizon_deg":2.49},"void_share":0.0},
+    {"r_km":[0.5,2.0],"max_rel_elev_m":10.3,"mean_rel_elev_m":0.9,"horizon_deg":0.24,"water_share":0.0,"void_share":0.0},
+    {"r_km":[2.0,8.0],"max_rel_elev_m":66.8,"mean_rel_elev_m":19.3,"horizon_deg":0.53,"water_share":0.0,"void_share":0.0},
+    {"r_km":[8.0,50.0],"max_rel_elev_m":104.6,"mean_rel_elev_m":50.0,"horizon_deg":0.49,"water_share":null,"void_share":0.1305}
    ],
    "wind_share": 0.022,
    "water_share": 0.0,
    "water_share_osm": 0.0,
    "water_share_wc": 0.0,
-   "water_share_confidence": "high"
+   "water_share_confidence": "medium"
   }
  ],
  "point": {
-  "dem_layer": "dsm_smoothed",
-  "slope_deg": 2.9,
-  "aspect_deg": 138.3,
+  "dem_layer": "dtm",
+  "slope_deg": 2.7,
+  "aspect_deg": 146.5,
   "shape": "склон",
-  "elev_m": 28.1,
-  "lift_over_200m_m": -0.2
+  "elev_m": 26.6,
+  "lift_over_200m_m": -0.3
  },
  "four_spirits": {
-  "dem_layer": "dsm_smoothed",
+  "dem_layer": "dtm",
   "back": {
-   "rel_elev_m": 113.9,
-   "dist_km": 7.96,
+   "rel_elev_m": 102.7,
+   "dist_km": 7.95,
    "continuity": 0.83
   },
   "front": {
-   "rel_elev_m": 63.9,
+   "rel_elev_m": 61.1,
    "dist_km": 7.98,
    "continuity": 0.83
   },
   "left": {
-   "rel_elev_m": 22.4,
+   "rel_elev_m": 20.8,
    "dist_km": 7.91,
    "continuity": 0.54
   },
   "right": {
-   "rel_elev_m": 108.6,
-   "dist_km": 7.89,
+   "rel_elev_m": 104.9,
+   "dist_km": 7.64,
    "continuity": 0.67
   },
-  "left_vs_right": -86.2
+  "left_vs_right": -84.1
  },
  "dragon_vein": {
-  "dem_layer": "dsm_smoothed",
+  "dem_layer": "dtm",
   "length_km": 9.5,
-  "drop_m": 103.7,
+  "drop_m": 101.4,
   "bends": 2,
   "saddles": 0,
   "alive": false
  },
  "water": [
-   {"dem_layer":"dsm_smoothed","id":"osm-wall fountain-lake","name":"Wall Fountain","names":["Wall Fountain"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":108.7,"tidal":null,"geom":"area","nearest_azimuth_deg":119.0,"nearest_mountain":"辰","area_m2":63.5,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-waterfall-lake","name":"Waterfall","names":["Waterfall"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":159.9,"tidal":null,"geom":"area","nearest_azimuth_deg":51.9,"nearest_mountain":"艮","area_m2":4.4,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-reflection pool-lake","name":"Reflection pool","names":["Reflection pool"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":177.3,"tidal":null,"geom":"area","nearest_azimuth_deg":113.9,"nearest_mountain":"辰","area_m2":65.6,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-rel28934000-lake","name":"River Thames","seasonal":false,"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":340.0,"tidal":true,"tidal_source":"osm_tag","geom":"area","nearest_azimuth_deg":196.1,"nearest_mountain":"丁","area_m2":2428704.6,"site_inside":false,"riverbank_of":"osm-thames-river","source":"osm_relation"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#996071739-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":361.9,"tidal":null,"geom":"area","nearest_azimuth_deg":313.1,"nearest_mountain":"乾","area_m2":21.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-fleet-river","name":"River Fleet","names":["The Fleet","Fleet Ditch","River Fleet"],"pieces":7,"hidden_share":0.93,"visible":false,"kind":"culvert","in_mountain":"亥","out_mountain":"坤","nearest_m":404.2,"bend":"inner","straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":603.0,"mountain":"坤"},{"with":"osm-regent's canal-canal","dist_m":4178.8,"mountain":"乾"}],"waterbody_links":[{"water":"osm-rel28934000-lake#817","dist_m":603.1,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":275.3,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":24939.0,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":1,"crossing_angle_deg":100.8,"length_2km_m":2379.8,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-queenhithe-lake","name":"Queenhithe","names":["Queenhithe"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":405.6,"tidal":null,"geom":"area","nearest_azimuth_deg":152.1,"nearest_mountain":"巳","area_m2":1547.8,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#892252520-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":420.5,"tidal":null,"geom":"area","nearest_azimuth_deg":66.0,"nearest_mountain":"寅","area_m2":69.8,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-thames-river","name":"River Thames","names":["River Thames","泰晤士河","Темза","Thames"],"pieces":5,"hidden_share":0.0,"visible":true,"kind":"river","order":5,"discharge_m3s":89.881,"hydro_distance_m":374.0,"in_mountain":"申","out_mountain":"辰","nearest_m":463.5,"bend":"outer","straight_at_site":false,"tidal":true,"tidal_source":"osm_tag","confluences":[{"with":"osm-fleet-river","dist_m":603.0,"mountain":"坤"},{"with":"osm-walbrook-stream","dist_m":685.3,"mountain":"巳"},{"with":"osm-#1479888244-river","dist_m":2021.0,"mountain":"辰"},{"with":"osm-#1059661300-stream","dist_m":2089.0,"mountain":"坤"}],"waterbody_links":[{"water":"osm-rel28934000-lake#817","dist_m":592.8,"kind":"enters_waterbody"},{"water":"osm-rel28934000-lake#817","dist_m":825.1,"kind":"enters_waterbody"},{"water":"osm-rel28934000-lake#817","dist_m":989.5,"kind":"enters_waterbody"},{"water":"Pool of London","dist_m":1479.6,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":192.8,"nearest_mountain":"丁","water_mouth":{"dem_layer":"dsm_smoothed","mountain":"乙","closure_index":0.01,"closure_reason":null,"closure_confidence":"low","enclosure":0.01,"width_m":4850.0,"left_hill_m":5.4,"right_hill_m":44.5,"width_capped":true,"capped_sides":1},"outflow_visible":false,"curvature_radius_m":3822.5,"bend_kind":"loop","loop":{"gap_m":1695.3,"along_m":5173.2,"ratio":3.05,"turn_deg":183.2,"area_m2":3333149,"area_k":1.16,"mountain":"乙","site_position":"outside_concave","margin":{"ratio":0.017,"turn":0.018,"area":22.194},"confidence":"low"},"site_position":"outside_concave","between_branches":false,"flow_ways_share":0.33,"crossings_2km":2,"crossing_angle_deg":113.8,"length_2km_m":3860.4,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_chosen":"downstream_toward_end","flow_rule":2,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#583955117-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":534.4,"tidal":null,"geom":"area","nearest_azimuth_deg":126.8,"nearest_mountain":"辰","area_m2":3.5,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-walbrook-stream","name":"Walbrook","names":["Walbrook"],"seasonal":true,"pieces":2,"hidden_share":0.94,"visible":false,"kind":"culvert","in_mountain":"寅","out_mountain":"辰","nearest_m":546.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":685.3,"mountain":"巳"}],"waterbody_links":[{"water":"osm-rel28934000-lake#817","dist_m":685.3,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":108.7,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":551.6,"bend_kind":"bend","site_position":"outside_convex","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":64.8,"length_2km_m":1875.1,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#34040012-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":565.4,"tidal":null,"geom":"area","nearest_azimuth_deg":22.8,"nearest_mountain":"丑","area_m2":2548.2,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#1468573932-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":640.5,"tidal":null,"geom":"area","nearest_azimuth_deg":14.4,"nearest_mountain":"癸","area_m2":0.7,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-barbican lake-lake","name":"Barbican Lake","names":["Barbican Lake"],"seasonal":false,"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":669.4,"tidal":null,"geom":"area","nearest_azimuth_deg":27.6,"nearest_mountain":"丑","area_m2":6759.6,"site_inside":false,"source":"osm_relation"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#1303532135-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":706.6,"tidal":null,"geom":"area","nearest_azimuth_deg":287.8,"nearest_mountain":"辛","area_m2":16.1,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#192954297-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":761.0,"tidal":null,"geom":"area","nearest_azimuth_deg":12.7,"nearest_mountain":"癸","area_m2":501.1,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-pool of london-lake","name":"Pool of London","names":["Pool of London"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":947.9,"tidal":null,"geom":"area","nearest_azimuth_deg":124.6,"nearest_mountain":"辰","area_m2":866190.7,"site_inside":false,"source":"osm_relation"},
-   {"dem_layer":"dsm_smoothed","id":"osm-fountain court fountain-lake","name":"Fountain Court Fountain","names":["Fountain Court Fountain"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":949.2,"tidal":null,"geom":"area","nearest_azimuth_deg":261.4,"nearest_mountain":"庚","area_m2":36.8,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-tower dock-dock","name":"Tower Dock","names":["Tower Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1478.2,"tidal":null,"geom":"area","nearest_azimuth_deg":116.8,"nearest_mountain":"辰","area_m2":130.6,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#436220356-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"辰","out_mountain":"辰","nearest_m":1648.4,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-#193463793-stream","dist_m":1649.2,"mountain":"辰"}],"geom":"line","nearest_azimuth_deg":115.6,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":5.5,"same_mountain_reason":"короткий кусок","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"low","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#193463793-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"辰","out_mountain":"辰","nearest_m":1649.2,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-#436220356-stream","dist_m":1649.2,"mountain":"辰"}],"geom":"line","nearest_azimuth_deg":115.8,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.3,"length_2km_m":9.9,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-city road basin-dock","name":"City Road Basin","names":["City Road Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1802.9,"tidal":null,"geom":"area","nearest_azimuth_deg":4.6,"nearest_mountain":"子","area_m2":10062.8,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-west dock-dock","name":"West Dock","names":["West Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1852.3,"tidal":null,"waterbody_links":[{"water":"Central Basin","dist_m":1997.5,"kind":"enters_waterbody"}],"geom":"area","nearest_azimuth_deg":109.9,"nearest_mountain":"乙","area_m2":14835.0,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-wenlock basin-dock","name":"Wenlock Basin","names":["Wenlock Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1860.9,"tidal":null,"geom":"area","nearest_azimuth_deg":8.5,"nearest_mountain":"癸","area_m2":3608.3,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-west dock-canal","name":"West Dock","names":["West Dock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"乙","nearest_m":1872.5,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1997.5,"mountain":"辰"}],"waterbody_links":[{"water":"Central Basin","dist_m":1997.5,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":111.9,"nearest_mountain":"乙","dock_channel_of":"osm-west dock-dock","outflow_visible":null,"curvature_radius_m":22.3,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":3.3,"length_2km_m":199.4,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-central basin-dock","name":"Central Basin","names":["Central Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1945.3,"tidal":null,"geom":"area","nearest_azimuth_deg":112.5,"nearest_mountain":"乙","area_m2":7479.5,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-east dock-canal","name":"East Dock","names":["East Dock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"乙","nearest_m":1996.4,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1996.4,"mountain":"辰"}],"waterbody_links":[{"water":"Central Basin","dist_m":1996.4,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":112.7,"nearest_mountain":"辰","dock_channel_of":"osm-east dock-dock","outflow_visible":null,"curvature_radius_m":51.0,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":1,"crossing_angle_deg":3.9,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-central basin-canal","name":"Central Basin","names":["Central Basin"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"辰","nearest_m":1996.4,"bend":"inner","straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-east dock-canal","dist_m":1996.4,"mountain":"辰"},{"with":"osm-west dock-canal","dist_m":1997.5,"mountain":"辰"},{"with":"osm-st katharine docks lock-canal","dist_m":1998.8,"mountain":"辰"}],"geom":"line","nearest_azimuth_deg":113.2,"nearest_mountain":"辰","dock_channel_of":"osm-central basin-dock","outflow_visible":null,"curvature_radius_m":21796.4,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.1,"length_2km_m":37.8,"same_mountain_reason":"короткий кусок","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"low","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-st katharine docks lock-canal","name":"St Katharine Docks Lock","names":["St Katharine Docks Lock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":1998.8,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1998.8,"mountain":"辰"},{"with":"osm-#1479888244-river","dist_m":2003.9,"mountain":"辰"}],"geom":"line","nearest_azimuth_deg":115.5,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":1,"crossing_angle_deg":1.7,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#1479888244-river","pieces":1,"hidden_share":0.0,"visible":true,"kind":"river","nearest_m":2003.9,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-st katharine docks lock-canal","dist_m":2003.9,"mountain":"辰"},{"with":"osm-thames-river","dist_m":2021.0,"mountain":"辰"}],"waterbody_links":[{"water":"Pool of London","dist_m":2021.0,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":119.3,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":3.9,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-east dock-dock","name":"East Dock","names":["East Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":2021.3,"tidal":null,"waterbody_links":[{"water":"Central Basin","dist_m":1996.4,"kind":"enters_waterbody"}],"geom":"area","nearest_azimuth_deg":110.8,"nearest_mountain":"乙","area_m2":17370.7,"site_inside":false,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#1059661300-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"申","out_mountain":"坤","nearest_m":2089.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":2089.0,"mountain":"坤"},{"with":"osm-tyburn-stream","dist_m":2186.5,"mountain":"申"}],"waterbody_links":[{"water":"osm-rel28934000-lake#817","dist_m":2089.0,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":231.3,"nearest_mountain":"坤","outflow_visible":null,"curvature_radius_m":1767.2,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":2.2,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-regent's canal-canal","name":"Regent's Canal","names":["Regent's Canal","Lisson Grove Tunnel"],"seasonal":false,"pieces":12,"hidden_share":0.02,"visible":true,"kind":"canal","in_mountain":"壬","out_mountain":"乙","nearest_m":2094.9,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#243914972-canal","dist_m":2102.0,"mountain":"子"},{"with":"osm-islington tunnel (regent's canal)-canal","dist_m":2174.9,"mountain":"壬"},{"with":"osm-6 sturts lock 8'-canal","dist_m":2400.1,"mountain":"癸"},{"with":"osm-islington tunnel (regent's canal)-canal","dist_m":2604.2,"mountain":"亥"}],"waterbody_links":[{"water":"osm-#243916283-lake#341","dist_m":2132.8,"kind":"enters_waterbody"},{"water":"osm-rel3297055000-lake#856","dist_m":2894.2,"kind":"enters_waterbody"},{"water":"osm-#373395041-lake#416","dist_m":3390.5,"kind":"enters_waterbody"},{"water":"osm-rel3297055000-lake#856","dist_m":3902.8,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":359.8,"nearest_mountain":"子","outflow_visible":null,"curvature_radius_m":121.4,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":105.8,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#243914972-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2099.1,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2102.0,"mountain":"子"}],"geom":"line","nearest_azimuth_deg":358.7,"nearest_mountain":"子","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.7,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-neckinger-canal","name":"River Neckinger","names":["River Neckinger"],"pieces":1,"hidden_share":0.87,"visible":false,"kind":"culvert","in_mountain":"丁","out_mountain":"辰","nearest_m":2125.2,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":2327.8,"mountain":"辰"},{"with":"osm-#468556820-stream","dist_m":2327.8,"mountain":"辰"}],"waterbody_links":[{"water":"Pool of London","dist_m":2327.8,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":186.2,"nearest_mountain":"午","outflow_visible":null,"curvature_radius_m":431.6,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":82.8,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_start","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-islington tunnel (regent's canal)-canal","name":"Islington Tunnel (Regent's Canal)","names":["Islington Tunnel (Regent's Canal)"],"seasonal":false,"pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"亥","out_mountain":"壬","nearest_m":2174.9,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2174.9,"mountain":"壬"},{"with":"osm-regent's canal-canal","dist_m":2604.2,"mountain":"亥"}],"geom":"line","nearest_azimuth_deg":333.8,"nearest_mountain":"亥","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":18.4,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#468556820-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2324.7,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1226180073-stream","dist_m":2325.1,"mountain":"辰"},{"with":"osm-neckinger-canal","dist_m":2327.8,"mountain":"辰"},{"with":"osm-thames-river","dist_m":2327.8,"mountain":"辰"}],"waterbody_links":[{"water":"Pool of London","dist_m":2327.8,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":115.7,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":4.0,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#1226180073-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"辰","out_mountain":"辰","nearest_m":2325.1,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#468556820-stream","dist_m":2325.1,"mountain":"辰"},{"with":"osm-#492456818-canal","dist_m":2334.8,"mountain":"辰"}],"geom":"line","nearest_azimuth_deg":114.6,"nearest_mountain":"辰","outflow_visible":null,"curvature_radius_m":149.5,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.6,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#492456818-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"乙","out_mountain":"辰","nearest_m":2334.8,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1226180073-stream","dist_m":2334.8,"mountain":"辰"},{"with":"osm-#41233774-canal","dist_m":2376.5,"mountain":"乙"}],"geom":"line","nearest_azimuth_deg":112.4,"nearest_mountain":"乙","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#41233774-canal","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乙","out_mountain":"乙","nearest_m":2376.5,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#492456818-canal","dist_m":2376.5,"mountain":"乙"},{"with":"osm-#5724255-canal","dist_m":2394.4,"mountain":"乙"}],"geom":"line","nearest_azimuth_deg":111.6,"nearest_mountain":"乙","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-6 sturts lock 8'-canal","name":"6 Sturts lock 8'","names":["6 Sturts lock 8'"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2390.2,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2400.1,"mountain":"癸"}],"geom":"line","nearest_azimuth_deg":11.0,"nearest_mountain":"癸","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.4,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#5724255-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2394.4,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#41233774-canal","dist_m":2394.4,"mountain":"乙"},{"with":"osm-#5928830-canal","dist_m":2633.4,"mountain":"乙"},{"with":"osm-#5926768-canal","dist_m":2965.9,"mountain":"乙"}],"geom":"line","nearest_azimuth_deg":111.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":31.5,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":8.3,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#5928830-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2633.4,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#5724255-canal","dist_m":2633.4,"mountain":"乙"}],"waterbody_links":[{"water":"osm-#166466093-dock#258","dist_m":2633.4,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":108.9,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":168.9,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.8,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#8364384-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2843.1,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2853.4,"mountain":"亥"}],"waterbody_links":[{"water":"osm-rel3297055000-lake#856","dist_m":2853.4,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":326.8,"nearest_mountain":"亥","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#5122307-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2903.9,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2903.9,"mountain":"丑"}],"waterbody_links":[{"water":"osm-#373395041-lake#416","dist_m":2903.9,"kind":"enters_waterbody"},{"water":"Kingsland Basin","dist_m":3092.1,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":28.9,"nearest_mountain":"丑","outflow_visible":null,"curvature_radius_m":144165.0,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.5,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-#5926768-canal","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乙","out_mountain":"乙","nearest_m":2965.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#5724255-canal","dist_m":2965.9,"mountain":"乙"}],"geom":"line","nearest_azimuth_deg":103.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":49.8,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":1.2,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
-   {"dem_layer":"dsm_smoothed","id":"osm-tyburn-stream","name":"Tyburn","names":["Tyburn"],"pieces":4,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乾","out_mountain":"未","nearest_m":3172.1,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1059661300-stream","dist_m":2186.5,"mountain":"申"}],"waterbody_links":[{"water":"The Boating Lake","dist_m":4684.0,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":265.1,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":96.3,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.33,"crossings_2km":0,"crossing_angle_deg":92.1,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"}
+   {"dem_layer":"dtm","id":"osm-wall fountain-lake","name":"Wall Fountain","names":["Wall Fountain"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":108.7,"tidal":null,"geom":"area","nearest_azimuth_deg":119.0,"nearest_mountain":"辰","area_m2":63.5,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-waterfall-lake","name":"Waterfall","names":["Waterfall"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":159.9,"tidal":null,"geom":"area","nearest_azimuth_deg":51.9,"nearest_mountain":"艮","area_m2":4.4,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-reflection pool-lake","name":"Reflection pool","names":["Reflection pool"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":177.3,"tidal":null,"geom":"area","nearest_azimuth_deg":113.9,"nearest_mountain":"辰","area_m2":65.6,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#996071739-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":361.9,"tidal":null,"geom":"area","nearest_azimuth_deg":313.1,"nearest_mountain":"乾","area_m2":21.2,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-fleet-river","name":"River Fleet","names":["The Fleet","Fleet Ditch","River Fleet"],"pieces":7,"hidden_share":0.93,"visible":false,"kind":"culvert","in_mountain":"亥","out_mountain":"坤","nearest_m":404.2,"bend":"inner","straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":603.0,"mountain":"坤","kind":"confluence"},{"with":"osm-regent's canal-canal","dist_m":4178.8,"mountain":"乾","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":275.3,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":24939.0,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":1,"crossing_angle_deg":100.8,"length_2km_m":2379.8,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-queenhithe-lake","name":"Queenhithe","names":["Queenhithe"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":405.6,"tidal":null,"geom":"area","nearest_azimuth_deg":152.1,"nearest_mountain":"巳","area_m2":1547.8,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#892252520-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":420.5,"tidal":null,"geom":"area","nearest_azimuth_deg":66.0,"nearest_mountain":"寅","area_m2":69.8,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-thames-river","name":"River Thames","names":["River Thames","泰晤士河","Темза","Thames"],"pieces":5,"hidden_share":0.0,"visible":true,"kind":"river","order":5,"discharge_m3s":89.881,"hydro_distance_m":374.0,"in_mountain":"申","out_mountain":"辰","nearest_m":463.5,"bend":"outer","straight_at_site":false,"tidal":true,"tidal_source":"osm_tag","confluences":[{"with":"osm-fleet-river","dist_m":603.0,"mountain":"坤","kind":"confluence"},{"with":"osm-walbrook-stream","dist_m":685.3,"mountain":"巳","kind":"confluence"},{"with":"osm-#1479888244-river","dist_m":2021.0,"mountain":"辰","kind":"confluence"},{"with":"osm-#1059661300-stream","dist_m":2089.0,"mountain":"坤","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":192.8,"nearest_mountain":"丁","water_mouth":{"dem_layer":"dtm","mountain":"乙","closure_index":0.009,"closure_reason":null,"closure_confidence":"low","enclosure":0.009,"width_m":4950.0,"left_hill_m":3.6,"right_hill_m":40.7,"width_capped":true,"capped_sides":1},"outflow_visible":false,"curvature_radius_m":3822.5,"bend_kind":"loop","loop":{"gap_m":1695.3,"along_m":5173.2,"ratio":3.05,"turn_deg":183.2,"area_m2":3333149,"area_k":1.16,"mountain":"乙","site_position":"outside_concave","margin":{"ratio":0.017,"turn":0.018,"area":22.194},"confidence":"low"},"site_position":"outside_concave","between_branches":false,"flow_ways_share":0.31,"crossings_2km":2,"crossing_angle_deg":113.8,"length_2km_m":3860.4,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_start","flow_chosen":"downstream_toward_end","flow_rule":2,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#583955117-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":534.4,"tidal":null,"geom":"area","nearest_azimuth_deg":126.8,"nearest_mountain":"辰","area_m2":3.5,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-walbrook-stream","name":"Walbrook","names":["Walbrook"],"seasonal":true,"pieces":2,"hidden_share":0.94,"visible":false,"kind":"culvert","in_mountain":"寅","out_mountain":"辰","nearest_m":546.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":685.3,"mountain":"巳","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":108.7,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":551.6,"bend_kind":"bend","site_position":"outside_convex","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":64.8,"length_2km_m":1875.1,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#34040012-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":565.4,"tidal":null,"geom":"area","nearest_azimuth_deg":22.8,"nearest_mountain":"丑","area_m2":2548.2,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#1468573932-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":640.5,"tidal":null,"geom":"area","nearest_azimuth_deg":14.4,"nearest_mountain":"癸","area_m2":0.7,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#1303532135-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":706.6,"tidal":null,"geom":"area","nearest_azimuth_deg":287.8,"nearest_mountain":"辛","area_m2":16.1,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#192954297-lake","hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":761.0,"tidal":null,"geom":"area","nearest_azimuth_deg":12.7,"nearest_mountain":"癸","area_m2":501.1,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-fountain court fountain-lake","name":"Fountain Court Fountain","names":["Fountain Court Fountain"],"hidden_share":0.0,"visible":true,"kind":"lake","nearest_m":949.2,"tidal":null,"geom":"area","nearest_azimuth_deg":261.4,"nearest_mountain":"庚","area_m2":36.8,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-tower dock-dock","name":"Tower Dock","names":["Tower Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1478.2,"tidal":null,"geom":"area","nearest_azimuth_deg":116.8,"nearest_mountain":"辰","area_m2":130.6,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#436220356-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"辰","out_mountain":"辰","nearest_m":1648.4,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-#193463793-stream","dist_m":1649.2,"mountain":"辰","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":115.6,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":5.5,"same_mountain_reason":"короткий кусок","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"low","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#193463793-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"辰","out_mountain":"辰","nearest_m":1649.2,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-#436220356-stream","dist_m":1649.2,"mountain":"辰","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":115.8,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.3,"length_2km_m":9.9,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-city road basin-dock","name":"City Road Basin","names":["City Road Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1802.9,"tidal":null,"geom":"area","nearest_azimuth_deg":4.6,"nearest_mountain":"子","area_m2":10062.8,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-west dock-dock","name":"West Dock","names":["West Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1852.3,"tidal":null,"waterbody_links":[{"water":"Central Basin","dist_m":1997.5,"kind":"enters_waterbody"}],"geom":"area","nearest_azimuth_deg":109.9,"nearest_mountain":"乙","area_m2":14835.0,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-wenlock basin-dock","name":"Wenlock Basin","names":["Wenlock Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1860.9,"tidal":null,"geom":"area","nearest_azimuth_deg":8.5,"nearest_mountain":"癸","area_m2":3608.3,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-west dock-canal","name":"West Dock","names":["West Dock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"乙","nearest_m":1872.5,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1997.5,"mountain":"辰","kind":"canal_junction"}],"waterbody_links":[{"water":"Central Basin","dist_m":1997.5,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":111.9,"nearest_mountain":"乙","dock_channel_of":"osm-west dock-dock","outflow_visible":null,"curvature_radius_m":22.3,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":3.3,"length_2km_m":199.4,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-central basin-dock","name":"Central Basin","names":["Central Basin"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":1945.3,"tidal":null,"geom":"area","nearest_azimuth_deg":112.5,"nearest_mountain":"乙","area_m2":7479.5,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-east dock-canal","name":"East Dock","names":["East Dock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"乙","nearest_m":1996.4,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1996.4,"mountain":"辰","kind":"canal_junction"}],"waterbody_links":[{"water":"Central Basin","dist_m":1996.4,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":112.7,"nearest_mountain":"辰","dock_channel_of":"osm-east dock-dock","outflow_visible":null,"curvature_radius_m":51.0,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":1,"crossing_angle_deg":3.9,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-central basin-canal","name":"Central Basin","names":["Central Basin"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"辰","out_mountain":"辰","nearest_m":1996.4,"bend":"inner","straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-east dock-canal","dist_m":1996.4,"mountain":"辰","kind":"canal_junction"},{"with":"osm-west dock-canal","dist_m":1997.5,"mountain":"辰","kind":"canal_junction"},{"with":"osm-st katharine docks lock-canal","dist_m":1998.8,"mountain":"辰","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":113.2,"nearest_mountain":"辰","dock_channel_of":"osm-central basin-dock","outflow_visible":null,"curvature_radius_m":21796.4,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":1.1,"length_2km_m":37.8,"same_mountain_reason":"короткий кусок","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"low","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-st katharine docks lock-canal","name":"St Katharine Docks Lock","names":["St Katharine Docks Lock"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":1998.8,"straight_at_site":true,"tidal":null,"confluences":[{"with":"osm-central basin-canal","dist_m":1998.8,"mountain":"辰","kind":"canal_junction"},{"with":"osm-#1479888244-river","dist_m":2003.9,"mountain":"辰","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":115.5,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":1,"crossing_angle_deg":1.7,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#1479888244-river","pieces":1,"hidden_share":0.0,"visible":true,"kind":"river","nearest_m":2003.9,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-st katharine docks lock-canal","dist_m":2003.9,"mountain":"辰","kind":"canal_junction"},{"with":"osm-thames-river","dist_m":2021.0,"mountain":"辰","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":119.3,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":3.9,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-east dock-dock","name":"East Dock","names":["East Dock"],"hidden_share":0.0,"visible":true,"kind":"dock","nearest_m":2021.3,"tidal":null,"waterbody_links":[{"water":"Central Basin","dist_m":1996.4,"kind":"enters_waterbody"}],"geom":"area","nearest_azimuth_deg":110.8,"nearest_mountain":"乙","area_m2":17370.7,"site_inside":false,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#1059661300-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","in_mountain":"申","out_mountain":"坤","nearest_m":2089.0,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":2089.0,"mountain":"坤","kind":"confluence"},{"with":"osm-tyburn-stream","dist_m":2186.5,"mountain":"申","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":231.3,"nearest_mountain":"坤","outflow_visible":null,"curvature_radius_m":1767.2,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":2.2,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_chosen":"downstream_toward_end","flow_rule":5,"flow_confidence":"medium","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-regent's canal-canal","name":"Regent's Canal","names":["Regent's Canal","Lisson Grove Tunnel"],"seasonal":false,"pieces":12,"hidden_share":0.02,"visible":true,"kind":"canal","in_mountain":"壬","out_mountain":"乙","nearest_m":2094.9,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#243914972-canal","dist_m":2102.0,"mountain":"子","kind":"canal_junction"},{"with":"osm-islington tunnel (regent's canal)-canal","dist_m":2174.9,"mountain":"壬","kind":"canal_junction"},{"with":"osm-6 sturts lock 8'-canal","dist_m":2400.1,"mountain":"癸","kind":"canal_junction"},{"with":"osm-islington tunnel (regent's canal)-canal","dist_m":2604.2,"mountain":"亥","kind":"canal_junction"}],"waterbody_links":[{"water":"osm-#243916283-lake#340","dist_m":2132.8,"kind":"enters_waterbody"},{"water":"osm-#373395041-lake#415","dist_m":3390.5,"kind":"enters_waterbody"},{"water":"osm-#199827370-lake#316","dist_m":4218.4,"kind":"enters_waterbody"},{"water":"Limehouse Basin","dist_m":4284.9,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":359.8,"nearest_mountain":"子","outflow_visible":null,"curvature_radius_m":121.4,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":105.8,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#243914972-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2099.1,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2102.0,"mountain":"子","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":358.7,"nearest_mountain":"子","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.7,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-neckinger-canal","name":"River Neckinger","names":["River Neckinger"],"pieces":1,"hidden_share":0.87,"visible":false,"kind":"culvert","in_mountain":"丁","out_mountain":"辰","nearest_m":2125.2,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-thames-river","dist_m":2327.8,"mountain":"辰","kind":"canal_junction"},{"with":"osm-#468556820-stream","dist_m":2327.8,"mountain":"辰","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":186.2,"nearest_mountain":"午","outflow_visible":null,"curvature_radius_m":431.6,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":82.8,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_start","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-islington tunnel (regent's canal)-canal","name":"Islington Tunnel (Regent's Canal)","names":["Islington Tunnel (Regent's Canal)"],"seasonal":false,"pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"亥","out_mountain":"壬","nearest_m":2174.9,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2174.9,"mountain":"壬","kind":"canal_junction"},{"with":"osm-regent's canal-canal","dist_m":2604.2,"mountain":"亥","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":333.8,"nearest_mountain":"亥","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":18.4,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#468556820-stream","pieces":1,"hidden_share":0.0,"visible":true,"kind":"stream","nearest_m":2324.7,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1226180073-stream","dist_m":2325.1,"mountain":"辰","kind":"confluence"},{"with":"osm-neckinger-canal","dist_m":2327.8,"mountain":"辰","kind":"canal_junction"},{"with":"osm-thames-river","dist_m":2327.8,"mountain":"辰","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":115.7,"nearest_mountain":"辰","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":4.0,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":5,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#1226180073-stream","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"辰","out_mountain":"辰","nearest_m":2325.1,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#468556820-stream","dist_m":2325.1,"mountain":"辰","kind":"confluence"},{"with":"osm-#492456818-canal","dist_m":2334.8,"mountain":"辰","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":114.6,"nearest_mountain":"辰","outflow_visible":null,"curvature_radius_m":149.5,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":1.6,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#492456818-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","in_mountain":"乙","out_mountain":"辰","nearest_m":2334.8,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1226180073-stream","dist_m":2334.8,"mountain":"辰","kind":"canal_junction"},{"with":"osm-#41233774-canal","dist_m":2376.5,"mountain":"乙","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":112.4,"nearest_mountain":"乙","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":1.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#41233774-canal","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乙","out_mountain":"乙","nearest_m":2376.5,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#492456818-canal","dist_m":2376.5,"mountain":"乙","kind":"canal_junction"},{"with":"osm-#5724255-canal","dist_m":2394.4,"mountain":"乙","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":111.6,"nearest_mountain":"乙","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.7,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-6 sturts lock 8'-canal","name":"6 Sturts lock 8'","names":["6 Sturts lock 8'"],"pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2390.2,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2400.1,"mountain":"癸","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":11.0,"nearest_mountain":"癸","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.4,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#5724255-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2394.4,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#41233774-canal","dist_m":2394.4,"mountain":"乙","kind":"canal_junction"},{"with":"osm-#5928830-canal","dist_m":2633.4,"mountain":"乙","kind":"canal_junction"},{"with":"osm-#5926768-canal","dist_m":2965.9,"mountain":"乙","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":111.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":31.5,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":8.3,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#5928830-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2633.4,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#5724255-canal","dist_m":2633.4,"mountain":"乙","kind":"canal_junction"}],"waterbody_links":[{"water":"osm-#166466093-dock#257","dist_m":2633.4,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":108.9,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":168.9,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.8,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_start","flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#8364384-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2843.1,"straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2853.4,"mountain":"亥","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":326.8,"nearest_mountain":"亥","outflow_visible":null,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":0.2,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#5122307-canal","pieces":1,"hidden_share":0.0,"visible":true,"kind":"canal","nearest_m":2903.9,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-regent's canal-canal","dist_m":2903.9,"mountain":"丑","kind":"canal_junction"}],"waterbody_links":[{"water":"osm-#373395041-lake#415","dist_m":2903.9,"kind":"enters_waterbody"},{"water":"Kingsland Basin","dist_m":3092.1,"kind":"enters_waterbody"}],"geom":"line","nearest_azimuth_deg":28.9,"nearest_mountain":"丑","outflow_visible":null,"curvature_radius_m":144165.0,"bend_kind":"straight","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":1.5,"length_2km_m":0.0,"same_mountain_reason":"вне круга выборки","flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-#5926768-canal","pieces":1,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乙","out_mountain":"乙","nearest_m":2965.9,"bend":"inner","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#5724255-canal","dist_m":2965.9,"mountain":"乙","kind":"canal_junction"}],"geom":"line","nearest_azimuth_deg":103.3,"nearest_mountain":"乙","outflow_visible":null,"curvature_radius_m":49.8,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":1.2,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":null,"flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"},
+   {"dem_layer":"dtm","id":"osm-tyburn-stream","name":"Tyburn","names":["Tyburn"],"pieces":4,"hidden_share":1.0,"visible":false,"kind":"culvert","in_mountain":"乾","out_mountain":"未","nearest_m":3172.1,"bend":"outer","straight_at_site":false,"tidal":null,"confluences":[{"with":"osm-#1059661300-stream","dist_m":2186.5,"mountain":"申","kind":"confluence"}],"geom":"line","nearest_azimuth_deg":265.1,"nearest_mountain":"酉","outflow_visible":null,"curvature_radius_m":96.3,"bend_kind":"bend","between_branches":false,"flow_ways_share":0.31,"crossings_2km":0,"crossing_angle_deg":92.1,"length_2km_m":0.0,"flow_osm_dir":"downstream_toward_end","flow_dem_dir":"downstream_toward_end","flow_rule":0,"flow_confidence":"high","flow_agree":false,"dem_reason":null,"source":"osm_way"}
   ],
  "islands": [
   {
-   "id": "island-7",
-   "area_km2": 0.1233,
-   "length_km": 0.799,
-   "width_km": 0.368,
-   "elongation": 2.17,
-   "axis_azimuth_deg": 172.1,
-   "centroid_lat": 51.510137,
-   "centroid_lon": 0.006052,
-   "nearest_m": 7046.6,
-   "site_inside": false,
-   "ring_of": [
-    {
-     "name": "River Lea",
-     "kind": "lake",
-     "share": 0.45
-    },
-    {
-     "name": "Bow Creek",
-     "kind": "river",
-     "share": 0.321
-    },
-    {
-     "kind": "lake",
-     "share": 0.119
-    },
-    {
-     "name": "East India Dock Basin",
-     "kind": "dock",
-     "share": 0.092
-    }
-   ],
-   "sea_share": 0.0,
-   "artificial_cut": false,
-   "channel_width_m": 30.0
-  },
-  {
-   "id": "island-5",
+   "id": "island-2",
    "area_km2": 0.0702,
    "length_km": 0.419,
    "width_km": 0.224,
@@ -1653,22 +660,22 @@
    "dem_layer": "dsm_smoothed",
    "hours_by_side": {
     "N": 0.0,
-    "NE": 64.3,
-    "E": 666.3,
-    "SE": 953.3,
+    "NE": 80.3,
+    "E": 669.3,
+    "SE": 953.0,
     "S": 887.7,
-    "SW": 862.3,
-    "W": 576.0,
-    "NW": 18.7
+    "SW": 882.0,
+    "W": 585.0,
+    "NW": 20.0
    },
    "total_hours": 4408.0,
-   "blocked_hours": 379.3,
+   "blocked_hours": 330.7,
    "step_min": 20,
    "source": "NOAA Solar Calculator (формула, без сети)"
   }
  },
  "exposure": {
-  "dem_layer": "dsm_smoothed",
+  "dem_layer": "dtm",
   "wind_prevailing_deg": 235.8,
   "wind_prevailing_mountain": "申",
   "wind_speed_ms": 3.97,
@@ -1704,7 +711,7 @@
  "land_cover": {
   "built": 0.8174,
   "tree": 0.1084,
-  "water": 0.0788,
+  "water": 0.0024,
   "open": 0.005,
   "water_wc": 0.0692,
   "source": "ESA WorldCover 2021 v200",
@@ -1727,9 +734,9 @@
   "months_water_median": 12.0,
   "compare": {
    "status": "ok",
-   "osm_share": 0.0461,
+   "osm_share": 0.0186,
    "gsw_share": 0.0288,
-   "delta": -0.0173,
+   "delta": 0.0102,
    "tolerance": 0.03,
    "note": "OSM и снимок сходятся в пределах допуска"
   }
@@ -1787,61 +794,61 @@
     "search_capped": false,
     "resolution_m": 30.0,
     "ring": {
-     "1": 0.077,
-     "2": 0.026,
-     "3": 0.098,
-     "4": 0.042,
-     "5": 0.121,
-     "6": 0.283,
-     "7": 0.095,
-     "8": 0.084,
-     "9": 0.156,
-     "10": 0.017
+     "1": 0.122,
+     "2": 0.025,
+     "3": 0.086,
+     "4": 0.047,
+     "5": 0.114,
+     "6": 0.271,
+     "7": 0.086,
+     "8": 0.09,
+     "9": 0.145,
+     "10": 0.014
     },
     "sectors": [
      {
       "from_deg": 0.0,
       "to_deg": 15.0,
       "shares": {
-       "1": 0.147,
-       "3": 0.053,
-       "4": 0.097,
-       "5": 0.071,
-       "6": 0.229,
-       "7": 0.088,
-       "8": 0.179,
-       "9": 0.112,
-       "10": 0.02
+       "1": 0.222,
+       "3": 0.057,
+       "4": 0.108,
+       "5": 0.057,
+       "6": 0.212,
+       "7": 0.081,
+       "8": 0.15,
+       "9": 0.097,
+       "10": 0.016
       }
      },
      {
       "from_deg": 15.0,
       "to_deg": 30.0,
       "shares": {
-       "1": 0.145,
+       "1": 0.178,
        "3": 0.075,
-       "4": 0.05,
-       "5": 0.073,
-       "6": 0.268,
-       "7": 0.095,
-       "8": 0.171,
-       "9": 0.095,
-       "10": 0.024
+       "4": 0.077,
+       "5": 0.068,
+       "6": 0.273,
+       "7": 0.051,
+       "8": 0.174,
+       "9": 0.083,
+       "10": 0.018
       }
      },
      {
       "from_deg": 30.0,
       "to_deg": 45.0,
       "shares": {
-       "1": 0.172,
-       "2": 0.015,
-       "3": 0.127,
-       "4": 0.093,
-       "5": 0.108,
-       "6": 0.223,
-       "7": 0.07,
-       "8": 0.072,
-       "9": 0.104,
+       "1": 0.191,
+       "2": 0.032,
+       "3": 0.096,
+       "4": 0.072,
+       "5": 0.1,
+       "6": 0.236,
+       "7": 0.051,
+       "8": 0.125,
+       "9": 0.079,
        "10": 0.017
       }
      },
@@ -1849,58 +856,58 @@
       "from_deg": 45.0,
       "to_deg": 60.0,
       "shares": {
-       "2": 0.032,
-       "3": 0.119,
-       "4": 0.011,
-       "5": 0.131,
-       "6": 0.282,
-       "7": 0.16,
-       "8": 0.076,
-       "9": 0.179,
-       "10": 0.007
+       "2": 0.027,
+       "3": 0.099,
+       "4": 0.014,
+       "5": 0.142,
+       "6": 0.321,
+       "7": 0.133,
+       "8": 0.057,
+       "9": 0.2,
+       "10": 0.005
       }
      },
      {
       "from_deg": 60.0,
       "to_deg": 75.0,
       "shares": {
-       "1": 0.044,
-       "2": 0.033,
-       "3": 0.101,
-       "4": 0.05,
-       "5": 0.116,
-       "6": 0.273,
-       "7": 0.095,
+       "1": 0.022,
+       "2": 0.039,
+       "3": 0.094,
+       "4": 0.028,
+       "5": 0.125,
+       "6": 0.312,
+       "7": 0.108,
        "8": 0.116,
-       "9": 0.138,
-       "10": 0.035
+       "9": 0.125,
+       "10": 0.033
       }
      },
      {
       "from_deg": 75.0,
       "to_deg": 90.0,
       "shares": {
-       "1": 0.022,
-       "2": 0.053,
-       "3": 0.172,
-       "5": 0.168,
-       "6": 0.185,
-       "7": 0.143,
-       "8": 0.092,
-       "9": 0.143,
-       "10": 0.018
+       "1": 0.033,
+       "2": 0.048,
+       "3": 0.179,
+       "5": 0.139,
+       "6": 0.209,
+       "7": 0.136,
+       "8": 0.119,
+       "9": 0.123,
+       "10": 0.013
       }
      },
      {
       "from_deg": 90.0,
       "to_deg": 105.0,
       "shares": {
-       "2": 0.13,
-       "3": 0.212,
-       "5": 0.167,
-       "6": 0.236,
-       "7": 0.099,
-       "9": 0.132,
+       "2": 0.132,
+       "3": 0.225,
+       "5": 0.143,
+       "6": 0.251,
+       "7": 0.104,
+       "9": 0.117,
        "10": 0.024
       }
      },
@@ -1908,199 +915,203 @@
       "from_deg": 105.0,
       "to_deg": 120.0,
       "shares": {
-       "2": 0.026,
-       "3": 0.075,
-       "5": 0.187,
-       "6": 0.363,
-       "7": 0.143,
-       "9": 0.189,
-       "10": 0.017
+       "2": 0.02,
+       "3": 0.079,
+       "5": 0.189,
+       "6": 0.31,
+       "7": 0.165,
+       "8": 0.029,
+       "9": 0.185,
+       "10": 0.022
       }
      },
      {
       "from_deg": 120.0,
       "to_deg": 135.0,
       "shares": {
-       "2": 0.026,
-       "3": 0.07,
-       "4": 0.006,
-       "5": 0.155,
-       "6": 0.274,
-       "7": 0.062,
-       "9": 0.401
+       "2": 0.028,
+       "3": 0.057,
+       "5": 0.153,
+       "6": 0.257,
+       "7": 0.074,
+       "8": 0.03,
+       "9": 0.391
       }
      },
      {
       "from_deg": 135.0,
       "to_deg": 150.0,
       "shares": {
-       "1": 0.048,
-       "2": 0.021,
-       "3": 0.053,
-       "4": 0.034,
-       "5": 0.089,
-       "6": 0.358,
-       "7": 0.078,
-       "8": 0.142,
-       "9": 0.174
+       "1": 0.085,
+       "2": 0.012,
+       "3": 0.062,
+       "4": 0.021,
+       "5": 0.083,
+       "6": 0.296,
+       "7": 0.066,
+       "8": 0.222,
+       "9": 0.152
       }
      },
      {
       "from_deg": 150.0,
       "to_deg": 165.0,
       "shares": {
-       "1": 0.084,
-       "2": 0.015,
-       "3": 0.092,
-       "4": 0.068,
-       "5": 0.055,
-       "6": 0.272,
-       "7": 0.051,
-       "8": 0.18,
-       "9": 0.183
+       "1": 0.25,
+       "2": 0.009,
+       "3": 0.051,
+       "4": 0.046,
+       "5": 0.037,
+       "6": 0.194,
+       "7": 0.05,
+       "8": 0.224,
+       "9": 0.139
       }
      },
      {
       "from_deg": 165.0,
       "to_deg": 180.0,
       "shares": {
-       "1": 0.353,
-       "2": 0.007,
-       "3": 0.037,
-       "4": 0.115,
-       "5": 0.02,
-       "6": 0.196,
-       "7": 0.022,
-       "8": 0.163,
-       "9": 0.084
+       "1": 0.557,
+       "2": 0.009,
+       "3": 0.022,
+       "4": 0.059,
+       "5": 0.016,
+       "6": 0.114,
+       "7": 0.02,
+       "8": 0.128,
+       "9": 0.075
       }
      },
      {
       "from_deg": 180.0,
       "to_deg": 195.0,
       "shares": {
-       "1": 0.332,
+       "1": 0.44,
        "2": 0.033,
-       "3": 0.103,
-       "4": 0.059,
-       "5": 0.075,
-       "6": 0.178,
-       "7": 0.013,
-       "8": 0.13,
-       "9": 0.077
+       "3": 0.084,
+       "4": 0.06,
+       "5": 0.07,
+       "6": 0.152,
+       "7": 0.02,
+       "8": 0.108,
+       "9": 0.033
       }
      },
      {
       "from_deg": 195.0,
       "to_deg": 210.0,
       "shares": {
-       "1": 0.328,
-       "2": 0.02,
-       "3": 0.035,
-       "4": 0.064,
-       "5": 0.046,
-       "6": 0.127,
-       "7": 0.042,
-       "8": 0.222,
-       "9": 0.112
+       "1": 0.51,
+       "2": 0.013,
+       "3": 0.024,
+       "4": 0.05,
+       "5": 0.033,
+       "6": 0.095,
+       "7": 0.029,
+       "8": 0.15,
+       "9": 0.09,
+       "10": 0.006
       }
      },
      {
       "from_deg": 210.0,
       "to_deg": 225.0,
       "shares": {
-       "1": 0.011,
-       "2": 0.055,
-       "3": 0.104,
-       "4": 0.015,
-       "5": 0.144,
-       "6": 0.261,
-       "7": 0.113,
+       "1": 0.078,
+       "2": 0.057,
+       "3": 0.102,
+       "5": 0.13,
+       "6": 0.236,
+       "7": 0.098,
        "8": 0.117,
-       "9": 0.176
+       "9": 0.174,
+       "10": 0.006
       }
      },
      {
       "from_deg": 225.0,
       "to_deg": 240.0,
       "shares": {
-       "2": 0.023,
-       "3": 0.096,
-       "5": 0.073,
-       "6": 0.223,
-       "7": 0.11,
-       "9": 0.445,
-       "10": 0.03
+       "2": 0.016,
+       "3": 0.089,
+       "5": 0.085,
+       "6": 0.218,
+       "7": 0.112,
+       "9": 0.452,
+       "10": 0.025
       }
      },
      {
       "from_deg": 240.0,
       "to_deg": 255.0,
       "shares": {
-       "2": 0.017,
-       "3": 0.035,
-       "5": 0.073,
-       "6": 0.327,
-       "7": 0.172,
-       "9": 0.317,
-       "10": 0.057
+       "2": 0.018,
+       "3": 0.017,
+       "5": 0.088,
+       "6": 0.312,
+       "7": 0.139,
+       "9": 0.393,
+       "10": 0.031
       }
      },
      {
       "from_deg": 255.0,
       "to_deg": 270.0,
       "shares": {
-       "2": 0.033,
-       "3": 0.128,
-       "4": 0.044,
-       "5": 0.174,
-       "6": 0.493,
-       "7": 0.108,
-       "9": 0.02
+       "1": 0.005,
+       "2": 0.031,
+       "3": 0.112,
+       "4": 0.066,
+       "5": 0.161,
+       "6": 0.504,
+       "7": 0.112,
+       "9": 0.009
       }
      },
      {
       "from_deg": 270.0,
       "to_deg": 285.0,
       "shares": {
-       "2": 0.018,
-       "3": 0.2,
-       "5": 0.187,
-       "6": 0.267,
-       "7": 0.145,
-       "8": 0.011,
-       "9": 0.137,
-       "10": 0.031
+       "2": 0.02,
+       "3": 0.158,
+       "4": 0.048,
+       "5": 0.19,
+       "6": 0.317,
+       "7": 0.121,
+       "8": 0.037,
+       "9": 0.06,
+       "10": 0.046
       }
      },
      {
       "from_deg": 285.0,
       "to_deg": 300.0,
       "shares": {
-       "1": 0.006,
-       "2": 0.035,
-       "3": 0.152,
-       "4": 0.033,
-       "5": 0.16,
-       "6": 0.367,
+       "2": 0.04,
+       "3": 0.161,
+       "4": 0.061,
+       "5": 0.174,
+       "6": 0.354,
        "7": 0.108,
-       "8": 0.073,
-       "9": 0.066
+       "8": 0.044,
+       "9": 0.053
       }
      },
      {
       "from_deg": 300.0,
       "to_deg": 315.0,
       "shares": {
-       "2": 0.023,
-       "3": 0.129,
-       "4": 0.083,
-       "5": 0.159,
-       "6": 0.346,
-       "7": 0.115,
-       "8": 0.049,
-       "9": 0.078,
-       "10": 0.017
+       "1": 0.025,
+       "2": 0.015,
+       "3": 0.089,
+       "4": 0.157,
+       "5": 0.142,
+       "6": 0.291,
+       "7": 0.083,
+       "8": 0.104,
+       "9": 0.085,
+       "10": 0.009
       }
      },
      {
@@ -2108,43 +1119,43 @@
       "to_deg": 330.0,
       "shares": {
        "2": 0.007,
-       "3": 0.067,
-       "4": 0.035,
-       "5": 0.117,
-       "6": 0.379,
-       "7": 0.122,
-       "9": 0.195,
-       "10": 0.073
+       "3": 0.064,
+       "4": 0.034,
+       "5": 0.121,
+       "6": 0.408,
+       "7": 0.103,
+       "8": 0.005,
+       "9": 0.218,
+       "10": 0.041
       }
      },
      {
       "from_deg": 330.0,
       "to_deg": 345.0,
       "shares": {
-       "2": 0.006,
-       "3": 0.083,
-       "4": 0.028,
-       "5": 0.27,
-       "6": 0.382,
-       "7": 0.072,
-       "8": 0.039,
-       "9": 0.114,
-       "10": 0.006
+       "1": 0.044,
+       "3": 0.057,
+       "4": 0.075,
+       "5": 0.24,
+       "6": 0.358,
+       "7": 0.053,
+       "8": 0.09,
+       "9": 0.081
       }
      },
      {
       "from_deg": 345.0,
       "to_deg": 360.0,
       "shares": {
-       "1": 0.152,
-       "3": 0.033,
-       "4": 0.13,
-       "5": 0.095,
-       "6": 0.286,
-       "7": 0.044,
-       "8": 0.179,
-       "9": 0.06,
-       "10": 0.02
+       "1": 0.282,
+       "3": 0.005,
+       "4": 0.158,
+       "5": 0.049,
+       "6": 0.275,
+       "7": 0.04,
+       "8": 0.117,
+       "9": 0.062,
+       "10": 0.011
       }
      }
     ]
@@ -2165,348 +1176,337 @@
     "search_capped": false,
     "resolution_m": 30.0,
     "ring": {
-     "1": 0.328,
-     "3": 0.039,
-     "4": 0.149,
-     "5": 0.033,
-     "6": 0.204,
-     "7": 0.025,
-     "8": 0.18,
-     "9": 0.037
+     "1": 0.429,
+     "3": 0.029,
+     "4": 0.136,
+     "5": 0.025,
+     "6": 0.177,
+     "7": 0.018,
+     "8": 0.159,
+     "9": 0.024
     },
     "sectors": [
      {
       "from_deg": 0.0,
       "to_deg": 15.0,
       "shares": {
-       "1": 0.289,
-       "3": 0.018,
-       "4": 0.108,
-       "5": 0.022,
-       "6": 0.205,
-       "7": 0.013,
-       "8": 0.321,
-       "9": 0.024
+       "1": 0.385,
+       "3": 0.009,
+       "4": 0.114,
+       "5": 0.016,
+       "6": 0.158,
+       "7": 0.008,
+       "8": 0.296,
+       "9": 0.015
       }
      },
      {
       "from_deg": 15.0,
       "to_deg": 30.0,
       "shares": {
-       "1": 0.545,
-       "3": 0.01,
-       "4": 0.113,
-       "5": 0.006,
-       "6": 0.132,
-       "8": 0.188
+       "1": 0.608,
+       "4": 0.109,
+       "6": 0.108,
+       "8": 0.165
       }
      },
      {
       "from_deg": 30.0,
       "to_deg": 45.0,
       "shares": {
-       "1": 0.617,
-       "3": 0.021,
-       "4": 0.082,
-       "5": 0.016,
-       "6": 0.116,
-       "7": 0.02,
-       "8": 0.116,
-       "9": 0.01
+       "1": 0.705,
+       "3": 0.009,
+       "4": 0.069,
+       "5": 0.007,
+       "6": 0.101,
+       "7": 0.016,
+       "8": 0.086,
+       "9": 0.006
       }
      },
      {
       "from_deg": 45.0,
       "to_deg": 60.0,
       "shares": {
-       "1": 0.444,
-       "3": 0.038,
-       "4": 0.147,
-       "5": 0.017,
-       "6": 0.147,
-       "7": 0.016,
-       "8": 0.169,
-       "9": 0.022
+       "1": 0.591,
+       "3": 0.019,
+       "4": 0.133,
+       "5": 0.008,
+       "6": 0.111,
+       "7": 0.006,
+       "8": 0.126,
+       "9": 0.005
       }
      },
      {
       "from_deg": 60.0,
       "to_deg": 75.0,
       "shares": {
-       "1": 0.617,
-       "3": 0.02,
-       "4": 0.076,
-       "5": 0.006,
-       "6": 0.097,
-       "8": 0.169,
-       "9": 0.011
+       "1": 0.707,
+       "3": 0.014,
+       "4": 0.061,
+       "6": 0.073,
+       "8": 0.133,
+       "9": 0.006
       }
      },
      {
       "from_deg": 75.0,
       "to_deg": 90.0,
       "shares": {
-       "1": 0.65,
-       "3": 0.02,
-       "4": 0.071,
-       "5": 0.018,
-       "6": 0.068,
-       "8": 0.155,
-       "9": 0.011
+       "1": 0.772,
+       "3": 0.011,
+       "4": 0.048,
+       "5": 0.009,
+       "6": 0.048,
+       "8": 0.101
       }
      },
      {
       "from_deg": 90.0,
       "to_deg": 105.0,
       "shares": {
-       "1": 0.35,
-       "3": 0.038,
-       "4": 0.119,
-       "5": 0.023,
-       "6": 0.192,
-       "7": 0.022,
-       "8": 0.205,
-       "9": 0.05
+       "1": 0.519,
+       "3": 0.027,
+       "4": 0.075,
+       "5": 0.018,
+       "6": 0.155,
+       "7": 0.018,
+       "8": 0.162,
+       "9": 0.024
       }
      },
      {
       "from_deg": 105.0,
       "to_deg": 120.0,
       "shares": {
-       "1": 0.303,
-       "3": 0.026,
-       "4": 0.128,
-       "5": 0.021,
-       "6": 0.208,
-       "7": 0.013,
-       "8": 0.249,
-       "9": 0.049
+       "1": 0.589,
+       "3": 0.013,
+       "4": 0.083,
+       "5": 0.011,
+       "6": 0.117,
+       "7": 0.007,
+       "8": 0.161,
+       "9": 0.018
       }
      },
      {
       "from_deg": 120.0,
       "to_deg": 135.0,
       "shares": {
-       "1": 0.355,
-       "2": 0.006,
-       "3": 0.023,
-       "4": 0.207,
-       "5": 0.026,
-       "6": 0.16,
-       "7": 0.022,
-       "8": 0.177,
-       "9": 0.021
+       "1": 0.563,
+       "3": 0.009,
+       "4": 0.173,
+       "5": 0.014,
+       "6": 0.103,
+       "7": 0.008,
+       "8": 0.118,
+       "9": 0.008
       }
      },
      {
       "from_deg": 135.0,
       "to_deg": 150.0,
       "shares": {
-       "1": 0.345,
-       "3": 0.035,
-       "4": 0.146,
-       "5": 0.039,
-       "6": 0.214,
-       "7": 0.012,
-       "8": 0.2,
-       "9": 0.009
+       "1": 0.452,
+       "3": 0.032,
+       "4": 0.128,
+       "5": 0.035,
+       "6": 0.172,
+       "7": 0.008,
+       "8": 0.164,
+       "9": 0.008
       }
      },
      {
       "from_deg": 150.0,
       "to_deg": 165.0,
       "shares": {
-       "1": 0.35,
-       "3": 0.033,
-       "4": 0.234,
-       "5": 0.01,
-       "6": 0.211,
-       "7": 0.007,
-       "8": 0.149,
-       "9": 0.006
+       "1": 0.414,
+       "3": 0.036,
+       "4": 0.24,
+       "5": 0.011,
+       "6": 0.178,
+       "7": 0.005,
+       "8": 0.112
       }
      },
      {
       "from_deg": 165.0,
       "to_deg": 180.0,
       "shares": {
-       "1": 0.322,
-       "3": 0.046,
-       "4": 0.205,
-       "5": 0.027,
-       "6": 0.2,
-       "8": 0.195
+       "1": 0.407,
+       "3": 0.04,
+       "4": 0.17,
+       "5": 0.023,
+       "6": 0.174,
+       "8": 0.184
       }
      },
      {
       "from_deg": 180.0,
       "to_deg": 195.0,
       "shares": {
-       "1": 0.479,
-       "3": 0.045,
-       "4": 0.259,
-       "5": 0.008,
-       "6": 0.131,
-       "8": 0.067,
-       "9": 0.005
+       "1": 0.524,
+       "3": 0.04,
+       "4": 0.268,
+       "6": 0.109,
+       "8": 0.054
       }
      },
      {
       "from_deg": 195.0,
       "to_deg": 210.0,
       "shares": {
-       "1": 0.62,
-       "3": 0.015,
-       "4": 0.179,
-       "5": 0.011,
-       "6": 0.079,
-       "8": 0.088
+       "1": 0.739,
+       "4": 0.135,
+       "5": 0.008,
+       "6": 0.051,
+       "8": 0.062
       }
      },
      {
       "from_deg": 210.0,
       "to_deg": 225.0,
       "shares": {
-       "1": 0.332,
-       "2": 0.006,
-       "3": 0.04,
-       "4": 0.226,
-       "5": 0.033,
-       "6": 0.172,
-       "7": 0.019,
-       "8": 0.112,
-       "9": 0.057
+       "1": 0.492,
+       "3": 0.021,
+       "4": 0.202,
+       "5": 0.02,
+       "6": 0.127,
+       "7": 0.012,
+       "8": 0.091,
+       "9": 0.034
       }
      },
      {
       "from_deg": 225.0,
       "to_deg": 240.0,
       "shares": {
-       "1": 0.326,
-       "2": 0.01,
-       "3": 0.067,
-       "4": 0.112,
-       "5": 0.044,
-       "6": 0.203,
-       "7": 0.035,
-       "8": 0.108,
-       "9": 0.087,
-       "10": 0.007
+       "1": 0.488,
+       "2": 0.008,
+       "3": 0.042,
+       "4": 0.094,
+       "5": 0.029,
+       "6": 0.164,
+       "7": 0.023,
+       "8": 0.094,
+       "9": 0.054
       }
      },
      {
       "from_deg": 240.0,
       "to_deg": 255.0,
       "shares": {
-       "1": 0.23,
-       "3": 0.057,
-       "4": 0.095,
-       "5": 0.057,
-       "6": 0.222,
-       "7": 0.054,
-       "8": 0.196,
-       "9": 0.076,
-       "10": 0.009
+       "1": 0.337,
+       "3": 0.04,
+       "4": 0.083,
+       "5": 0.043,
+       "6": 0.212,
+       "7": 0.038,
+       "8": 0.18,
+       "9": 0.059,
+       "10": 0.006
       }
      },
      {
       "from_deg": 255.0,
       "to_deg": 270.0,
       "shares": {
-       "1": 0.078,
+       "1": 0.155,
        "2": 0.007,
-       "3": 0.069,
-       "4": 0.175,
-       "5": 0.046,
-       "6": 0.31,
-       "7": 0.045,
-       "8": 0.204,
-       "9": 0.063
+       "3": 0.048,
+       "4": 0.169,
+       "5": 0.04,
+       "6": 0.298,
+       "7": 0.033,
+       "8": 0.2,
+       "9": 0.049
       }
      },
      {
       "from_deg": 270.0,
       "to_deg": 285.0,
       "shares": {
-       "1": 0.288,
+       "1": 0.375,
        "2": 0.006,
-       "3": 0.046,
-       "4": 0.113,
-       "5": 0.039,
-       "6": 0.174,
-       "7": 0.025,
-       "8": 0.268,
-       "9": 0.042
+       "3": 0.035,
+       "4": 0.114,
+       "5": 0.027,
+       "6": 0.151,
+       "7": 0.017,
+       "8": 0.254,
+       "9": 0.02
       }
      },
      {
       "from_deg": 285.0,
       "to_deg": 300.0,
       "shares": {
-       "1": 0.129,
-       "3": 0.045,
-       "4": 0.09,
-       "5": 0.049,
-       "6": 0.284,
-       "7": 0.028,
-       "8": 0.3,
-       "9": 0.072
+       "1": 0.173,
+       "3": 0.029,
+       "4": 0.102,
+       "5": 0.037,
+       "6": 0.273,
+       "7": 0.02,
+       "8": 0.314,
+       "9": 0.049
       }
      },
      {
       "from_deg": 300.0,
       "to_deg": 315.0,
       "shares": {
-       "1": 0.015,
-       "3": 0.048,
-       "4": 0.101,
-       "5": 0.125,
-       "6": 0.401,
-       "7": 0.063,
-       "8": 0.188,
-       "9": 0.053
+       "1": 0.035,
+       "3": 0.045,
+       "4": 0.104,
+       "5": 0.11,
+       "6": 0.411,
+       "7": 0.055,
+       "8": 0.196,
+       "9": 0.039
       }
      },
      {
       "from_deg": 315.0,
       "to_deg": 330.0,
       "shares": {
-       "3": 0.056,
-       "4": 0.166,
-       "5": 0.071,
-       "6": 0.41,
-       "7": 0.099,
-       "8": 0.089,
-       "9": 0.099,
-       "10": 0.005
+       "1": 0.007,
+       "3": 0.052,
+       "4": 0.183,
+       "5": 0.061,
+       "6": 0.404,
+       "7": 0.081,
+       "8": 0.131,
+       "9": 0.077
       }
      },
      {
       "from_deg": 330.0,
       "to_deg": 345.0,
       "shares": {
-       "1": 0.032,
-       "3": 0.079,
-       "4": 0.215,
-       "5": 0.043,
-       "6": 0.34,
-       "7": 0.065,
-       "8": 0.169,
-       "9": 0.056
+       "1": 0.04,
+       "3": 0.074,
+       "4": 0.229,
+       "5": 0.035,
+       "6": 0.342,
+       "7": 0.056,
+       "8": 0.179,
+       "9": 0.043
       }
      },
      {
       "from_deg": 345.0,
       "to_deg": 360.0,
       "shares": {
-       "1": 0.164,
-       "3": 0.045,
-       "4": 0.198,
-       "5": 0.029,
-       "6": 0.229,
-       "7": 0.031,
-       "8": 0.245,
-       "9": 0.057
+       "1": 0.227,
+       "3": 0.041,
+       "4": 0.185,
+       "5": 0.021,
+       "6": 0.215,
+       "7": 0.021,
+       "8": 0.248,
+       "9": 0.041
       }
      }
     ]
@@ -2527,347 +1527,346 @@
     "search_capped": true,
     "resolution_m": 90.0,
     "ring": {
-     "1": 0.473,
-     "3": 0.029,
+     "1": 0.493,
+     "3": 0.027,
      "4": 0.173,
      "5": 0.012,
-     "6": 0.136,
+     "6": 0.13,
      "7": 0.009,
-     "8": 0.157,
-     "9": 0.011
+     "8": 0.148,
+     "9": 0.009
     },
     "sectors": [
      {
       "from_deg": 0.0,
       "to_deg": 15.0,
       "shares": {
-       "1": 0.685,
-       "3": 0.037,
+       "1": 0.7,
+       "3": 0.034,
        "4": 0.105,
-       "6": 0.08,
-       "8": 0.086
+       "6": 0.067,
+       "8": 0.091
       }
      },
      {
       "from_deg": 15.0,
       "to_deg": 30.0,
       "shares": {
-       "1": 0.613,
-       "4": 0.143,
-       "6": 0.106,
-       "8": 0.134
+       "1": 0.597,
+       "4": 0.148,
+       "6": 0.104,
+       "8": 0.147
       }
      },
      {
       "from_deg": 30.0,
       "to_deg": 45.0,
       "shares": {
-       "1": 0.272,
-       "3": 0.026,
-       "4": 0.275,
-       "5": 0.009,
-       "6": 0.202,
-       "7": 0.008,
-       "8": 0.203,
-       "9": 0.006
+       "1": 0.312,
+       "3": 0.02,
+       "4": 0.267,
+       "5": 0.006,
+       "6": 0.189,
+       "7": 0.006,
+       "8": 0.197
       }
      },
      {
       "from_deg": 45.0,
       "to_deg": 60.0,
       "shares": {
-       "1": 0.541,
-       "4": 0.201,
-       "6": 0.068,
-       "8": 0.178
+       "1": 0.567,
+       "4": 0.193,
+       "6": 0.063,
+       "8": 0.168
       }
      },
      {
       "from_deg": 60.0,
       "to_deg": 75.0,
       "shares": {
-       "1": 0.941,
-       "4": 0.024,
-       "6": 0.006,
-       "8": 0.029
+       "1": 0.952,
+       "4": 0.021,
+       "6": 0.005,
+       "8": 0.021
       }
      },
      {
       "from_deg": 75.0,
       "to_deg": 90.0,
       "shares": {
-       "1": 0.969,
-       "4": 0.013,
-       "8": 0.013
+       "1": 0.986,
+       "4": 0.007
       }
      },
      {
       "from_deg": 90.0,
       "to_deg": 105.0,
       "shares": {
-       "1": 0.595,
-       "3": 0.015,
-       "4": 0.075,
-       "6": 0.172,
-       "8": 0.13,
-       "9": 0.007
+       "1": 0.671,
+       "3": 0.009,
+       "4": 0.067,
+       "6": 0.154,
+       "8": 0.089,
+       "9": 0.006
       }
      },
      {
       "from_deg": 105.0,
       "to_deg": 120.0,
       "shares": {
-       "1": 0.266,
-       "3": 0.03,
-       "4": 0.18,
-       "5": 0.025,
-       "6": 0.25,
-       "8": 0.226,
-       "9": 0.019
+       "1": 0.291,
+       "3": 0.027,
+       "4": 0.184,
+       "5": 0.022,
+       "6": 0.244,
+       "8": 0.211,
+       "9": 0.017
       }
      },
      {
       "from_deg": 120.0,
       "to_deg": 135.0,
       "shares": {
-       "1": 0.308,
-       "3": 0.043,
-       "4": 0.213,
-       "5": 0.024,
-       "6": 0.116,
-       "7": 0.006,
-       "8": 0.273,
-       "9": 0.017
+       "1": 0.338,
+       "3": 0.04,
+       "4": 0.226,
+       "5": 0.023,
+       "6": 0.105,
+       "7": 0.009,
+       "8": 0.245,
+       "9": 0.015
       }
      },
      {
       "from_deg": 135.0,
       "to_deg": 150.0,
       "shares": {
-       "1": 0.331,
-       "3": 0.038,
-       "4": 0.22,
-       "5": 0.033,
-       "6": 0.12,
-       "7": 0.011,
-       "8": 0.217,
-       "9": 0.03
+       "1": 0.379,
+       "3": 0.037,
+       "4": 0.194,
+       "5": 0.03,
+       "6": 0.122,
+       "7": 0.009,
+       "8": 0.207,
+       "9": 0.023
       }
      },
      {
       "from_deg": 150.0,
       "to_deg": 165.0,
       "shares": {
-       "1": 0.23,
-       "3": 0.054,
-       "4": 0.301,
-       "5": 0.012,
-       "6": 0.208,
-       "7": 0.016,
-       "8": 0.164,
-       "9": 0.016
+       "1": 0.254,
+       "3": 0.056,
+       "4": 0.293,
+       "5": 0.013,
+       "6": 0.196,
+       "7": 0.019,
+       "8": 0.157,
+       "9": 0.013
       }
      },
      {
       "from_deg": 165.0,
       "to_deg": 180.0,
       "shares": {
-       "1": 0.19,
-       "3": 0.084,
-       "4": 0.201,
+       "1": 0.199,
+       "3": 0.08,
+       "4": 0.212,
        "5": 0.015,
-       "6": 0.306,
-       "7": 0.023,
-       "8": 0.172,
-       "9": 0.01
+       "6": 0.281,
+       "7": 0.03,
+       "8": 0.176,
+       "9": 0.007
       }
      },
      {
       "from_deg": 180.0,
       "to_deg": 195.0,
       "shares": {
-       "1": 0.385,
-       "3": 0.058,
-       "4": 0.224,
-       "5": 0.019,
-       "6": 0.136,
+       "1": 0.382,
+       "3": 0.052,
+       "4": 0.236,
+       "5": 0.02,
+       "6": 0.134,
        "7": 0.016,
-       "8": 0.144,
-       "9": 0.017
+       "8": 0.146,
+       "9": 0.014
       }
      },
      {
       "from_deg": 195.0,
       "to_deg": 210.0,
       "shares": {
-       "1": 0.589,
-       "3": 0.025,
+       "1": 0.597,
+       "3": 0.024,
        "4": 0.204,
-       "6": 0.08,
-       "8": 0.095
+       "6": 0.081,
+       "8": 0.088
       }
      },
      {
       "from_deg": 210.0,
       "to_deg": 225.0,
       "shares": {
-       "1": 0.664,
-       "3": 0.022,
+       "1": 0.68,
+       "3": 0.02,
        "4": 0.11,
-       "5": 0.016,
-       "6": 0.075,
-       "7": 0.009,
-       "8": 0.097,
-       "9": 0.007
+       "5": 0.014,
+       "6": 0.074,
+       "7": 0.011,
+       "8": 0.086,
+       "9": 0.006
       }
      },
      {
       "from_deg": 225.0,
       "to_deg": 240.0,
       "shares": {
-       "1": 0.427,
-       "3": 0.032,
-       "4": 0.17,
-       "5": 0.026,
-       "6": 0.135,
-       "7": 0.019,
-       "8": 0.177,
-       "9": 0.014
+       "1": 0.484,
+       "3": 0.016,
+       "4": 0.183,
+       "5": 0.021,
+       "6": 0.116,
+       "7": 0.015,
+       "8": 0.156,
+       "9": 0.009
       }
      },
      {
       "from_deg": 240.0,
       "to_deg": 255.0,
       "shares": {
-       "1": 0.832,
-       "4": 0.062,
-       "6": 0.032,
-       "8": 0.073
+       "1": 0.877,
+       "4": 0.049,
+       "6": 0.024,
+       "8": 0.049
       }
      },
      {
       "from_deg": 255.0,
       "to_deg": 270.0,
       "shares": {
-       "1": 0.875,
-       "4": 0.076,
-       "6": 0.011,
-       "8": 0.034
+       "1": 0.874,
+       "4": 0.082,
+       "6": 0.008,
+       "8": 0.032
       }
      },
      {
       "from_deg": 270.0,
       "to_deg": 285.0,
       "shares": {
-       "1": 0.524,
+       "1": 0.527,
        "3": 0.01,
-       "4": 0.119,
-       "6": 0.159,
-       "8": 0.184
+       "4": 0.124,
+       "6": 0.156,
+       "8": 0.178
       }
      },
      {
       "from_deg": 285.0,
       "to_deg": 300.0,
       "shares": {
-       "1": 0.453,
+       "1": 0.483,
        "3": 0.031,
-       "4": 0.143,
-       "5": 0.009,
-       "6": 0.153,
-       "8": 0.202,
-       "9": 0.006
+       "4": 0.136,
+       "5": 0.008,
+       "6": 0.146,
+       "8": 0.19
       }
      },
      {
       "from_deg": 300.0,
       "to_deg": 315.0,
       "shares": {
-       "1": 0.431,
-       "3": 0.028,
-       "4": 0.198,
+       "1": 0.446,
+       "3": 0.029,
+       "4": 0.191,
        "5": 0.036,
-       "6": 0.107,
-       "7": 0.019,
-       "8": 0.155,
-       "9": 0.026
+       "6": 0.105,
+       "7": 0.022,
+       "8": 0.149,
+       "9": 0.022
       }
      },
      {
       "from_deg": 315.0,
       "to_deg": 330.0,
       "shares": {
-       "1": 0.151,
-       "3": 0.022,
-       "4": 0.31,
-       "5": 0.031,
-       "6": 0.19,
-       "7": 0.025,
-       "8": 0.242,
-       "9": 0.027
+       "1": 0.157,
+       "3": 0.024,
+       "4": 0.313,
+       "5": 0.03,
+       "6": 0.192,
+       "7": 0.022,
+       "8": 0.237,
+       "9": 0.023
       }
      },
      {
       "from_deg": 330.0,
       "to_deg": 345.0,
       "shares": {
-       "1": 0.031,
-       "3": 0.043,
-       "4": 0.287,
-       "5": 0.024,
-       "6": 0.289,
+       "1": 0.042,
+       "3": 0.041,
+       "4": 0.291,
+       "5": 0.026,
+       "6": 0.286,
        "7": 0.022,
-       "8": 0.269,
-       "9": 0.036
+       "8": 0.26,
+       "9": 0.032
       }
      },
      {
       "from_deg": 345.0,
       "to_deg": 360.0,
       "shares": {
-       "1": 0.042,
-       "3": 0.084,
-       "4": 0.29,
+       "1": 0.048,
+       "3": 0.075,
+       "4": 0.304,
        "5": 0.006,
-       "6": 0.259,
-       "7": 0.016,
-       "8": 0.273,
-       "9": 0.029
+       "6": 0.256,
+       "7": 0.015,
+       "8": 0.277,
+       "9": 0.019
       }
      }
     ]
    }
   ],
-  "dem_layer": "dsm_smoothed"
+  "dem_layer": "dtm"
  },
  "quality": {
-  "dem": "Copernicus DEM GLO-30 (DSM)",
-  "dem_source": "copernicus",
-  "dem_kind": "dsm_smoothed",
+  "dem": "GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м",
+  "dem_source": "gedtm30",
+  "dem_kind": "dtm",
   "dem_resolution_m": 30.0,
-  "dem_confidence": "low",
+  "dem_confidence": "medium",
   "warnings": [
    "берег 15 км: ответ есть, но береговой линии в нём нет — расстояние не измерено",
-   "water_share: расхождение OSM и WorldCover выше допуска в 2 клин(ах) из 24 (осушка); причина записана, уверенность low",
+   "water_share: расхождение OSM и WorldCover выше допуска в 9 клин(ах) из 24 (осевая река без поверхности, устаревший OSM); причина записана, уверенность low",
    "water.flow: low — конфликт OSM и рельефа у osm-#7833362-river",
    "water_share — по полигонам OSM (water=*, natural=water); река, нарисованная осевой, в долю не входит, её длина — sector.water_km",
-   "no_dtm: ea-lidar: RuntimeError; gedtm30: RuntimeError — все поля рельефа посчитаны по поверхности (DSM)",
    "рельеф: уверенность полей по рельефу low (П7): слой dsm_smoothed, застройка в кольце 82%; высоты земли в городе по DSM завышены на высоту зданий",
+   "рельеф — запасной источник: GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м; числа по рельефу не сравнимы с пакетами на Copernicus",
    "I-07b: osm-#436220356-stream — вход и выход в одной горе (короткий кусок)",
    "I-07b: osm-central basin-canal — вход и выход в одной горе (короткий кусок)"
   ],
   "notes": [
-   "острова: 2 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия",
-   "приливность не определена у 11 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)"
+   "острова: 1 в круге 8 км (V5, I-16); толкование — навык, в пакете только геометрия",
+   "приливность не определена у 11 водоток(ов): ни тега `tidal` в OSM, ни записи в таблице границ — «неизвестно», а не «не прилив» (П1, E-048)",
+   "water_share: в части клиньев выбрано значение по снимкам — OSM воды там не видит (осевая линия); правило: основа — OSM; WorldCover заменяет её, когда OSM воды почти не видит (osm < 0.5 % или меньше четверти показанного снимком при wc ≥ 1 %); при прочих расхождениях остаётся OSM с понижением уверенности и причиной",
+   "рельеф: земля (DTM) — GEDTM30 (OpenGeoHub, v1.2.0), глобальный DTM 30 м, 90.0 м, система высот EGM2008; расчёт полей по земле, кольцо 0–0.5 км — в двух видах (dsm и dtm)"
   ],
   "partial": false,
   "valid": true,
   "violations": []
  },
  "algo": {
-  "water": "8.8.0",
-  "islands": "1.0.0",
-  "terrain": "3.4.0",
+  "water": "8.9.0",
+  "islands": "2.0.0",
+  "terrain": "3.5.0",
   "geocode": "1.0.0",
   "geo": "1.1.0",
   "climate": "1.3.0",
@@ -2880,14 +1879,14 @@
   "gsw": "1.0.0",
   "hydro": "1.0.0",
   "landforms": "2.1.0",
-  "pack": "2.20.0",
   "profiles": "1.0.0",
-  "buildings": "1.0.0"
+  "buildings": "1.0.0",
+  "pack": "2.21.0"
  },
  "files": {
   "water_geojson": "water.geojson",
   "sha256": {
-   "water.geojson": "54b7f3fb9ff0aebb06c1d8ef8b38024fbbb89a6a2aea08f017ec27ec381d6660"
+   "water.geojson": "75c3a7eb54c515f8988fea0e10edc30ac3f799a8957b30b1aa0aeca00d997f93"
   },
   "land_cover": {
    "source": "ESA WorldCover 2021 v200",
@@ -2902,16 +1901,25 @@
    "resolution_m": 90.0,
    "license": "Copernicus DEM free licence",
    "vertical_datum": "EGM2008"
+  },
+  "dtm": {
+   "source": "gedtm30",
+   "kind": "dtm",
+   "resolution_m": 90.0,
+   "scope": "all",
+   "license": "CC BY 4.0 (GEDTM30, OpenGeoHub)",
+   "vertical_datum": "EGM2008",
+   "datum_shift_m": 0.0
   }
  },
  "summary": {
-  "total": 810,
-  "kept": 47,
+  "total": 750,
+  "kept": 44,
   "by_kind": {
-   "lake": 526,
+   "lake": 471,
    "culvert": 47,
    "river": 25,
-   "dock": 68,
+   "dock": 63,
    "stream": 74,
    "canal": 70
   },
@@ -2941,5 +1949,19 @@
   "© OpenStreetMap contributors",
   "produced using Copernicus WorldDEM-30 © DLR e.V.",
   "ESA WorldCover 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)"
- ]
+ ],
+ "profiles": {
+  "algo_version": "1.0.0",
+  "dem_layer": "dtm",
+  "source": "gedtm30",
+  "source_resolution_m": 30.0,
+  "grid_resolution_m": 30.0,
+  "step_m": 15.0,
+  "noise_threshold_m": 8.0,
+  "noise_reason": "GEDTM30 в застройке ≥ 30 % (p95 7,99 м против EA LIDAR) — порог 8 м",
+  "point_elev_m": 39.3,
+  "reference_elev_m": 25.4,
+  "axes": [{"id":"back_front","from_deg":0.0,"to_deg":180.0,"half_km":2.0,"labels":["тыл 坐, С","фасад 向, Ю"],"relief_m":39.6,"within_noise":false,"crossings":[{"kind":"river","name":"River Thames","dist_m":468,"side":"front"}],"buildings":[{"s_m":-1739,"base_rel_m":-1.3,"top_rel_m":52.7,"height_m":54.0,"height_source":"osm_levels","name":"Kestrel House","dist_m":0.0},{"s_m":-967,"base_rel_m":0.4,"top_rel_m":24.4,"height_m":24.0,"height_source":"osm_levels","name":"The William Harvey Heart Centre","dist_m":0.0},{"s_m":-832,"base_rel_m":-0.9,"top_rel_m":20.1,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":6.2},{"s_m":-787,"base_rel_m":-2.1,"top_rel_m":27.9,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-692,"base_rel_m":-2.3,"top_rel_m":18.7,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":5.3},{"s_m":-516,"base_rel_m":4.3,"top_rel_m":28.3,"height_m":24.0,"height_source":"osm_levels","name":"Spencer Heights","dist_m":9.4},{"s_m":-348,"base_rel_m":9.9,"top_rel_m":30.9,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-270,"base_rel_m":9.1,"top_rel_m":30.1,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-99,"base_rel_m":8.7,"top_rel_m":32.7,"height_m":24.0,"height_source":"osm_levels","name":"London Stock Exchange","dist_m":8.3},{"s_m":-99,"base_rel_m":8.8,"top_rel_m":26.8,"height_m":18.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-79,"base_rel_m":7.5,"top_rel_m":25.5,"height_m":18.0,"height_source":"osm_levels","name":"Paternoster House","dist_m":0.0},{"s_m":104,"base_rel_m":0.9,"top_rel_m":21.9,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":3.4},{"s_m":145,"base_rel_m":-0.7,"top_rel_m":20.3,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":14.0},{"s_m":339,"base_rel_m":-11.2,"top_rel_m":9.8,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":3.6},{"s_m":818,"base_rel_m":-16.8,"top_rel_m":10.2,"height_m":27.0,"height_source":"osm_levels","name":"Bankside House","dist_m":0.0},{"s_m":867,"base_rel_m":-14.9,"top_rel_m":15.1,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":7.8},{"s_m":875,"base_rel_m":-17.5,"top_rel_m":12.5,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":949,"base_rel_m":-15.1,"top_rel_m":38.9,"height_m":54.0,"height_source":"osm_levels","name":"The Bankside Collection","dist_m":3.7},{"s_m":966,"base_rel_m":-16.6,"top_rel_m":7.4,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":23.7},{"s_m":996,"base_rel_m":-16.4,"top_rel_m":4.6,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":4.7},{"s_m":1041,"base_rel_m":-17.3,"top_rel_m":6.7,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1092,"base_rel_m":-17.6,"top_rel_m":15.4,"height_m":33.0,"height_source":"osm_levels","name":"Rosler Building","dist_m":0.0},{"s_m":1112,"base_rel_m":-17.5,"top_rel_m":3.5,"height_m":21.0,"height_source":"osm_levels","name":"Braque Building","dist_m":24.3},{"s_m":1868,"base_rel_m":-19.2,"top_rel_m":46.8,"height_m":66.0,"height_source":"osm_levels","name":"Pioneer/Signal Building","dist_m":23.1}],"buildings_total":127,"back_max":{"rel_m":4.6,"dist_m":915},"front_min":{"rel_m":-23.8,"dist_m":510}},{"id":"dragon_tiger","from_deg":90.0,"to_deg":270.0,"half_km":2.0,"labels":["Дракон 青龍, В","Тигр 白虎, З"],"relief_m":26.0,"within_noise":false,"crossings":[{"kind":"culvert","name":"River Fleet","dist_m":407,"side":"right"},{"kind":"culvert","name":"Walbrook","dist_m":615,"side":"left"}],"buildings":[{"s_m":-1988,"base_rel_m":-9.7,"top_rel_m":44.3,"height_m":54.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1962,"base_rel_m":-8.5,"top_rel_m":24.5,"height_m":33.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1828,"base_rel_m":-7.1,"top_rel_m":49.9,"height_m":57.0,"height_source":"osm_levels","name":"BT","dist_m":18.2},{"s_m":-1564,"base_rel_m":-0.3,"top_rel_m":41.7,"height_m":42.0,"height_source":"osm_levels","name":"Hotel Saint","dist_m":22.1},{"s_m":-1396,"base_rel_m":2.6,"top_rel_m":80.6,"height_m":78.0,"height_source":"osm_levels","name":null,"dist_m":2.3},{"s_m":-1395,"base_rel_m":2.7,"top_rel_m":68.7,"height_m":66.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1094,"base_rel_m":1.7,"top_rel_m":226.2,"height_m":224.5,"height_source":"osm_height","name":"The Leadenhall Building","dist_m":0.0},{"s_m":-1046,"base_rel_m":7.3,"top_rel_m":160.3,"height_m":153.0,"height_source":"osm_levels","name":"8 Bishopsgate","dist_m":0.0},{"s_m":-721,"base_rel_m":0.5,"top_rel_m":24.0,"height_m":23.5,"height_source":"osm_levels","name":"Bank of England","dist_m":0.0},{"s_m":-631,"base_rel_m":-7.1,"top_rel_m":22.9,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":6.7},{"s_m":-549,"base_rel_m":2.8,"top_rel_m":29.8,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":7.8},{"s_m":-514,"base_rel_m":1.9,"top_rel_m":25.9,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-504,"base_rel_m":3.3,"top_rel_m":30.3,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-411,"base_rel_m":3.1,"top_rel_m":30.1,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":14.2},{"s_m":-269,"base_rel_m":3.6,"top_rel_m":27.6,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1163,"base_rel_m":6.3,"top_rel_m":45.3,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1171,"base_rel_m":4.0,"top_rel_m":40.0,"height_m":36.0,"height_source":"osm_levels","name":null,"dist_m":18.5},{"s_m":1175,"base_rel_m":7.4,"top_rel_m":33.4,"height_m":26.0,"height_source":"osm_levels","name":"95 Aldwych","dist_m":23.8},{"s_m":1197,"base_rel_m":6.8,"top_rel_m":45.8,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1198,"base_rel_m":6.1,"top_rel_m":45.1,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":2.7},{"s_m":1265,"base_rel_m":8.4,"top_rel_m":34.4,"height_m":26.0,"height_source":"osm_levels","name":null,"dist_m":9.3},{"s_m":1301,"base_rel_m":7.1,"top_rel_m":36.6,"height_m":29.5,"height_source":"osm_levels","name":null,"dist_m":12.5},{"s_m":1335,"base_rel_m":6.7,"top_rel_m":33.2,"height_m":26.5,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1359,"base_rel_m":7.0,"top_rel_m":37.0,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":20.7}],"buildings_total":148,"left_max":{"rel_m":15.1,"dist_m":1035},"right_max":{"rel_m":11.4,"dist_m":1185}},{"id":"back_front","from_deg":0.0,"to_deg":180.0,"half_km":10.0,"labels":["тыл 坐, С","фасад 向, Ю"],"relief_m":60.6,"within_noise":false,"crossings":[{"kind":"river","name":"River Thames","dist_m":468,"side":"front"},{"kind":"dock","name":"City Road Basin","dist_m":2073,"side":"back"},{"kind":"canal","name":"Regent's Canal","dist_m":2095,"side":"back"},{"kind":"culvert","name":"River Neckinger","dist_m":2136,"side":"front"},{"kind":"lake","name":"New River","dist_m":6658,"side":"back"}],"buildings":[{"s_m":-1739,"base_rel_m":-1.3,"top_rel_m":52.7,"height_m":54.0,"height_source":"osm_levels","name":"Kestrel House","dist_m":0.0},{"s_m":-967,"base_rel_m":0.4,"top_rel_m":24.4,"height_m":24.0,"height_source":"osm_levels","name":"The William Harvey Heart Centre","dist_m":0.0},{"s_m":-832,"base_rel_m":-0.9,"top_rel_m":20.1,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":6.2},{"s_m":-787,"base_rel_m":-2.1,"top_rel_m":27.9,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-692,"base_rel_m":-2.3,"top_rel_m":18.7,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":5.3},{"s_m":-516,"base_rel_m":4.3,"top_rel_m":28.3,"height_m":24.0,"height_source":"osm_levels","name":"Spencer Heights","dist_m":9.4},{"s_m":-348,"base_rel_m":9.9,"top_rel_m":30.9,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-270,"base_rel_m":9.1,"top_rel_m":30.1,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-99,"base_rel_m":8.7,"top_rel_m":32.7,"height_m":24.0,"height_source":"osm_levels","name":"London Stock Exchange","dist_m":8.3},{"s_m":-99,"base_rel_m":8.8,"top_rel_m":26.8,"height_m":18.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-79,"base_rel_m":7.5,"top_rel_m":25.5,"height_m":18.0,"height_source":"osm_levels","name":"Paternoster House","dist_m":0.0},{"s_m":104,"base_rel_m":0.9,"top_rel_m":21.9,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":3.4},{"s_m":145,"base_rel_m":-0.7,"top_rel_m":20.3,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":14.0},{"s_m":339,"base_rel_m":-11.2,"top_rel_m":9.8,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":3.6},{"s_m":818,"base_rel_m":-16.8,"top_rel_m":10.2,"height_m":27.0,"height_source":"osm_levels","name":"Bankside House","dist_m":0.0},{"s_m":867,"base_rel_m":-14.9,"top_rel_m":15.1,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":7.8},{"s_m":875,"base_rel_m":-17.5,"top_rel_m":12.5,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":949,"base_rel_m":-15.1,"top_rel_m":38.9,"height_m":54.0,"height_source":"osm_levels","name":"The Bankside Collection","dist_m":3.7},{"s_m":966,"base_rel_m":-16.6,"top_rel_m":7.4,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":23.7},{"s_m":996,"base_rel_m":-16.4,"top_rel_m":4.6,"height_m":21.0,"height_source":"osm_levels","name":null,"dist_m":4.7},{"s_m":1041,"base_rel_m":-17.3,"top_rel_m":6.7,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1092,"base_rel_m":-17.6,"top_rel_m":15.4,"height_m":33.0,"height_source":"osm_levels","name":"Rosler Building","dist_m":0.0},{"s_m":1112,"base_rel_m":-17.5,"top_rel_m":3.5,"height_m":21.0,"height_source":"osm_levels","name":"Braque Building","dist_m":24.3},{"s_m":1868,"base_rel_m":-19.2,"top_rel_m":46.8,"height_m":66.0,"height_source":"osm_levels","name":"Pioneer/Signal Building","dist_m":23.1}],"buildings_total":127,"back_max":{"rel_m":21.6,"dist_m":4335},"front_min":{"rel_m":-23.8,"dist_m":510}},{"id":"dragon_tiger","from_deg":90.0,"to_deg":270.0,"half_km":10.0,"labels":["Дракон 青龍, В","Тигр 白虎, З"],"relief_m":39.3,"within_noise":false,"crossings":[{"kind":"culvert","name":"River Fleet","dist_m":407,"side":"right"},{"kind":"culvert","name":"Walbrook","dist_m":615,"side":"left"},{"kind":"culvert","name":"Tyburn","dist_m":3494,"side":"right"},{"kind":"canal","name":"Regent's Canal","dist_m":4345,"side":"left"},{"kind":"river","name":"Bow Creek","dist_m":7080,"side":"left"}],"buildings":[{"s_m":-1988,"base_rel_m":-9.7,"top_rel_m":44.3,"height_m":54.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1962,"base_rel_m":-8.5,"top_rel_m":24.5,"height_m":33.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1828,"base_rel_m":-7.1,"top_rel_m":49.9,"height_m":57.0,"height_source":"osm_levels","name":"BT","dist_m":18.2},{"s_m":-1564,"base_rel_m":-0.3,"top_rel_m":41.7,"height_m":42.0,"height_source":"osm_levels","name":"Hotel Saint","dist_m":22.1},{"s_m":-1396,"base_rel_m":2.6,"top_rel_m":80.6,"height_m":78.0,"height_source":"osm_levels","name":null,"dist_m":2.3},{"s_m":-1395,"base_rel_m":2.7,"top_rel_m":68.7,"height_m":66.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-1094,"base_rel_m":1.7,"top_rel_m":226.2,"height_m":224.5,"height_source":"osm_height","name":"The Leadenhall Building","dist_m":0.0},{"s_m":-1046,"base_rel_m":7.3,"top_rel_m":160.3,"height_m":153.0,"height_source":"osm_levels","name":"8 Bishopsgate","dist_m":0.0},{"s_m":-721,"base_rel_m":0.5,"top_rel_m":24.0,"height_m":23.5,"height_source":"osm_levels","name":"Bank of England","dist_m":0.0},{"s_m":-631,"base_rel_m":-7.1,"top_rel_m":22.9,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":6.7},{"s_m":-549,"base_rel_m":2.8,"top_rel_m":29.8,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":7.8},{"s_m":-514,"base_rel_m":1.9,"top_rel_m":25.9,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-504,"base_rel_m":3.3,"top_rel_m":30.3,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":-411,"base_rel_m":3.1,"top_rel_m":30.1,"height_m":27.0,"height_source":"osm_levels","name":null,"dist_m":14.2},{"s_m":-269,"base_rel_m":3.6,"top_rel_m":27.6,"height_m":24.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1163,"base_rel_m":6.3,"top_rel_m":45.3,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1171,"base_rel_m":4.0,"top_rel_m":40.0,"height_m":36.0,"height_source":"osm_levels","name":null,"dist_m":18.5},{"s_m":1175,"base_rel_m":7.4,"top_rel_m":33.4,"height_m":26.0,"height_source":"osm_levels","name":"95 Aldwych","dist_m":23.8},{"s_m":1197,"base_rel_m":6.8,"top_rel_m":45.8,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1198,"base_rel_m":6.1,"top_rel_m":45.1,"height_m":39.0,"height_source":"osm_levels","name":null,"dist_m":2.7},{"s_m":1265,"base_rel_m":8.4,"top_rel_m":34.4,"height_m":26.0,"height_source":"osm_levels","name":null,"dist_m":9.3},{"s_m":1301,"base_rel_m":7.1,"top_rel_m":36.6,"height_m":29.5,"height_source":"osm_levels","name":null,"dist_m":12.5},{"s_m":1335,"base_rel_m":6.7,"top_rel_m":33.2,"height_m":26.5,"height_source":"osm_levels","name":null,"dist_m":0.0},{"s_m":1359,"base_rel_m":7.0,"top_rel_m":37.0,"height_m":30.0,"height_source":"osm_levels","name":null,"dist_m":20.7}],"buildings_total":148,"left_max":{"rel_m":15.1,"dist_m":1035},"right_max":{"rel_m":14.2,"dist_m":3825}}]
+ },
+ "built_forms": {"radius_m":2000,"osm_date":"2027-01-01","query":"[out:json][timeout:180];(way(around:2000,51.5138,-0.0984)[\"building\"];relation(around:2000,51.5138,-0.0984)[\"building\"];);out body geom;","count":12609,"with_height":5673,"height_known_share":0.45,"by_side":{"back":[{"osm_id":"way/33731370","name":"Paternoster House","azimuth_deg":16.6,"side_boundary":null,"height_m":18.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":86,"angle_deg":16.7,"rel_top_m":25.7,"mountain":"癸","side":"back"},{"osm_id":"way/33105940","name":"St Paul's Chapterhouse","azimuth_deg":322.3,"side_boundary":null,"height_m":11.5,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":71,"angle_deg":15.8,"rel_top_m":20.1,"mountain":"乾","side":"back"},{"osm_id":"way/33105959","name":null,"azimuth_deg":350.0,"side_boundary":null,"height_m":15.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":80,"angle_deg":15.8,"rel_top_m":22.8,"mountain":"壬","side":"back"}],"front":[{"osm_id":"way/31110737","name":"The Shard","azimuth_deg":141.5,"side_boundary":null,"height_m":310.0,"height_source":"osm_height","confidence":"high","height_kind":"current","source_ref":null,"dist_m":1335,"angle_deg":12.6,"rel_top_m":298.5,"mountain":"巽","side":"front"},{"osm_id":"way/111354081","name":null,"azimuth_deg":192.3,"side_boundary":null,"height_m":21.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":114,"angle_deg":11.1,"rel_top_m":22.4,"mountain":"丁","side":"front"},{"osm_id":"way/389881291","name":"One Blackfriars Tower","azimuth_deg":214.2,"side_boundary":null,"height_m":163.0,"height_source":"osm_height","confidence":"high","height_kind":"current","source_ref":null,"dist_m":798,"angle_deg":10.2,"rel_top_m":143.1,"mountain":"未","side":"front"}],"left":[{"osm_id":"way/717332347","name":"22 Bishopsgate Tower","azimuth_deg":86.3,"side_boundary":null,"height_m":278.0,"height_source":"osm_height","confidence":"high","height_kind":"current","source_ref":null,"dist_m":1070,"angle_deg":14.8,"rel_top_m":281.8,"mountain":"卯","side":"left"},{"osm_id":"way/160621947","name":"St Paul's Cathedral School","azimuth_deg":95.9,"side_boundary":null,"height_m":22.5,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":112,"angle_deg":11.6,"rel_top_m":22.9,"mountain":"卯","side":"left"},{"osm_id":"way/309413981","name":"The Leadenhall Building","azimuth_deg":89.6,"side_boundary":null,"height_m":224.5,"height_source":"osm_height","confidence":"high","height_kind":"current","source_ref":null,"dist_m":1118,"angle_deg":11.4,"rel_top_m":225.1,"mountain":"卯","side":"left"}],"right":[{"osm_id":"way/33731108","name":null,"azimuth_deg":232.9,"side_boundary":null,"height_m":21.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":113,"angle_deg":11.9,"rel_top_m":23.8,"mountain":"申","side":"right"},{"osm_id":"way/327384684","name":"Paternoster Lodge","azimuth_deg":309.5,"side_boundary":null,"height_m":9.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":85,"angle_deg":11.5,"rel_top_m":17.3,"mountain":"乾","side":"right"},{"osm_id":"way/33105894","name":null,"azimuth_deg":288.1,"side_boundary":null,"height_m":18.0,"height_source":"osm_levels","confidence":"medium","height_kind":"current","source_ref":null,"dist_m":129,"angle_deg":9.9,"rel_top_m":22.4,"mountain":"辛","side":"right"}]},"host_building":{"osm_id":"way/369161987","name":"St Paul's Cathedral","height_m":35.0,"height_source":"osm_height","source_ref":null},"dem_layer":"dtm","min_angle_deg":5.0,"ground_rule":"медиана земли в кольце 1–3 ячейки от контура"}
 }

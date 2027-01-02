@@ -390,6 +390,9 @@ def test_reference_elevation_noted_on_figure(tmp_path: Path) -> None:
 
 
 def test_london_dsm_reference_note(tmp_path: Path) -> None:
+    """Лондон после пересборки: профиль и опорная — из DTM (GEDTM30), а сырой DTM в точке
+    на 13,9 м выше опорной (след собора) — в отчёте оговорка про след сооружения."""
     out, _ = _build(LONDON, tmp_path, figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
-    assert "модели поверхности (DSM)" in html
+    assert "Высота точки по сырому DTM" in html
+    assert "след сооружения" in html
