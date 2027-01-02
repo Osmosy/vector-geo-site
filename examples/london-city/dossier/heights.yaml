@@ -1,0 +1,7 @@
+# Высоты, которых нет в OSM или которые OSM даёт неполно.
+# osm_id или name; height_m; kind: current | original; source — ссылка на источник.
+buildings:
+  - name: "St Paul's Cathedral"
+    height_m: 111
+    kind: current
+    source: "Wikipedia, St Paul's Cathedral: с куполом ≈111 м, корпус ≈35 м"

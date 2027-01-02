@@ -174,8 +174,11 @@ def _crossings(pack_dir: Path, grid, pack: dict, axis: dict, half_km: float,
     merged: list[dict] = []
     for c in sorted(out, key=lambda c: c["dist_m"]):
         for m in merged:
-            if abs(m["dist_m"] - c["dist_m"]) <= 30 and m["side"] == c["side"]:
-                if (m.get("name") == "без названия" and c.get("name") != "без названия"):
+            same_place = abs(m["dist_m"] - c["dist_m"]) <= 30 and m["side"] == c["side"]
+            names_fit = (m.get("name") == c.get("name")
+                         or m.get("name") == "без названия" or c.get("name") == "без названия")
+            if same_place and names_fit:
+                if m.get("name") == "без названия":
                     m["name"] = c["name"]
                 break
         else:
@@ -219,6 +222,95 @@ def _stats(profile: list[tuple[float, float | None]], axis_id: str) -> dict:
     return out
 
 
+BAR_RADIUS_M = 25.0
+BAR_MAX_PER_AXIS = 24
+
+
+def _bars(pack_dir: Path, pack: dict, spec: dict, half_km: float, x0: float, y0: float,
+          conv: float, z0: float, grid, res: float, tr) -> list[dict]:
+    """Столбики домов: известная высота и не дальше 25 м от оси (А5).
+
+    Основание — земля вокруг контура (как в built_forms), а не рельеф на самой оси:
+    иначе пирамида или дом стояли бы на своём следе.
+    """
+    from .buildings import _ground_around, load_dossier_heights, parse_height
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import nearest_points
+
+    src = pack_dir / "buildings.geojson"
+    if not src.exists():
+        src = pack_dir / "near.geojson"
+    if not src.exists():
+        return [], 0
+    data = json.loads(src.read_text(encoding="utf-8"))
+    dossier = load_dossier_heights(pack_dir)
+    az = math.radians(spec["to_deg"] - (conv or 0.0))   # как sample_axis и вода
+    ux, uy = math.sin(az), math.cos(az)
+    out: list[dict] = []
+    for f in data.get("features") or []:
+        props = f.get("properties") or {}
+        if props.get("kind") != "building":
+            continue
+        info = parse_height({"height": props.get("height"), "levels": props.get("levels"),
+                             "roof:height": props.get("roof:height"),
+                             "roof:levels": props.get("roof:levels")})
+        if props.get("height_m") is not None:
+            info["height_m"] = props["height_m"]
+        source = props.get("height_source", "osm_height" if info["height_m"] else "unknown")
+        for item in dossier:
+            if ((item.get("osm_id") and item.get("osm_id") == props.get("osm_id"))
+                    or (item.get("name") and item.get("name") == props.get("name"))) \
+                    and item.get("height_m") is not None:
+                info["height_m"] = round(float(item["height_m"]), 1)
+                source = "literature"
+                break
+        if info["height_m"] is None:
+            continue
+        geom = f.get("geometry") or {}
+        if geom.get("type") == "Polygon":
+            outer = geom["coordinates"][0]
+        elif geom.get("type") == "MultiPolygon":
+            outer = geom["coordinates"][0][0]
+        elif geom.get("type") == "LineString":
+            outer = geom["coordinates"]
+        else:
+            continue
+        if len(outer) < 3:
+            continue
+        ring = outer if len(outer) >= 4 and outer[0] == outer[-1] else outer + [outer[0]]
+        site = pack.get("site") or {}
+        if site.get("lat") is not None:
+            try:                                       # host_building: точка внутри дома
+                if Polygon(ring).contains(Point(site["lon"], site["lat"])):
+                    continue
+            except Exception:                          # noqa: BLE001
+                pass
+        ring_utm = [tr.transform(x, y) for x, y in ring]
+        # расстояние до контура, а не до углов: длинный дом может пересечь ось серединой стены
+        axis_line = LineString([(x0 - ux * half_km * 1000, y0 - uy * half_km * 1000),
+                                (x0 + ux * half_km * 1000, y0 + uy * half_km * 1000)])
+        wall = LineString(ring_utm)
+        perp = axis_line.distance(wall)
+        if perp > BAR_RADIUS_M:
+            continue
+        on_axis, _ = nearest_points(axis_line, wall)
+        s_m = (on_axis.x - x0) * ux + (on_axis.y - y0) * uy
+        if abs(s_m) > half_km * 1000:
+            continue
+        ground = _ground_around(grid, ring_utm, res)
+        if ground is None:
+            continue
+        out.append({"s_m": round(s_m), "base_rel_m": round(ground - z0, 1),
+                    "top_rel_m": round(ground + info["height_m"] - z0, 1),
+                    "height_m": info["height_m"], "height_source": source,
+                    "name": props.get("name"), "dist_m": round(perp, 1)})
+    # плотная застройка: до 24 самых высоких на ось, иначе столбики закрывают линию земли
+    total = len(out)
+    if total > BAR_MAX_PER_AXIS:
+        out = sorted(out, key=lambda b: -b["height_m"])[:BAR_MAX_PER_AXIS]
+    return sorted(out, key=lambda b: b["s_m"]), total
+
+
 def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None,
                 source_res: float | None = None) -> dict:
     """Блок `profiles` из готовой сетки DTM (для тестов — своя синтетическая сетка)."""
@@ -228,8 +320,12 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
     lat0, lon0 = site["lat"], site["lon"]
-    transformer = Transformer.from_crs("EPSG:4326", f"EPSG:{site['utm_epsg']}", always_xy=True)
-    x0, y0 = transformer.transform(lon0, lat0)
+    # координаты и поправка — из одной функции: сетка рельефа, а не метка в пакете
+    from . import gridframe
+
+    fr = gridframe.frame(pack, grid)
+    transformer, x0, y0 = fr["transformer"], fr["x0"], fr["y0"]
+    conv = fr["conv"]                                  # 0.0 для aeqd, γ для UTM
     point_elev = _bilinear(grid, x0, y0)
     if point_elev is None:
         raise ValueError("в точке нет высоты DTM — профиль не строится")
@@ -245,7 +341,7 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
     lidar = src_res <= 2.0 and grid_res <= 2.0
     halves = halves or ((HALF_KM_MAIN, HALF_KM_FAR, HALF_KM_NEAR) if lidar
                         else (HALF_KM_MAIN, HALF_KM_FAR))
-    specs, conv = axis_specs(pack)
+    specs, _ = axis_specs(pack)
     axes: list[dict] = []
     for half_km in halves:
         for spec in specs:
@@ -253,6 +349,8 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
             st = _stats(profile, spec["id"])
             if not st:
                 continue
+            bars, bars_total = _bars(pack_dir, pack, spec, half_km, x0, y0, conv, z0, grid,
+                                     grid_res, transformer)
             entry: dict[str, Any] = {
                 "id": spec["id"], "from_deg": round(spec["from_deg"], 1),
                 "to_deg": round(spec["to_deg"], 1), "half_km": half_km,
@@ -260,6 +358,8 @@ def build_block(pack_dir: Path, grid, *, halves: tuple[float, ...] | None = None
                 "relief_m": st["relief_m"],
                 "within_noise": st["relief_m"] < threshold,
                 "crossings": _crossings(pack_dir, grid, pack, spec, half_km, x0, y0, conv),
+                "buildings": bars,
+                "buildings_total": bars_total,
             }
             k_a, k_b = st["keys"]
             a, b = st["a"], st["b"]
@@ -289,7 +389,9 @@ def compute(pack_dir: Path) -> dict:
     pack_dir = Path(pack_dir)
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     site = pack.get("site") or {}
-    grid, info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+    from . import gridframe
+
+    grid, info = dtm.grid(site["lat"], site["lon"], crs=gridframe.grid_crs(pack),
                           radius_km=HALF_KM_FAR + 0.5, resolution_m=30.0)
     if grid is None:
         raise SystemExit(f"нет DTM для профилей: {info.get('reason')}")
@@ -298,7 +400,7 @@ def compute(pack_dir: Path) -> dict:
 
     if src_res <= 2.0 and getattr(grid, "resolution_m", 30.0) > 2.0:
         # лидар есть — ближний профиль ±500 м считаем на метровке, а не на 30-метровой сетке
-        near_grid, near_info = dtm.grid(site["lat"], site["lon"], crs=site["utm_epsg"],
+        near_grid, near_info = dtm.grid(site["lat"], site["lon"], crs=gridframe.grid_crs(pack),
                                         radius_km=HALF_KM_NEAR + 0.1, resolution_m=1.0)
         if near_grid is not None:
             near = build_block(pack_dir, near_grid, halves=(HALF_KM_NEAR,), source_res=src_res)

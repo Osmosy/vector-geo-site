@@ -166,7 +166,7 @@ def test_algo_is_built_from_module_versions():
     """P0: в ALGO нет ручных строк — все версии берутся из констант модулей."""
     from geosite import calibrate, climate, dtm, geo as geo_mod, geocode, gsw, hydro
     from geosite import islands as islands_mod
-    from geosite import landcover, landforms as landforms_mod, pack as pack_mod, profiles, sea
+    from geosite import buildings, landcover, landforms as landforms_mod, pack as pack_mod, profiles, sea
     from geosite import worldnames
     from geosite import sun, terrain, water
 
@@ -189,6 +189,7 @@ def test_algo_is_built_from_module_versions():
         "gsw": gsw.ALGO_VERSION,
         "hydro": hydro.ALGO_VERSION,
         "profiles": profiles.ALGO_VERSION,
+        "buildings": buildings.ALGO_VERSION,
         "pack": pack_mod.ALGO_VERSION,
     }
     # версия сборки пакета — одна и та же в обоих местах
