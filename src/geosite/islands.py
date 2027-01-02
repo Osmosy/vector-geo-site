@@ -27,7 +27,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-ALGO_VERSION = "1.0.0"
+ALGO_VERSION = "2.0.0"
 
 CELL_M = 30.0
 MIN_AREA_KM2 = 0.002          # 2 000 м²: мельче — это камень у берега, а не остров
