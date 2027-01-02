@@ -147,6 +147,8 @@ def _iter_polygons(geom: dict):
 
 
 def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_m: float) -> dict:
+    from .buildings import _ground_around
+
     lat0, lon0 = float(site["lat"]), float(site["lon"])
     dlon = radius_m / (111_320.0 * math.cos(math.radians(lat0)))
     dlat = radius_m / 110_540.0
@@ -175,22 +177,44 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             props = f.get("properties") or {}
             keep = {k: props.get(k) for k in ("id", "name", "kind", "geom", "bend_kind")
                     if props.get(k) is not None}
-            water_feats.append({"type": "Feature", "geometry": geom, "properties": keep})
+            out_geom = geom
+            if props.get("geom") == "area" and geom["type"] == "LineString":
+                # площадь OSM приходит замкнутой линией с пометкой geom=area — в полигон
+                ring = _ring_points(geom["coordinates"])
+                if len(ring) >= 4:
+                    if ring[0] != ring[-1]:
+                        ring.append(ring[0])
+                    out_geom = {"type": "Polygon", "coordinates": [[list(p) for p in ring]]}
+            water_feats.append({"type": "Feature", "geometry": out_geom, "properties": keep})
             wid = props.get("id")
-            if wid in flow_by_id and geom["type"] == "LineString":
+            if wid in flow_by_id and geom["type"] == "LineString" and props.get("geom") != "area":
                 line = _ring_points(geom["coordinates"])
                 if len(line) >= 2:
-                    i = len(line) // 2
-                    (lo1, la1), (lo2, la2) = line[i - 1], line[i]
-                    b = _azimuth_deg(la1, lo1, la2, lo2)
-                    if flow_by_id[wid] == "downstream_toward_start":
-                        b = (b + 180.0) % 360.0
-                    flow_feats.append({"type": "Feature", "geometry": {"type": "Point",
-                                       "coordinates": [lo2, la2]},
-                                       "properties": {"bearing": round(b, 1), "name": props.get("name")}})
+                    # стрелка течения каждые ~1,5 км, на каждом отрезке длиннее 0,9 км
+                    step_m = 1500.0
+                    acc = 0.0
+                    next_at = 0.0
+                    for (lo1, la1), (lo2, la2) in zip(line[:-1], line[1:]):
+                        seg = _haversine_m(la1, lo1, la2, lo2)
+                        if seg <= 0:
+                            continue
+                        while next_at < acc + seg:
+                            t = (next_at - acc) / seg
+                            plon = lo1 + (lo2 - lo1) * t
+                            plat = la1 + (la2 - la1) * t
+                            b = _azimuth_deg(la1, lo1, lo2, la2)
+                            if flow_by_id[wid] == "downstream_toward_start":
+                                b = (b + 180.0) % 360.0
+                            flow_feats.append({"type": "Feature", "geometry": {"type": "Point",
+                                               "coordinates": [round(plon, 6), round(plat, 6)]},
+                                               "properties": {"bearing": round(b, 1),
+                                                              "name": props.get("name")}})
+                            next_at += step_m
+                        acc += seg
 
     # ── здания: высота из buildings.geojson; руины — тонкий контур из near.geojson ──
     bld_feats, ruin_feats = [], []
+    host = (pack.get("built_forms") or {}).get("host_building") or {}
     bg_path = pack_dir / "buildings.geojson"
     near_marked: list[tuple[dict, float]] = []
     if bg_path.exists():
@@ -207,9 +231,22 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
             cy = sum(p[1] for p in coords) / len(coords)
             dist = _haversine_m(lat0, lon0, cy, cx)
             h = props.get("height_m")
-            # основание — земля вокруг контура (среднее по вершинам, как в built_forms)
-            gvals = [_ground_at(grid, to_grid, lo, la) for lo, la in coords[:24]]
-            ground = float(np.mean(gvals)) if gvals else _ground_at(grid, to_grid, cx, cy)
+            # земля вокруг контура — та же функция, что в built_forms (медиана в кольце 1–2
+            # ячеек от стены), а не среднее по углам: у Хеопса среднее давало 62,3 м
+            outer = _ring_points(_iter_polygons(geom).__next__()[0])
+            ring_utm = [tuple(to_grid.transform(lo, la)) for lo, la in outer]
+            g = _ground_around(grid, ring_utm, float(grid.transform.a))
+            ground = float(g) if g is not None else _ground_at(grid, to_grid, cx, cy)
+            dem_center = _ground_at(grid, to_grid, cx, cy)
+            note = None
+            if props.get("historic") == "tomb":
+                # формы пирамид в OSM и досье нет: коробка честнее выдуманных слоёв
+                note = "форма условная (данных о форме в OSM и досье нет)"
+            dossier_h = None
+            if host and host.get("osm_id") == props.get("osm_id") and host.get("height_m") is not None \
+                    and h is not None and abs(float(host["height_m"]) - float(h)) > 0.05:
+                # корпус (OSM) остаётся корпусом, досье говорит о куполе/полной высоте
+                dossier_h = float(host["height_m"])
             def _rnd(c):
                 return [round(x, 5) for x in c] if isinstance(c, (list, tuple)) and c and isinstance(c[0], (int, float)) \
                     else [_rnd(x) for x in c]
@@ -218,7 +255,8 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
                     "properties": {"osm_id": props.get("osm_id"), "name": props.get("name_ru") or props.get("name"),
                                    "cls": props.get("class"), "h": (float(h) if h is not None else None),
                                    "src": props.get("height_source"),
-                                   "ground_m": round(ground, 1), "d": round(dist)}}
+                                   "ground_m": round(ground, 1), "dem_center_m": round(dem_center, 1),
+                                   "dossier_h": dossier_h, "note": note, "d": round(dist)}}
             near_marked.append((feat, dist))
         near_marked.sort(key=lambda x: x[1])
         for i, (feat, dist) in enumerate(near_marked):
@@ -269,7 +307,17 @@ def _build_layers(pack_dir: Path, pack: dict, grid, to_grid, site: dict, radius_
         az = geo.mountain_center(name) if name in geo.MOUNTAINS else None
         sectors.append({"name": name, "az": az, "side": geo.side8(az)})
 
-    return {"water": {"type": "FeatureCollection", "features": water_feats},
+    # тон за краем вшитого рельефа: за границей тайлов земля ровная — помечаем другим тоном
+    def _rect(km: float):
+        dl = km * 1000.0 / (111_320.0 * math.cos(math.radians(lat0)))
+        dt = km * 1000.0 / 110_540.0
+        return [[round(lon0 - dl, 6), round(lat0 - dt, 6)], [round(lon0 + dl, 6), round(lat0 - dt, 6)],
+                [round(lon0 + dl, 6), round(lat0 + dt, 6)], [round(lon0 - dl, 6), round(lat0 + dt, 6)],
+                [round(lon0 - dl, 6), round(lat0 - dt, 6)]]
+    return {"edge": {"type": "Feature", "geometry": {"type": "Polygon",
+                    "coordinates": [_rect(60.0), _rect(radius_m / 1000.0 + 3.5)]},
+                    "properties": {}},
+            "water": {"type": "FeatureCollection", "features": water_feats},
             "flow": {"type": "FeatureCollection", "features": flow_feats},
             "buildings": {"type": "FeatureCollection", "features": bld_feats},
             "ruins": {"type": "FeatureCollection", "features": ruin_feats},
@@ -390,6 +438,14 @@ border:1px solid #c9bda8;border-radius:4px;font:13px/1.4 sans-serif;max-width:mi
 #status{{position:absolute;right:8px;bottom:30px;z-index:5;font:11px sans-serif;color:#6f5f47;}}
 #status pre{{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;max-width:45vw;}}
 #note{{color:#6f5f47;font-size:12px;margin-top:4px;}}
+#panel-toggle{{display:none;font:13px sans-serif;padding:6px 10px;border:1px solid #b8a98f;
+background:#f6f0e4;border-radius:3px;cursor:pointer;}}
+@media (max-width:600px){{
+  #panel-toggle{{display:block;}}
+  #panel:not(.open) #panel-body{{display:none;}}
+  #panel{{max-width:calc(100% - 30px);}}
+  #foot{{font-size:10px;}}
+}}
 #foot{{position:absolute;left:8px;right:8px;bottom:2px;z-index:6;font:11px/1.3 sans-serif;
 color:#4a3f2f;background:#fffdf7cc;padding:2px 4px;}}
 .svg-label{{font:13px sans-serif;color:#3a3020;background:#fffdf7cc;padding:1px 4px;border-radius:3px;
@@ -399,6 +455,8 @@ border:1px solid #c9bda8;white-space:nowrap;}}
 <body>
 <div id="map"></div>
 <div id="panel">
+<button id="panel-toggle" type="button">Слои</button>
+<div id="panel-body">
 <label><input type="checkbox" id="cb-water" checked> Вода и течение</label>
 <label><input type="checkbox" id="cb-buildings" checked> Дома (высоты из OSM и досье)</label>
 <label><input type="checkbox" id="cb-ruins" checked> Руины (тонкий контур)</label>
@@ -409,6 +467,7 @@ border:1px solid #c9bda8;white-space:nowrap;}}
 <button id="topview" type="button">Вид сверху, север вверх</button></div>
 <div class="row"><button id="showall" type="button">Показать все дома</button></div>
 <div id="note"></div>
+</div>
 </div>
 <div id="hud"></div>
 <div id="status"><pre id="status-json"></pre></div>
@@ -472,7 +531,8 @@ border:1px solid #c9bda8;white-space:nowrap;}}
   try {{
     map = new maplibregl.Map({{
       container: "map", center: [POINT.lon, POINT.lat], zoom: 14, pitch: 55,
-      bearing: POINT.bearing, maxBounds: BOUNDS, attributionControl: true, hash: false,
+      bearing: POINT.bearing, maxBounds: BOUNDS, attributionControl: false, hash: false,
+      maxPitch: 85,
       style: {{
         version: 8,
         sources: {{
@@ -507,9 +567,11 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     if (!bldGeo) return;
     const k = scaleOf.k;
     for (const f of bldGeo.features) {{
-      const p = f.properties, g = (p.ground_m || 0) * k;
-      p.base_k = g;
-      if (p.h != null) p.top_k = g + p.h * k;
+      // MapLibre при включённом рельефе сам ставит дом на землю: основание 0, а верх —
+      // h + земля вокруг контура − рельеф в центре дома, всё × масштаб (ревью #93).
+      const p = f.properties;
+      p.base_k = 0;
+      if (p.h != null) p.top_k = (p.h + (p.ground_m || 0) - (p.dem_center_m || 0)) * k;
     }}
     map.getSource("buildings").setData(bldGeo);
   }};
@@ -522,7 +584,13 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       if (LAYERS.ruins.features.length) addSrc("ruins", LAYERS.ruins);
       addSrc("axis", LAYERS.axis);
       addSrc("site", LAYERS.site);
+      addSrc("edge", LAYERS.edge);
       if (LAYERS.vein) addSrc("vein", LAYERS.vein);
+      // ── тон за краем вшитого рельефа: там земля ровная, помечаем фоном ──
+      map.addLayer({{id: "dem-edge", type: "fill", source: "edge",
+        paint: {{"fill-color": "#c9bfae", "fill-opacity": 0.55}}}});
+      map.addLayer({{id: "dem-edge-line", type: "line", source: "edge",
+        paint: {{"line-color": "#9b8d77", "line-width": 1.1, "line-dasharray": [5, 3]}}}});
       // ── вода ──
       if (LAYERS.water.features.length) {{
         map.addLayer({{id: "water-fill", type: "fill", source: "water",
@@ -598,6 +666,9 @@ border:1px solid #c9bda8;white-space:nowrap;}}
       ready = true;
     }} catch (e) {{ errors.push(String(e && e.message ? e.message : e)); fail3d(String(e)); return; }}
   }});
+  document.getElementById("panel-toggle").addEventListener("click", () => {{
+    document.getElementById("panel").classList.toggle("open");
+  }});
   const toggle = (ids, on) => {{
     for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
   }};
@@ -666,8 +737,14 @@ border:1px solid #c9bda8;white-space:nowrap;}}
     const feats = map.queryRenderedFeatures(ev.point, {{layers: ["buildings-extrude", "buildings-flat"]}});
     if (feats.length) {{
       const p = feats[0].properties;
-      html += `<br><b>Дом:</b> ${{p.name || "без названия"}} · высота ` +
-        (p.h != null ? p.h + " м" : "неизвестна") + (p.src ? ` (источник: ${{p.src}})` : "");
+      let hh = "неизвестна";
+      if (p.h != null) {{
+        hh = p.h + " м";
+        if (p.src) hh += ` (источник: ${{p.src}})`;
+        if (p.dossier_h != null) hh = `корпус ${{p.h}} м, с куполом ${{p.dossier_h}} м (досье)`;
+      }}
+      html += `<br><b>Дом:</b> ${{p.name || "без названия"}} · высота ` + hh;
+      if (p.note) html += ` · ${{p.note}}`;
     }}
     const hud = document.getElementById("hud");
     hud.innerHTML = html; hud.style.display = "block";
@@ -675,7 +752,9 @@ border:1px solid #c9bda8;white-space:nowrap;}}
                                  sector: sec ? sec.name : null,
                                  building: feats.length ? {{name: feats[0].properties.name || null,
                                                             h: feats[0].properties.h ?? null,
-                                                            src: feats[0].properties.src || null}} : null}};
+                                                            src: feats[0].properties.src || null,
+                                                            dossier_h: feats[0].properties.dossier_h ?? null,
+                                                            note: feats[0].properties.note || null}} : null}};
   }});
   map.once("idle", () => {{
     setTimeout(() => {{

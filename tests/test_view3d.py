@@ -68,6 +68,12 @@ def test_click_and_fallback_rules_in_page(giza_page) -> None:
     assert 'id="fallback"' in html and "<svg" in html
     assert "queryTerrainElevation" in html and "map.transform.elevation" in html
     assert "сектор" in html and "азимут" in html
+    # ревью #93: основание 0, верх = h + земля − рельеф в центре дома; досье и пометка формы
+    assert "p.base_k = 0" in html
+    assert "(p.h + (p.ground_m || 0) - (p.dem_center_m || 0)) * k" in html
+    assert "dossier_h" in html and "форма условная" in html
+    assert "attributionControl: false" in html
+    assert 'id="panel-toggle"' in html and "Слои" in html
 
 
 def test_buildings_subset_and_counts(giza_page) -> None:
@@ -77,6 +83,31 @@ def test_buildings_subset_and_counts(giza_page) -> None:
     # скрытые дома в странице есть (по кнопке), а не выброшены
     assert '"total":582' in html or '"total": 582' in html
     assert info["hidden"] == info["buildings"] - info["shown"]
+
+
+def test_water_areas_are_polygons_and_arrows_repeat(giza_page) -> None:
+    """Ревью #93: площади OSM (замкнутые линии geom=area) — полигоны; стрелки течения
+    ставятся по всей реке, а не одной на всю."""
+    _, html = giza_page
+    m = re.search(r"const LAYERS = (\{.*?\});\n", html, re.S)
+    layers = json.loads(m.group(1))
+    areas = [f for f in layers["water"]["features"] if f["properties"].get("geom") == "area"]
+    assert areas and all(f["geometry"]["type"] == "Polygon" for f in areas)
+    assert len(layers["flow"]["features"]) >= 2
+    assert layers["edge"]["geometry"]["type"] == "Polygon"
+    assert len(layers["edge"]["geometry"]["coordinates"]) == 2   # дыра = вшитый рельеф
+
+
+def test_building_ground_and_center(giza_page) -> None:
+    """Земля вокруг контура — как в built_forms (медиана кольца), центр — для поправки верха."""
+    _, html = giza_page
+    m = re.search(r"const BLD = (\{.*?\});\n", html, re.S)
+    bld = json.loads(m.group(1))
+    khufu = next(f for f in bld["features"] if f["properties"].get("osm_id") == "way/4420397")
+    pr = khufu["properties"]
+    assert pr["h"] == 138.8 and pr["ground_m"] is not None and pr["dem_center_m"] is not None
+    assert isinstance(pr["ground_m"], float) and pr["ground_m"] != pr["dem_center_m"]
+    assert "форма условная" in pr["note"]
 
 
 def test_ruins_stay_out_of_heights(giza_page) -> None:
