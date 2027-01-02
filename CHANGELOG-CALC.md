@@ -1251,6 +1251,14 @@ E-047: река в OSM часто разрезана на куски без `nam
 - Строка «Сетка» в отчёте показывает `grid_crs`.
 - Карты и qgis_project — issue #86 (PR 4).
 
+## view3d — проба В1
+
+- `scripts/probe_view3d.py`: один HTML без сервера и интернета; MapLibre GL JS 4.7.1
+  (BSD-3, `src/geosite/view3d_assets/`), тайлы Terrain RGB вшиты base64 (z13, 9 тайлов на
+  радиус 3 км), worker из blob, `addProtocol("probe")`.
+- Chrome headless: `ok:true`, ошибок нет, `resources: []`, рельеф отрисован.
+- Firefox headless не создаёт WebGL (проверка в обычном окне); Safari на Linux нет.
+- `docs/calc/view3d.md`.
 ## cartography / qgis — сетка рельефа (issue #86)
 
 - `cartography.render` строит рельеф и точку 穴 в `gridframe.grid_crs(pack)` (aeqd у
@@ -1331,3 +1339,15 @@ E-047: река в OSM часто разрезана на куски без `nam
   `../london-city/` (не второй файл на 7 МБ); досье `dossier/heights.yaml` скопировано,
   собор снова 111 м (`literature`), как в `london-city`.
 - Пакеты ужаты построчно: Гиза 1808, Лондон 2000, компас 1999 строк (лимит E-007 — 3000).
+
+## view3d: правки по ревью #89
+
+- `queryTerrainElevation` даёт высоту относительно центра (0 — норма); абсолютная =
+  результат + `map.transform.elevation`, в пробе выводится `elev_abs`.
+- `bearing = facing + 180` (Лондон 315°, Гиза 180°) вместо жёстких 180°.
+- Рельеф и отмывка — два источника `demTerrain`/`demHill`; подписи источников включены
+  (© OpenStreetMap contributors, GEDTM30 30 м).
+- `bounds` у источников и `maxBounds` у камеры — по границам вшитых тайлов; проверено
+  400×850 и 1040×800: `ok:true`, лишних запросов нет.
+- Плашка JSON переносится по строкам, карта на весь экран (`100dvh`); `--final` убирает
+  служебную строку из готовой страницы.
