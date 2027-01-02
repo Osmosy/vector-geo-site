@@ -672,10 +672,12 @@ def render(pack_dir: Path, *, mode: str = "landscape", radius_km: float | None =
     pack = json.loads((pack_dir / "site_pack.json").read_text(encoding="utf-8"))
     lat0, lon0 = pack["site"]["lat"], pack["site"]["lon"]
     facing = float((pack.get("orientation") or {}).get("facing_true_deg") or 0.0)
-    crs = pack["site"]["utm_epsg"]
+    # рельеф и векторы — в одной сетке пакета (aeqd у Лондона, UTM у Гизы): иначе
+    # рельеф в UTM повёрнут на сходимость (2,27° в Лондоне) относительно секторов и фасада
+    from . import gridframe
 
-    from pyproj import Transformer
-    x0, y0 = Transformer.from_crs("EPSG:4326", geo.crs_str(crs), always_xy=True).transform(lon0, lat0)
+    fr = gridframe.frame(pack)
+    crs, x0, y0 = fr["crs"], fr["x0"], fr["y0"]
 
     radius_km = radius_km or (9.0 if mode == "landscape" else 0.5)
     cover_km = max(radius_km, inset_km) if mode == "landscape" else radius_km

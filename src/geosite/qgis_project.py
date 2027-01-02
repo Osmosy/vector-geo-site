@@ -43,12 +43,10 @@ class LayerSpec:
 
 
 def _crs_of(pack: dict) -> CRS:
-    epsg = (pack.get("site") or {}).get("utm_epsg")
-    if epsg:
-        return CRS.from_epsg(int(epsg))
-    lat = float((pack.get("site") or {}).get("lat", 0.0))
-    lon = float((pack.get("site") or {}).get("lon", 0.0))
-    return CRS.from_proj4(f"+proj=aeqd +lat_0={lat} +lon_0={lon} +datum=WGS84 +units=m +no_defs")
+    """Та же сетка, что у рельефа и карт: site.grid_crs (aeqd у Лондона, UTM у Гизы)."""
+    from . import gridframe
+
+    return CRS.from_user_input(gridframe.grid_crs(pack))
 
 
 def _lonlat_transform(pack: dict) -> tuple[CRS, Transformer]:

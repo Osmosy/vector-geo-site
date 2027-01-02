@@ -1240,3 +1240,11 @@ E-047: река в OSM часто разрезана на куски без `nam
 - Дом ближе 2° к границе сторон — «у границы: тыл / лев» (Хефрен 224,4° — тыл).
 - Строка «Сетка» в отчёте показывает `grid_crs`.
 - Карты и qgis_project — issue #86 (PR 4).
+
+## cartography / qgis — сетка рельефа (issue #86)
+
+- `cartography.render` строит рельеф и точку 穴 в `gridframe.grid_crs(pack)` (aeqd у
+  Лондона), а не в `utm_epsg`: рельеф больше не повёрнут на сходимость 2,27° относительно
+  секторов, колец и фасада.
+- `qgis_project._crs_of` — CRS проекта из `grid_crs`.
+- `tests/test_maps_grid.py`; картинки до/после — `docs/review/pr4-maps/`.
