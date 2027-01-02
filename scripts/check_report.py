@@ -96,8 +96,12 @@ def find_collisions(labels: list[dict], plot, *, pad: float = 0.0) -> dict:
 
 
 def frame_problems(svg: str) -> list[str]:
-    """Рамка, обрезка и отмывка рельефа обязаны совпадать: иначе содержимое
-    рисуется в одном прямоугольнике, а обрезается другим (или меньшим кадром)."""
+    """Рамка и обрезка обязаны совпадать, а отмывка — покрывать обрезку.
+
+    `dtm.grid` даёт запас 2 %: растр ставится по своему настоящему размеру (без сжатия в
+    рамку; иначе холм в 5 км вставал на 4,90 км), лишнее сверх рамки срезает clip-path.
+    Поэтому отмывка должна быть не меньше рамки, а не равна ей.
+    """
     root = ET.fromstring(svg)
     clip_rect = None
     for clip in root.iter(f"{SVG_NS}clipPath"):
@@ -115,10 +119,16 @@ def frame_problems(svg: str) -> list[str]:
     out = []
     if clip_rect is None:
         return out                      # схема без карты: clipPath не нужен
-    for name, rects in (("рамка", frame_rects), ("отмывка", image_rects)):
-        for rect in rects:
-            if rect != clip_rect:
-                out.append(f"{name} {rect} ≠ обрезка {clip_rect}")
+    for rect in frame_rects:
+        if rect != clip_rect:
+            out.append(f"рамка {rect} ≠ обрезка {clip_rect}")
+    cx, cy, cw, ch = clip_rect
+    for rect in image_rects:
+        x, y, w, h = rect
+        covers = (x <= cx + 0.5 and y <= cy + 0.5
+                  and x + w >= cx + cw - 0.5 and y + h >= cy + ch - 0.5)
+        if not covers:
+            out.append(f"отмывка {rect} не покрывает обрезку {clip_rect}")
     return out
 
 
