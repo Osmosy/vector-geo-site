@@ -447,13 +447,14 @@ def test_report_96_fixes(tmp_path: Path) -> None:
                     figures=False)
     html = (out / "report.html").read_text(encoding="utf-8")
     # дороги: 143 участка в 500 м, ближайший 114,6 м (лаз коридора исключён)
-    assert "143 участков дорог" in html and "114,6 м" in html
+    assert "143 участка" in html and "114,6 м" in html
     assert "Robbers" not in html and "пешеходная дорожка" in html
     assert "В 500 м от участка дорог нет" not in html
     # вода: Мариутия (1840 м) раньше 2920 м
     assert html.index("канал Мариутия") < html.index("2920 м")
     # искусственные формы: то же расстояние, что в 3.7 (483 м), а не 508
     assert "508 м" not in html and html.count("483 м") >= 2
+    assert "пирамида Микерина" in html and "910,4 м" in html
     # служебные тексты убраны
     assert "Правило H4" not in html and "подраздел обязателен" not in html
     assert "osm-#" not in html

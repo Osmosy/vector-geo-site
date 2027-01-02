@@ -105,6 +105,18 @@ def _road_class_ru(cls: str) -> str:
     return ROAD_CLASSES_RU.get(cls, cls or "дорога")
 
 
+def _ru_count(n: int, one: str, few: str, many: str) -> str:
+    """Русская форма после числа: 1 участок, 2 участка, 5 участков."""
+    n = abs(int(n))
+    if n % 10 == 1 and n % 100 != 11:
+        form = one
+    elif 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+        form = few
+    else:
+        form = many
+    return f"{n} {form}"
+
+
 def _water_name(name: Any) -> str:
     """Русское имя водного объекта, если оно известно (иначе — как в OSM)."""
     if not name:
@@ -554,14 +566,13 @@ def _sec_water(tb: TextBook, pack: dict) -> str:
             rr.append([_esc(r.get("kind") or "дорога"),
                        _esc(r.get("name") or "без названия"),
                        _num_cell(_metre(r.get("m"))),
-                       f'{_esc(SIDE8[int(((float(r.get("rel_azimuth") or 0) + 22.5) % 360.0) // 45.0)])} '
-                       f'({_esc(_side8(r.get("rel_azimuth")))})',
+                       _esc(SIDE8[int(((float(r.get("rel_azimuth") or 0) + 22.5) % 360.0) // 45.0)]),
                        _num_cell(_num(r.get("rel_azimuth")) + "°")])
         if rr:
             parts.append(_table(["Класс", "Улица", "Расстояние", "Сторона фасада", "Угол от фасада"], rr))
             total = int(pack.get("_roads_total") or len(road_rows))
-            parts.append(f'<p class="meta">В 500 м — {total} участков дорог (near.geojson); '
-                         f'показана ближайшая дорога каждого класса.</p>')
+            parts.append(f'<p class="meta">В 500 м — {_ru_count(total, "участок", "участка", "участков")} '
+                         f'дорог (near.geojson); показана ближайшая дорога каждого класса.</p>')
         else:
             parts.append('<p class="meta">В 500 м от участка дорог нет (near.geojson).</p>')
         parts.append(f'<p>{roads_text}</p>')
@@ -985,25 +996,84 @@ def _road_rows(pack_dir: Path, pack: dict) -> dict:
     return {"rows": out[:12], "total": total}
 
 
-def _artificial_rows(pack: dict, *, radius_m: float = 2000.0) -> list[dict]:
-    """Искусственные формы рядом — из built_forms (те же расстояния, что в 3.7)."""
-    bf = pack.get("built_forms") or {}
+def _artificial_rows(pack_dir: Path, pack: dict, *, radius_m: float = 2000.0,
+                     min_height_m: float = 20.0) -> list[dict]:
+    """Искусственные формы рядом: все постройки от 20 м в радиусе 2 км.
+
+    Источник — buildings.geojson (высоты, догадок нет); здание-хозяин исключается.
+    Расстояние — от точки участка до центра контура (как в built_forms).
+    """
+    site = pack.get("site") or {}
+    lat0, lon0 = float(site.get("lat") or 0.0), float(site.get("lon") or 0.0)
     orient = pack.get("orientation") or {}
     facing = float(orient.get("facing_true_deg") or 0.0)
-    out: list[dict] = []
-    for side_name, rows in (bf.get("by_side") or {}).items():
+    bf = pack.get("built_forms") or {}
+    host = (bf.get("host_building") or {}).get("osm_id")
+    known: dict[str, dict] = {}
+    for rows in (bf.get("by_side") or {}).values():
         for r in rows or []:
-            if r.get("height_m") is None or (r.get("dist_m") or 0) > radius_m:
+            if r.get("osm_id"):
+                known[str(r["osm_id"])] = r
+    path = pack_dir / "buildings.geojson"
+    out: list[dict] = []
+    if path.exists():
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except Exception:                                   # noqa: BLE001
+            data = {}
+        for f in data.get("features") or []:
+            props = f.get("properties") or {}
+            h = props.get("height_m")
+            if h is None or float(h) < min_height_m:
                 continue
-            az = r.get("azimuth_deg")
-            if az is None:
-                az = (facing + {"back": 180.0, "front": 0.0, "left": -90.0, "right": 90.0}.get(side_name, 0.0)) % 360.0
-            side = SIDE8[int(((float(az) % 360.0 + 22.5) % 360.0) // 45.0)]
-            out.append({"name": r.get("name_ru") or r.get("name"),
-                        "m": float(r.get("dist_m")), "height_m": float(r.get("height_m")),
-                        "side": side, "azimuth": float(az)})
-    out.sort(key=lambda r: r["m"])
-    return out[:12]
+            if host and props.get("osm_id") == host:
+                continue
+            geom = f.get("geometry") or {}
+            coords = geom.get("coordinates") or []
+            ring: list[list[float]] = []
+            if geom.get("type") == "Polygon":
+                ring = coords[0] if coords else []
+            elif geom.get("type") == "MultiPolygon":
+                ring = coords[0][0] if coords and coords[0] else []
+            if not ring:
+                continue
+            row = known.get(str(props.get("osm_id")))
+            if row is not None and row.get("dist_m") is not None:
+                dist = float(row["dist_m"])       # то же расстояние, что в 3.7 (built_forms)
+                az = float(row.get("azimuth_deg") or 0.0)
+                name = row.get("name_ru") or row.get("name") or props.get("name_ru") or props.get("name") or "без названия"
+            else:
+                lon_c = sum(pt[0] for pt in ring) / len(ring)
+                lat_c = sum(pt[1] for pt in ring) / len(ring)
+                dist = _haversine_m(lat0, lon0, lat_c, lon_c)
+                az = (math.degrees(math.atan2(
+                    math.sin(math.radians(lon_c - lon0)) * math.cos(math.radians(lat_c)),
+                    math.cos(math.radians(lat0)) * math.sin(math.radians(lat_c))
+                    - math.sin(math.radians(lat0)) * math.cos(math.radians(lat_c))
+                    * math.cos(math.radians(lon_c - lon0)))) + 360.0) % 360.0
+                name = props.get("name_ru") or props.get("name") or "без названия"
+            if dist > radius_m:
+                continue
+            side = SIDE8[int(((az + 22.5) % 360.0) // 45.0)]
+            out.append({"name": name, "m": round(dist, 1), "height_m": float(h),
+                        "side": side, "azimuth": round(az, 1)})
+    if not out:
+        # запасной путь: старые пакеты без buildings.geojson
+        for side_name, rows in ((pack.get("built_forms") or {}).get("by_side") or {}).items():
+            for r in rows or []:
+                if r.get("height_m") is None or float(r["height_m"]) < min_height_m:
+                    continue
+                if (r.get("dist_m") or 0) > radius_m:
+                    continue
+                az = r.get("azimuth_deg")
+                if az is None:
+                    az = (facing + {"back": 180.0, "front": 0.0, "left": -90.0, "right": 90.0}.get(side_name, 0.0)) % 360.0
+                out.append({"name": r.get("name_ru") or r.get("name") or "без названия",
+                            "m": float(r["dist_m"]), "height_m": float(r["height_m"]),
+                            "side": SIDE8[int(((float(az) % 360.0 + 22.5) % 360.0) // 45.0)],
+                            "azimuth": float(az)})
+    out.sort(key=lambda r: (-r["height_m"], r["m"]))
+    return out[:20]
 
 
 def _sec_time(tb: TextBook, _pack: dict) -> str:
@@ -1068,7 +1138,7 @@ def build(pack_dir: str | Path, out_dir: str | Path, *, text: str | Path | None 
     road_info = _road_rows(pack_dir, pack)
     pack["_roads"] = road_info["rows"]
     pack["_roads_total"] = road_info["total"]
-    pack["_artificial"] = _artificial_rows(pack)
+    pack["_artificial"] = _artificial_rows(pack_dir, pack)
 
     # профили по осям (блок А): полные данные с линией — из profiles.json, если посчитаны
     prof_path = pack_dir / "profiles.json"
